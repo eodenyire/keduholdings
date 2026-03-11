@@ -8,6 +8,14 @@ import {
   Twitter,
   Github,
   Linkedin,
+  Building,
+  Wallet,
+  Sprout,
+  Megaphone,
+  Hammer,
+  TrendingUp,
+  Facebook,
+  Instagram,
   type LucideIcon,
 } from "lucide-react";
 
@@ -21,6 +29,14 @@ export const iconMap: Record<string, LucideIcon> = {
   Twitter,
   Github,
   Linkedin,
+  Building,
+  Wallet,
+  Sprout,
+  Megaphone,
+  Hammer,
+  TrendingUp,
+  Facebook,
+  Instagram,
 };
 
 export function getIcon(name: string, fallback: LucideIcon = Zap): LucideIcon {

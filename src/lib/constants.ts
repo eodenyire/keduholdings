@@ -1,232 +1,230 @@
 export const siteConfig = {
-  name: "LaunchPad",
+  name: "Kedu Holdings Ltd",
   description:
-    "The all-in-one platform to launch, grow, and scale your startup faster than ever.",
-  tagline: "Launch your startup in days, not months",
+    "A diversified conglomerate committed to empowering growth through Real Estate, Finance, Agribusiness, and Marketing solutions in Kenya and beyond.",
+  tagline: "Empowering Growth. Building Futures. Investing in Excellence.",
   cta: {
-    primary: "Start Free Trial",
-    secondary: "Watch Demo",
+    primary: "Contact Us",
+    secondary: "Our Services",
   },
 };
 
 export const trustIndicators = [
-  "No credit card required",
-  "14-day free trial",
-  "Cancel anytime",
+  "Licensed & Registered",
+  "Integrity First",
+  "Local Roots, Global Vision",
 ];
 
 export const navigation = [
-  { name: "Features", href: "#features" },
-  { name: "How It Works", href: "#how-it-works" },
-  { name: "Pricing", href: "#pricing" },
-  { name: "FAQ", href: "#faq" },
+  { name: "Services", href: "#services" },
+  { name: "Real Estate", href: "#real-estate" },
+  { name: "Finance", href: "#finance" },
+  { name: "Agribusiness", href: "#agribusiness" },
+  { name: "Contact", href: "#contact" },
 ];
 
 export const features = [
   {
-    title: "Lightning Fast Setup",
+    title: "Real Estate Development",
     description:
-      "Get your product up and running in minutes with our streamlined onboarding process and pre-built templates.",
-    icon: "Zap",
+      "Modern rental units, commercial shops, and custom home construction. We help you acquire land, secure title deeds, and build your dream property.",
+    icon: "Building",
   },
   {
-    title: "Built-in Analytics",
+    title: "Financial Services",
     description:
-      "Track your growth with powerful analytics dashboards. Understand your users and make data-driven decisions.",
-    icon: "BarChart3",
+      "Personal loans, business financing, and investment advisory. Expert guidance on stocks, shares, unit trusts, and digital assets.",
+    icon: "Wallet",
   },
   {
-    title: "Seamless Integrations",
+    title: "Agribusiness Solutions",
     description:
-      "Connect with 100+ tools you already use. From Slack to Stripe, we've got you covered.",
-    icon: "Puzzle",
+      "Transform your land into productive farms. Water drilling services, modern farming techniques, and agricultural supplies.",
+    icon: "Sprout",
   },
   {
-    title: "Enterprise Security",
+    title: "Marketing & Advertising",
     description:
-      "Bank-grade encryption and SOC 2 compliance. Your data is safe with us, guaranteed.",
-    icon: "Shield",
+      "Kedu Ads helps local and national brands gain visibility. Strategic marketing solutions to scale your business revenue.",
+    icon: "Megaphone",
   },
   {
-    title: "24/7 Support",
+    title: "Hardware Supplies",
     description:
-      "Our team is here to help anytime. Get answers fast with our live chat and comprehensive docs.",
-    icon: "Headphones",
+      "Quality construction materials and tools for your building projects. From foundations to finishing, we've got you covered.",
+    icon: "Hammer",
   },
   {
-    title: "Scale Without Limits",
+    title: "Investment Advisory",
     description:
-      "From startup to enterprise, our infrastructure grows with you. No migration needed.",
-    icon: "Rocket",
+      "Strategic investment in shares, stocks, special funds, and long-term deposits. Build wealth with expert guidance.",
+    icon: "TrendingUp",
   },
 ];
 
 export const howItWorks = [
   {
     step: 1,
-    title: "Sign Up in Seconds",
+    title: "Tell Us Your Vision",
     description:
-      "Create your account with just your email. No credit card required to get started.",
+      "Share your goals—whether it's securing a title deed, building a home, expanding your business, or investing wisely.",
   },
   {
     step: 2,
-    title: "Configure Your Workspace",
+    title: "We Assess Your Needs",
     description:
-      "Choose from our templates or start from scratch. Customize everything to match your brand.",
+      "Our team evaluates your requirements and proposes tailored solutions that align with your budget and timeline.",
   },
   {
     step: 3,
-    title: "Invite Your Team",
+    title: "We Deliver Results",
     description:
-      "Collaborate with unlimited team members. Set permissions and roles with ease.",
+      "From construction to financing, marketing to farming—we execute with professionalism and attention to detail.",
   },
   {
     step: 4,
-    title: "Launch & Grow",
+    title: "Grow Together",
     description:
-      "Go live with confidence. Use our tools to acquire, engage, and retain customers.",
+      "Your success is our success. We build lasting partnerships that grow wealth and create lasting impact.",
   },
 ];
 
 export const testimonials = [
   {
     quote:
-      "LaunchPad helped us go from idea to launch in just 2 weeks. The platform is incredibly intuitive and the support team is amazing.",
-    author: "Sarah Chen",
-    title: "CEO & Co-founder",
-    company: "TechFlow",
-    avatar: "SC",
+      "Kedu Holdings helped us secure our land title deed in record time. Their professionalism and attention to detail are unmatched.",
+    author: "James Mwangi",
+    title: "Property Owner",
+    company: "Taveta",
+    avatar: "JM",
   },
   {
     quote:
-      "We've tried dozens of tools before. LaunchPad is the only one that actually delivers on its promises. Our team productivity increased by 3x.",
-    author: "Marcus Rodriguez",
-    title: "Head of Product",
-    company: "Innovate Labs",
-    avatar: "MR",
+      "The Kedu Ads team transformed our business. Our customer base has grown by 300% since we partnered with them.",
+    author: "Grace Wanjiku",
+    title: "Business Owner",
+    company: "Mombasa",
+    avatar: "GW",
   },
   {
     quote:
-      "The analytics alone are worth the price. We finally understand our users and can make informed decisions quickly.",
-    author: "Emily Watson",
-    title: "Founder",
-    company: "GrowthMetrics",
-    avatar: "EW",
+      "Their financial advisory services helped me diversify my investment portfolio. I now have a steady income from unit trusts.",
+    author: "David Ochieng",
+    title: "Investor",
+    company: "Nairobi",
+    avatar: "DO",
   },
 ];
 
 export const pricing = [
   {
     name: "Starter",
-    price: "$0",
-    period: "forever",
-    description: "Perfect for side projects and experiments",
+    price: "Custom",
+    period: "",
+    description: "For individuals starting their journey",
     features: [
-      "Up to 3 team members",
-      "1,000 monthly active users",
-      "Basic analytics",
-      "Community support",
-      "5 integrations",
+      "Title Deed Assistance",
+      "Basic Housing Plans",
+      "Free Consultation",
+      "Marketing Quote",
     ],
-    cta: "Get Started Free",
+    cta: "Get Started",
     highlighted: false,
   },
   {
-    name: "Pro",
-    price: "$49",
-    period: "month",
-    description: "For growing startups ready to scale",
+    name: "Business",
+    price: "Custom",
+    period: "",
+    description: "For growing businesses and property developers",
     features: [
-      "Unlimited team members",
-      "50,000 monthly active users",
-      "Advanced analytics & reports",
-      "Priority email support",
-      "Unlimited integrations",
-      "Custom branding",
-      "API access",
+      "Full Property Development",
+      "Business Loans Setup",
+      "Marketing Campaign Management",
+      "Investment Advisory",
+      "Hardware Supplies",
+      "Priority Support",
     ],
-    cta: "Start Free Trial",
+    cta: "Contact Us",
     highlighted: true,
   },
   {
     name: "Enterprise",
-    price: "Custom",
+    price: "Partnership",
     period: "",
-    description: "For large teams with specific needs",
+    description: "For large-scale investments and joint ventures",
     features: [
-      "Everything in Pro",
-      "Unlimited users",
-      "Dedicated account manager",
-      "24/7 phone support",
-      "Custom integrations",
-      "SLA guarantee",
-      "On-premise deployment",
+      "Joint Venture Opportunities",
+      "Portfolio Management",
+      "Land Development Projects",
+      "Agribusiness Partnerships",
+      "Dedicated Account Manager",
+      "Custom Financial Solutions",
     ],
-    cta: "Contact Sales",
+    cta: "Partner With Us",
     highlighted: false,
   },
 ];
 
 export const faqs = [
   {
-    question: "How long does it take to get started?",
+    question: "What areas do you operate in?",
     answer:
-      "You can sign up and start using LaunchPad in under 5 minutes. Our onboarding wizard guides you through the setup process, and our templates help you launch even faster.",
+      "While based in Chala, Taveta, we serve clients across Kenya and internationally. Our services span real estate, finance, agribusiness, and marketing nationwide.",
   },
   {
-    question: "Can I switch plans later?",
+    question: "How can Kedu Holdings help me secure a title deed?",
     answer:
-      "Absolutely! You can upgrade, downgrade, or cancel your plan at any time. When you upgrade, you'll get immediate access to new features. When you downgrade, the change takes effect at the end of your billing period.",
+      "We guide you through the entire process—land verification, survey, documentation, and liaising with relevant authorities to ensure your property is legally registered.",
   },
   {
-    question: "Is my data secure?",
+    question: "Do you offer financing for property development?",
     answer:
-      "Security is our top priority. We use bank-grade encryption (AES-256), are SOC 2 Type II certified, and conduct regular security audits. Your data is backed up daily and stored in multiple secure locations.",
+      "Yes, we provide flexible financing options for construction, land purchase, and business expansion. Contact us to discuss your specific needs.",
   },
   {
-    question: "Do you offer refunds?",
+    question: "What is Kedu Ads marketing services?",
     answer:
-      "Yes, we offer a 30-day money-back guarantee. If you're not satisfied with LaunchPad for any reason, contact our support team within 30 days of purchase for a full refund.",
+      "Kedu Ads is our marketing arm offering social media management, brand strategy, advertising campaigns, and media buying to help businesses grow their reach and revenue.",
   },
   {
-    question: "What integrations do you support?",
+    question: "Do you help with agribusiness on shambas?",
     answer:
-      "We support 100+ integrations including Slack, Stripe, HubSpot, Salesforce, Google Analytics, Zapier, and many more. Our API also allows you to build custom integrations.",
+      "Absolutely! From water drilling to crop selection and farm management, we help transform agricultural land into productive ventures.",
   },
   {
-    question: "Can I use LaunchPad for my client projects?",
+    question: "How do I invest with Kedu Holdings?",
     answer:
-      "Yes! Our Pro and Enterprise plans include white-label options, allowing you to use LaunchPad for client projects with your own branding.",
+      "We offer investment advisory services covering stocks, shares, unit trusts, and digital assets. Schedule a consultation to discuss your investment goals.",
   },
 ];
 
 export const logoCloud = [
-  "Acme Corp",
-  "TechGiant",
-  "Innovate Inc",
-  "FutureLabs",
-  "CloudScale",
-  "DataPro",
+  "Taveta Properties",
+  "Chala Ventures",
+  "Taita Farmers Co.",
+  "Coast Builders",
+  "Highland Investments",
+  "Kenya Growth Fund",
 ];
 
 export const footerLinks = {
   product: [
-    { name: "Features", href: "#features" },
-    { name: "Pricing", href: "#pricing" },
-    { name: "Integrations", href: "#" },
-    { name: "Changelog", href: "#" },
+    { name: "Real Estate", href: "#real-estate" },
+    { name: "Financial Services", href: "#finance" },
+    { name: "Agribusiness", href: "#agribusiness" },
+    { name: "Kedu Ads", href: "#" },
   ],
   company: [
-    { name: "About", href: "#" },
-    { name: "Blog", href: "#" },
+    { name: "About Us", href: "#about" },
+    { name: "Our Team", href: "#" },
     { name: "Careers", href: "#" },
-    { name: "Press", href: "#" },
+    { name: "News", href: "#" },
   ],
   resources: [
-    { name: "Documentation", href: "#" },
-    { name: "Help Center", href: "#" },
-    { name: "Community", href: "#" },
-    { name: "Contact", href: "#" },
+    { name: "Title Deed Guide", href: "#" },
+    { name: "Investment Tips", href: "#" },
+    { name: "Farm Management", href: "#" },
+    { name: "Contact Support", href: "#contact" },
   ],
   legal: [
     { name: "Privacy Policy", href: "#" },
@@ -236,7 +234,21 @@ export const footerLinks = {
 };
 
 export const socialLinks = [
+  { name: "Facebook", href: "#", icon: "Facebook" },
   { name: "Twitter", href: "#", icon: "Twitter" },
-  { name: "GitHub", href: "#", icon: "Github" },
+  { name: "Instagram", href: "#", icon: "Instagram" },
   { name: "LinkedIn", href: "#", icon: "Linkedin" },
 ];
+
+export const contactInfo = {
+  address: "Chala, Taveta, Taita Taveta County, Kenya",
+  phone: "+254 115 036 535",
+  email: "keduholdings@gmail.com",
+  whatsapp: "+254115036535",
+};
+
+export const companyInfo = {
+  founded: "2024",
+  registration: "Licensed & Registered",
+  location: "Chala, Taveta, Kenya",
+};

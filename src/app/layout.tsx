@@ -1,56 +1,46 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+const origin = 'https://keduholdings.vercel.app';
 
 export const metadata: Metadata = {
-  title: "LaunchPad - Launch Your Startup in Days, Not Months",
+  metadataBase: new URL(origin),
+  title: {
+    default: 'Kedu Holdings | Building businesses. Growing together.',
+    template: '%s | Kedu Holdings',
+  },
   description:
-    "The all-in-one platform to launch, grow, and scale your startup faster than ever. Join 5,000+ founders building the future.",
-  keywords: [
-    "startup",
-    "saas",
-    "launch",
-    "growth",
-    "platform",
-    "business",
-    "entrepreneurs",
-  ],
-  authors: [{ name: "LaunchPad" }],
+    'Discover Kedu Holdings Limited, a Kenyan business group headquartered in Chala Town, Taveta, Taita Taveta County.',
+  keywords: ['Kedu Holdings', 'Taveta', 'Taita Taveta', 'Kenya', 'business group'],
   openGraph: {
-    title: "LaunchPad - Launch Your Startup in Days, Not Months",
+    title: 'Kedu Holdings | Building businesses. Growing together.',
     description:
-      "The all-in-one platform to launch, grow, and scale your startup faster than ever.",
-    type: "website",
-    locale: "en_US",
-    siteName: "LaunchPad",
+      'Explore Kedu Holdings and its portfolio of businesses across property, retail, fashion, agriculture, milling, media and communications.',
+    type: 'website',
+    locale: 'en_KE',
+    siteName: 'Kedu Holdings',
+    images: [
+      {
+        url: '/images/hero-taveta.webp',
+        width: 1920,
+        height: 1080,
+        alt: 'Illustrative landscape at sunrise',
+      },
+    ],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "LaunchPad - Launch Your Startup in Days, Not Months",
-    description:
-      "The all-in-one platform to launch, grow, and scale your startup faster than ever.",
+    card: 'summary_large_image',
+    title: 'Kedu Holdings | Building businesses. Growing together.',
+    description: 'Explore Kedu Holdings and its growing portfolio of Kenyan businesses.',
+    images: ['/images/hero-taveta.webp'],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={`${inter.variable} font-sans antialiased`}>
-        {children}
-      </body>
+    <html lang="en-KE">
+      <body>{children}</body>
     </html>
   );
 }

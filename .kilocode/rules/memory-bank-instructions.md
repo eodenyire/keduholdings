@@ -37,7 +37,7 @@ You must update the memory bank after:
 
 ## Key Customization File
 
-The primary customization point is `src/lib/constants.ts` - contains ALL landing page content (features, pricing, testimonials, etc.).
+The active customer-site copy and business catalogue live in `src/components/KeduSite.jsx`. `src/lib/constants.ts` is compatibility data for unused template components and is not the active content source.
 
 ## Priority
 

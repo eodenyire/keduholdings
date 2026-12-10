@@ -1,0 +1,221 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import {
+  ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Factory, Flower2, Globe2,
+  Leaf, Menu, MapPin, MessageCircle, Phone,
+  ShoppingBag, Sparkles, Store, X, Zap,
+} from 'lucide-react';
+
+const phoneDisplay = '0115 036 535';
+const whatsappNumber = '254115036535';
+const waLink = `https://wa.me/${whatsappNumber}`;
+
+const businesses = [
+  { slug: 'kedu-apartments', name: 'Kedu Apartments', division: 'Property', icon: Building2, summary: 'A growing property portfolio, including two apartment properties.', detail: 'Explore Kedu’s apartment portfolio and make a rental enquiry. Availability, amenities and rental terms are confirmed directly by the team.', image: '/images/hero-taveta.webp', imageAlt: 'Warm morning over a green East African landscape', label: 'Property' },
+  { slug: 'kedu-general-shop', name: 'Kedu General Shop', division: 'Retail & trade', icon: Store, summary: 'A neighbourhood shop serving everyday customer needs.', detail: 'Contact Kedu General Shop to ask about products, availability and service. Product catalogues and live stock are not yet published online.', image: '/images/agriculture.webp', imageAlt: 'Illustrative crops growing in rows', label: 'Retail' },
+  { slug: 'kedu-hardware', name: 'Kedu Hardware', division: 'Retail & trade', icon: Building2, summary: 'Hardware and building-supply enquiries for homes and projects.', detail: 'Kedu Hardware is part of the group’s retail portfolio. Ask the team about building supplies, quotations, bulk orders and delivery arrangements.', image: '/images/hero-taveta.webp', imageAlt: 'A landscape near Taveta in warm morning light', label: 'Trade' },
+  { slug: 'kedu-agrovet', name: 'Kedu Agrovet', division: 'Retail & trade', icon: Leaf, summary: 'Agricultural-input enquiries for farmers and growers.', detail: 'Reach out to Kedu Agrovet for information about agricultural inputs. Product availability and any regulated product requirements should be confirmed directly.', image: '/images/agriculture.webp', imageAlt: 'Illustrative farmland in the morning', label: 'Agriculture' },
+  { slug: 'swahili-threads', name: 'Swahili Threads', division: 'Fashion & lifestyle', icon: ShoppingBag, summary: 'A fashion label with locations listed in Taveta Town, Nairobi, Utawala, Kyaole, Voi and Mombasa.', detail: 'Discover Swahili Threads, Kedu’s fashion retail line. Contact the team for current collections and verified outlet details; online checkout is not yet available.', image: '/images/fashion.webp', imageAlt: 'Illustrative fashion display in a boutique', label: 'Fashion' },
+  { slug: 'kedu-cyber', name: 'Kedu Cyber', division: 'Retail & trade', icon: Zap, summary: 'A local cyber-services business in Taveta town.', detail: 'Kedu Cyber is listed in the group’s Taveta portfolio. Contact the team for current services, operating hours and directions.', image: '/images/hero-taveta.webp', imageAlt: 'Taveta region landscape', label: 'Services' },
+  { slug: 'kedu-farms', name: 'Kedu Farms', division: 'Agriculture', icon: Flower2, summary: 'Three farms form part of Kedu’s agricultural portfolio.', detail: 'Kedu Farms is a growing part of the group. For produce, supply, farming or partnership enquiries, contact the team directly.', image: '/images/agriculture.webp', imageAlt: 'Healthy crops on a Kenyan farm', label: 'Farming' },
+  { slug: 'kedu-fashions', name: 'Kedu Fashions', division: 'Fashion & lifestyle', icon: ShoppingBag, summary: 'A fashion business complementing the Swahili Threads portfolio.', detail: 'Kedu Fashions is a complementary fashion line within the Kedu group. Brand positioning, product ranges and availability will be shared as they are confirmed.', image: '/images/fashion.webp', imageAlt: 'Fashion garments displayed in a light-filled boutique', label: 'Fashion' },
+  { slug: 'kedu-brands', name: 'Kedu Brands', division: 'Media & communications', icon: Sparkles, summary: 'A named portfolio business within Kedu’s media and communications division.', detail: 'Kedu Brands is part of the group’s media and communications portfolio. For service, partnership or brand enquiries, contact Kedu Holdings.', image: '/images/hero-taveta.webp', imageAlt: 'Soft natural colors over the Taveta landscape', label: 'Brands' },
+  { slug: 'kedu-adverts', name: 'Kedu Adverts', division: 'Media & communications', icon: Globe2, summary: 'Advertising and related activity within the Kedu group portfolio.', detail: 'Kedu Adverts is a named business in the portfolio. Contact the team to discuss current services and potential opportunities.', image: '/images/hero-taveta.webp', imageAlt: 'An expansive landscape in the Taveta region', label: 'Advertising' },
+  { slug: 'kedu-communication', name: 'Kedu Communication', division: 'Media & communications', icon: MessageCircle, summary: 'A communications business within the wider group.', detail: 'Kedu Communication is part of the group’s media and communications portfolio. Service details can be confirmed by contacting Kedu Holdings.', image: '/images/hero-taveta.webp', imageAlt: 'East African landscape at sunrise', label: 'Communications' },
+  { slug: 'kedu-millers', name: 'Kedu Millers', division: 'Industries', icon: Factory, summary: 'A milling business in Kedu’s industrial portfolio.', detail: 'Kedu Millers is a named Kedu business. Contact the team about milling, supply or partnership enquiries; product and capacity details are not yet published.', image: '/images/agriculture.webp', imageAlt: 'Farm crops under natural irrigation', label: 'Industry' },
+];
+
+const navItems = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/about', label: 'About' },
+  { to: '/businesses', label: 'Businesses' },
+  { to: '/locations', label: 'Locations' },
+  { to: '/careers', label: 'Careers' },
+];
+
+function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const close = () => setOpen(false);
+  return <>
+    <div className="topline"><div className="wrap topline-inner"><span>ROOTED IN TAITA. BUILDING FOR WHAT’S NEXT.</span><a href={`tel:+${whatsappNumber}`}><Phone size={13} /> <span>Call Kedu</span></a></div></div>
+    <header className="site-header">
+      <div className="wrap header-inner">
+        <Link className="brand" href="/" onClick={close} aria-label="Kedu Holdings home">
+          <span className="brand-mark" aria-hidden="true"><span>K</span></span>
+          <span className="brand-name">KEDU<span>HOLDINGS</span></span>
+        </Link>
+        <nav className={`main-nav ${open ? 'nav-open' : ''}`} aria-label="Main navigation">
+          {navItems.map(item => <Link key={item.to} href={item.to} className={(item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)) ? 'active' : ''} onClick={close}>{item.label}</Link>)}
+          <Link className="nav-mobile-cta" href="/contact" onClick={close}>Let’s talk <ArrowUpRight size={16} /></Link>
+        </nav>
+        <Link className="button button-navy header-cta" href="/contact">Let’s talk <ArrowUpRight size={16} /></Link>
+        <button className="menu-toggle" type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      </div>
+    </header>
+    {open && <button className="nav-scrim" aria-label="Close navigation menu" onClick={close} />}
+  </>;
+}
+
+function SiteFooter() {
+  return <footer className="site-footer">
+    <div className="wrap footer-main">
+      <div className="footer-brand-col">
+        <Link className="brand brand-light" href="/" aria-label="Kedu Holdings home"><span className="brand-mark" aria-hidden="true"><span>K</span></span><span className="brand-name">KEDU<span>HOLDINGS</span></span></Link>
+        <p>A growing Kenyan business group rooted in Taveta, building across property, retail, fashion, agriculture and industry.</p>
+        <a className="footer-phone" href={`tel:+${whatsappNumber}`}><Phone size={15} /> {phoneDisplay}</a>
+      </div>
+      <div><h3>Explore</h3><Link href="/about">About Kedu</Link><Link href="/businesses">Our businesses</Link><Link href="/locations">Locations</Link><Link href="/careers">Careers</Link></div>
+      <div><h3>Discover</h3><Link href="/businesses/swahili-threads">Swahili Threads</Link><Link href="/businesses/kedu-apartments">Kedu Apartments</Link><Link href="/businesses/kedu-farms">Kedu Farms</Link><Link href="/businesses/kedu-millers">Kedu Millers</Link></div>
+      <div className="footer-contact"><h3>Start a conversation</h3><p>For customer, supplier and partnership enquiries, reach the Kedu team directly.</p><a className="footer-wa" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp Kedu <ArrowUpRight size={15} /></a></div>
+    </div>
+    <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} Kedu Holdings Limited</span><span>Chala Town · Taveta · Taita Taveta, Kenya</span><span className="footer-note">A Kedu group company</span></div>
+  </footer>;
+}
+
+function PageShell({ children }) {
+  return <><SiteHeader /><main>{children}</main><SiteFooter /></>;
+}
+
+function Eyebrow({ children, light = false }) { return <div className={`eyebrow ${light ? 'eyebrow-light' : ''}`}><span />{children}</div>; }
+function SectionTitle({ eyebrow, title, text, light = false, action }) {
+  return <div className={`section-title ${light ? 'section-title-light' : ''}`}>
+    <div>{eyebrow && <Eyebrow light={light}>{eyebrow}</Eyebrow>}<h2>{title}</h2>{text && <p>{text}</p>}</div>
+    {action}
+  </div>;
+}
+function PrimaryLink({ href, children, light = false }) { return <Link className={`text-link ${light ? 'text-link-light' : ''}`} href={href}>{children}<ArrowUpRight size={17} /></Link>; }
+function BusinessCard({ business, featured = false }) {
+  const Icon = business.icon;
+  return <Link className={`business-card ${featured ? 'business-card-featured' : ''}`} href={`/businesses/${business.slug}`}>
+    <div className="business-card-image"><Image src={business.image} alt={business.imageAlt} fill sizes="(max-width: 760px) 100vw, 33vw" /><span className="business-card-label">Illustrative image</span><span className="card-arrow"><ArrowUpRight size={17} /></span></div>
+    <div className="business-card-copy"><div className="card-icon"><Icon size={19} strokeWidth={1.65} /></div><span className="business-division">{business.division}</span><h3>{business.name}</h3><p>{business.summary}</p><span className="card-discover">Discover <ArrowRight size={14} /></span></div>
+  </Link>;
+}
+
+function HomePage() {
+  const featured = [businesses[4], businesses[0], businesses[2], businesses[6]];
+  return <>
+    <section className="hero">
+      <div className="hero-bg" aria-hidden="true"><Image src="/images/hero-taveta.webp" alt="" fill priority sizes="100vw" /></div>
+      <div className="hero-overlay" />
+      <div className="wrap hero-inner">
+        <Eyebrow light>A DIVERSIFIED KENYAN BUSINESS GROUP</Eyebrow>
+        <h1>Rooted in Taita.<br /><em>Growing beyond</em><br />boundaries.</h1>
+        <p className="hero-copy">A growing group of businesses building opportunities across property, retail, fashion, agriculture and industry.</p>
+        <div className="hero-actions"><Link className="button button-gold" href="/businesses">Explore our businesses <ArrowRight size={17} /></Link><Link className="button button-outline-light" href="/about">Discover Kedu</Link></div>
+        <div className="hero-location"><MapPin size={15} /><span>Chala Town · Taveta · Kenya</span></div>
+      </div>
+      <div className="hero-caption"><span>01 / 06</span><span>Illustrative regional landscape</span><span className="caption-rule" /></div>
+    </section>
+
+    <section className="intro-strip"><div className="wrap intro-grid"><p className="intro-overline">ONE GROUP.<br />MANY POSSIBILITIES.</p><p className="intro-text">Kedu Holdings brings together independent businesses with a shared ambition: build enduring enterprises and create value for the communities we serve.</p><Link className="round-link" href="/about" aria-label="Read about Kedu"><ArrowDownRight size={21} /></Link></div></section>
+
+    <section className="section portfolio-section"><div className="wrap">
+      <SectionTitle eyebrow="OUR PORTFOLIO" title="A diverse group,\nconnected by purpose." text="Explore the businesses and brands that make up the Kedu ecosystem." action={<PrimaryLink href="/businesses">View all businesses</PrimaryLink>} />
+      <div className="division-grid">
+        <Link className="division-card division-property" href="/businesses/kedu-apartments"><span className="division-no">01</span><Building2 size={22} /><h3>Properties &<br />Hospitality</h3><span className="division-count">Kedu Apartments</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+        <Link className="division-card division-retail" href="/businesses"><span className="division-no">02</span><Store size={22} /><h3>Retail &<br />Trade</h3><span className="division-count">Shop · Hardware · Agrovet · Cyber</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+        <Link className="division-card division-fashion" href="/businesses/swahili-threads"><span className="division-no">03</span><ShoppingBag size={22} /><h3>Fashion &<br />Lifestyle</h3><span className="division-count">Swahili Threads · Kedu Fashions</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+        <Link className="division-card division-agri" href="/businesses/kedu-farms"><span className="division-no">04</span><Leaf size={22} /><h3>Agriculture</h3><span className="division-count">Kedu Farms</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+        <Link className="division-card division-industry" href="/businesses/kedu-millers"><span className="division-no">05</span><Factory size={22} /><h3>Industry</h3><span className="division-count">Kedu Millers</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+        <Link className="division-card division-media" href="/businesses"><span className="division-no">06</span><Globe2 size={22} /><h3>Media &<br />Communications</h3><span className="division-count">Brands · Adverts · Communication</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+      </div>
+    </div></section>
+
+    <section className="section featured-section"><div className="wrap">
+      <SectionTitle eyebrow="MEET THE BUSINESSES" title="Local roots. Forward motion." text="From everyday essentials to agriculture and fashion, each Kedu business serves a distinct need." action={<PrimaryLink href="/businesses">Browse the portfolio</PrimaryLink>} />
+      <div className="featured-grid">{featured.map((business, i) => <BusinessCard key={business.slug} business={business} featured={i === 0} />)}</div>
+    </div></section>
+
+    <section className="facts-band"><div className="wrap facts-grid"><div className="facts-heading"><Eyebrow light>BUILT FROM THE GROUND UP</Eyebrow><h2>Enterprise with<br /><em>a sense of place.</em></h2></div><div className="fact"><strong>02</strong><span>apartment properties<br />in the portfolio</span></div><div className="fact"><strong>03</strong><span>farms growing<br />the Kedu story</span></div><div className="fact"><strong>01</strong><span>group, united by<br />a shared ambition</span></div></div></section>
+
+    <section className="section story-section"><div className="wrap story-grid"><div className="story-image"><Image src="/images/agriculture.webp" alt="Illustrative cultivated field" fill sizes="(max-width: 760px) 100vw, 50vw" /><div className="image-note"><span>ILLUSTRATIVE IMAGE</span><span>REPRESENTATIVE PORTFOLIO IMAGERY</span></div></div><div className="story-copy"><Eyebrow>OUR STORY</Eyebrow><h2>Building with<br />community in mind.</h2><p>Kedu is growing from its roots in Taveta, bringing together businesses that serve customers, create opportunity and contribute to a stronger local economy.</p><p>We believe lasting growth comes from doing the fundamentals well: serving people, building trust and reinvesting in the places we call home.</p><PrimaryLink href="/about">Get to know Kedu</PrimaryLink></div></div></section>
+
+    <section className="section locations-preview"><div className="wrap locations-preview-grid"><div><Eyebrow>WHERE WE ARE</Eyebrow><h2>From Taveta,<br />across the region.</h2><p>Kedu Holdings is headquartered in Chala Town, Taveta. Swahili Threads locations are listed in Taveta Town, Nairobi, Utawala, Kyaole, Voi and Mombasa.</p><PrimaryLink href="/locations">Explore our locations</PrimaryLink></div><div className="map-panel"><div className="map-lines" /><span className="map-note">SCHEMATIC · NOT TO SCALE</span><span className="map-label map-taveta"><i /> TAVETA <small>HEAD OFFICE</small></span><span className="map-label map-nairobi"><i /> NAIROBI</span><span className="map-label map-voi"><i /> VOI</span><span className="map-label map-mombasa"><i /> MOMBASA</span><div className="map-ornament">KENYA<br /><span>°</span></div></div></div></section>
+
+    <ContactBand />
+  </>;
+}
+
+function AboutPage() {
+  return <><PageHero eyebrow="ABOUT KEDU" title={<>Rooted in Taita.<br /><em>Growing beyond boundaries.</em></>} text="A Kenyan business group with a local foundation and a long-term view." image="/images/hero-taveta.webp" />
+    <section className="section about-body"><div className="wrap about-grid"><div><Eyebrow>WHO WE ARE</Eyebrow><h2>One group.<br />Many opportunities.</h2></div><div className="about-copy"><p className="lead">Kedu Holdings Limited is a diversified Kenyan business group headquartered in Chala Town, Taveta, Taita Taveta County.</p><p>Through a growing portfolio of businesses, Kedu operates across property, retail, fashion, agriculture, milling, media and communications, and cyber services. The group brings these different capabilities together under one shared identity while each business serves its own customers and community.</p><p>From apartments and retail to farms, fashion and milling, Kedu is building a platform for steady, sustainable growth rooted in the region it calls home.</p><div className="about-callout"><span>“</span><p>Our businesses. One ecosystem.</p></div></div></div></section>
+    <section className="about-values"><div className="wrap"><SectionTitle eyebrow="OUR PORTFOLIO" title="Businesses across\nessential sectors." text="The Kedu portfolio brings together the businesses listed below; each serves its own customers and communities." /><div className="value-grid"><div><span>01</span><h3>Property & hospitality</h3><p>Kedu Apartments</p></div><div><span>02</span><h3>Retail & trade</h3><p>Kedu General Shop, Kedu Hardware, Kedu Agrovet and Kedu Cyber</p></div><div><span>03</span><h3>Fashion & lifestyle</h3><p>Swahili Threads and Kedu Fashions</p></div><div><span>04</span><h3>Agriculture, industry & media</h3><p>Kedu Farms, Kedu Millers, Kedu Brands, Kedu Adverts and Kedu Communication</p></div></div></div></section>
+    <div className="section about-portfolio-cta"><div className="wrap about-cta-box"><div><Eyebrow light>OUR BUSINESS PORTFOLIO</Eyebrow><h2>Discover what we’re building.</h2></div><Link className="button button-gold" href="/businesses">Explore the businesses <ArrowRight size={17} /></Link></div></div>
+  </>;
+}
+
+function PageHero({ eyebrow, title, text, image }) {
+  return <section className="page-hero"><div className="page-hero-image" aria-hidden="true"><Image src={image} alt="" fill sizes="100vw" priority /></div><span className="image-disclosure">Illustrative image</span><div className="page-hero-shade" /><div className="wrap page-hero-inner"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>{eyebrow}</span></div><Eyebrow light>{eyebrow}</Eyebrow><h1>{title}</h1>{text && <p>{text}</p>}</div></section>;
+}
+
+function BusinessesPage() {
+  const divisions = [...new Set(businesses.map(b => b.division))];
+  return <><PageHero eyebrow="OUR BUSINESSES" title={<>One group.<br /><em>Multiple opportunities.</em></>} text="Get to know the businesses and brands within Kedu Holdings." image="/images/fashion.webp" />
+    <section className="section directory-section"><div className="wrap"><div className="directory-intro"><div><Eyebrow>THE KEDU PORTFOLIO</Eyebrow><h2>Built to serve<br />different needs.</h2></div><p>Kedu’s businesses work across different sectors, with a shared commitment to growth and service. Select a business to learn more or start an enquiry.</p></div>{divisions.map((division, idx) => <div className="directory-group" key={division}><div className="directory-group-title"><span>0{idx + 1}</span><h3>{division}</h3><i /></div><div className="directory-grid">{businesses.filter(b => b.division === division).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div>)}</div></section>
+    <ContactBand />
+  </>;
+}
+
+function BusinessPage({ slug }) {
+  const business = businesses.find(item => item.slug === slug);
+  if (!business) return <NotFoundPage />;
+  const Icon = business.icon;
+  const message = encodeURIComponent(`Hello Kedu Holdings, I’d like to enquire about ${business.name}.`);
+  return <><section className="business-detail-hero"><div className="business-detail-photo"><Image src={business.image} alt={business.imageAlt} fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div><div className="wrap business-detail-inner"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><Link href="/businesses">Businesses</Link><span>/</span><span>{business.name}</span></div><div className="detail-panel"><span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p><div className="detail-actions"><a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a><a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a></div></div></div></section>
+    <section className="section business-detail-copy"><div className="wrap business-copy-grid"><div><Eyebrow>AT A GLANCE</Eyebrow><h2>Part of the<br />Kedu ecosystem.</h2></div><div><p className="lead">{business.detail}</p><div className="detail-meta"><span><Icon size={17} /> {business.division}</span><span><MapPin size={17} /> Contact Kedu to confirm location details</span></div><p className="small-note">Information on products, opening hours, current availability and specific service terms is provided by the business directly.</p></div></div></section>
+    <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
+  </>;
+}
+
+function LocationsPage() {
+  return <><PageHero eyebrow="LOCATIONS" title={<>From our home<br /><em>in Taveta.</em></>} text="Kedu Holdings is headquartered in Chala Town, Taita Taveta County, with business locations listed across the region and beyond." image="/images/hero-taveta.webp" />
+    <section className="section locations-page"><div className="wrap"><div className="directory-intro"><div><Eyebrow>OUR FOOTPRINT</Eyebrow><h2>Local roots.<br />Wider reach.</h2></div><p>We’re building a connected portfolio from our headquarters in Taveta. The location overview below reflects currently available group information; exact outlet addresses and opening hours will be added when confirmed.</p></div><div className="location-card-grid"><div className="location-card location-card-featured"><div className="location-card-icon"><MapPin /></div><span className="location-type">HEADQUARTERS</span><h3>Chala Town</h3><p>Taveta, Taita Taveta County<br />Kenya</p><a href={`https://maps.google.com/?q=${encodeURIComponent('Chala Town, Taveta, Kenya')}`} target="_blank" rel="noreferrer">Open map <ArrowUpRight size={15} /></a></div><div className="location-card"><div className="location-card-icon"><ShoppingBag /></div><span className="location-type">SWAHILI THREADS</span><h3>Taveta Town</h3><p>Fashion retail location listed in Taveta Town.</p><Link href="/businesses/swahili-threads">Explore Swahili Threads <ArrowUpRight size={15} /></Link></div><div className="location-card"><div className="location-card-icon"><Globe2 /></div><span className="location-type">SWAHILI THREADS</span><h3>Nairobi</h3><p>Locations listed in Nairobi and Utawala.</p><Link href="/businesses/swahili-threads">Explore Swahili Threads <ArrowUpRight size={15} /></Link></div><div className="location-card"><div className="location-card-icon"><MapPin /></div><span className="location-type">SWAHILI THREADS</span><h3>Kyaole, Voi & Mombasa</h3><p>Additional Swahili Threads locations listed in Kyaole, Voi and Mombasa.</p><Link href="/businesses/swahili-threads">Explore Swahili Threads <ArrowUpRight size={15} /></Link></div></div><p className="location-disclaimer">Please contact Kedu before travelling for precise directions, outlet hours and current availability.</p></div></section>
+    <ContactBand />
+  </>;
+}
+
+function CareersPage() {
+  return <><PageHero eyebrow="CAREERS" title={<>Build something<br /><em>that matters.</em></>} text="Kedu is growing across different businesses and capabilities. We welcome conversations with people who want to contribute." image="/images/agriculture.webp" />
+    <section className="section careers-section"><div className="wrap careers-grid"><div><Eyebrow>WORK WITH KEDU</Eyebrow><h2>Bring your ambition.<br />Find your place.</h2></div><div><p className="lead">Across retail, fashion, agriculture, property and other parts of the group, there are many ways to help build the next chapter.</p><p>For career enquiries, share a short introduction and the kind of opportunity you are looking for. We’ll direct your message to the right team when roles and recruitment channels are confirmed.</p><a className="button button-navy" href={`${waLink}?text=${encodeURIComponent('Hello Kedu Holdings, I’m interested in career opportunities. Please let me know the best way to share my profile.')}`} target="_blank" rel="noreferrer">Ask about opportunities <ArrowUpRight size={16} /></a></div></div></section>
+  </>;
+}
+
+function ContactPage() {
+  const [form, setForm] = useState({ name: '', phone: '', interest: 'General enquiry', message: '' });
+  const [ready, setReady] = useState(false);
+  const update = e => setForm({ ...form, [e.target.name]: e.target.value });
+  const submit = e => {
+    e.preventDefault();
+    const body = `Hello Kedu Holdings,\n\nName: ${form.name}\nPhone: ${form.phone}\nBusiness of interest: ${form.interest}\nMessage: ${form.message}`;
+    window.open(`${waLink}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
+    setReady(true);
+  };
+  return <><PageHero eyebrow="CONTACT KEDU" title={<>Let’s start<br /><em>a conversation.</em></>} text="Whether you’re a customer, supplier, partner or future colleague, we’d be glad to hear from you." image="/images/hero-taveta.webp" />
+    <section className="section contact-page"><div className="wrap contact-grid"><div className="contact-intro"><Eyebrow>GET IN TOUCH</Eyebrow><h2>Good things<br />start with a hello.</h2><p>Reach the Kedu Holdings team for business, customer, supplier and partnership enquiries.</p><div className="contact-method"><span className="contact-method-icon"><Phone size={17} /></span><div><small>CALL KEDU</small><a href={`tel:+${whatsappNumber}`}>{phoneDisplay}</a></div></div><div className="contact-method"><span className="contact-method-icon"><MessageCircle size={17} /></span><div><small>WHATSAPP</small><a href={waLink} target="_blank" rel="noreferrer">Message our team <ArrowUpRight size={14} /></a></div></div><div className="contact-method"><span className="contact-method-icon"><MapPin size={17} /></span><div><small>HEADQUARTERS</small><p>Chala Town, Taveta<br />Taita Taveta County, Kenya</p></div></div></div><form className="contact-form" onSubmit={submit}><h3>Send an enquiry</h3><p>Complete the form and continue the conversation on WhatsApp.</p><label>Your name<input required name="name" value={form.name} onChange={update} placeholder="e.g. Amina Mwende" autoComplete="name" /></label><div className="form-two"><label>Phone number<input required name="phone" value={form.phone} onChange={update} placeholder="+254 …" autoComplete="tel" /></label><label>Business<select name="interest" value={form.interest} onChange={update}><option>General enquiry</option>{businesses.map(b => <option key={b.slug}>{b.name}</option>)}</select></label></div><label>How can we help?<textarea required name="message" value={form.message} onChange={update} rows="4" placeholder="Tell us a little about your enquiry" /></label><button className="button button-navy form-submit" type="submit">Continue to WhatsApp <ArrowUpRight size={16} /></button><p className="form-privacy">This form does not store your details. Continuing opens WhatsApp with your message pre-filled.</p>{ready && <p className="form-success" role="status"><Check size={15} /> WhatsApp should open in a new tab. If it didn’t, use the WhatsApp link above.</p>}</form></div></section>
+  </>;
+}
+
+function NotFoundPage() { return <section className="section not-found"><div className="wrap"><Eyebrow>PAGE NOT FOUND</Eyebrow><h1>That page isn’t here.</h1><p>Try the business directory or head back to the homepage.</p><div className="not-found-actions"><Link className="button button-navy" href="/businesses">Browse businesses <ArrowRight size={16} /></Link><Link className="text-link" href="/">Back to home <ArrowUpRight size={16} /></Link></div></div></section>; }
+
+function ContactBand() {
+  return <section className="contact-band"><div className="wrap contact-band-inner"><div><Eyebrow light>LET’S DO BUSINESS TOGETHER</Eyebrow><h2>Make a connection<br /><em>with Kedu.</em></h2></div><div className="contact-band-right"><p>Have a question, an idea or a partnership in mind? We’d like to hear from you.</p><Link className="button button-gold" href="/contact">Get in touch <ArrowUpRight size={17} /></Link></div><span className="contact-band-ornament">K</span></div></section>;
+}
+
+export default function KeduSite({ page = 'home', slug }) {
+  let content;
+  if (page === 'about') content = <AboutPage />;
+  else if (page === 'businesses') content = <BusinessesPage />;
+  else if (page === 'business') content = <BusinessPage slug={slug} />;
+  else if (page === 'locations') content = <LocationsPage />;
+  else if (page === 'careers') content = <CareersPage />;
+  else if (page === 'contact') content = <ContactPage />;
+  else if (page === 'not-found') content = <NotFoundPage />;
+  else content = <HomePage />;
+  return <PageShell>{content}</PageShell>;
+}

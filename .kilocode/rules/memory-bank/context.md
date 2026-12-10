@@ -1,96 +1,33 @@
-# Active Context: Kedu Holdings Ltd Website
+# Active Context: Kedu Holdings Website
 
 ## Current State
 
-**Project Status**: ✅ Customized for Kedu Holdings Ltd
+The customer-facing Kedu Holdings site has been migrated into the existing Next.js repository. The production app now includes Home, About, Businesses, business detail, Locations, Careers and Contact routes; the portfolio content is based on the owner-provided business list. The site remains separate from Kedu's internal ERP, communications and staff timekeeping systems.
 
-The landing page template has been customized for Kedu Holdings Ltd - a diversified holding company in Kenya.
+## Implemented
 
-## Recently Completed
+The site uses a responsive design, accessible navigation, static portfolio data, optimized WebP imagery, route-specific metadata, canonical URLs on the Vercel project domain, Open Graph/Twitter metadata, a sitemap and robots file. Unknown business slugs return an actual 404. Generated photos and the stylized footprint map are visibly marked as illustrative/schematic.
 
-- [x] All 8 landing page sections implemented
-- [x] Header with mobile menu
-- [x] Footer with multi-column links + contact info
-- [x] Content centralized in constants.ts
-- [x] Responsive design for all breakpoints
-- [x] Icon mapping system for easy customization
-- [x] Kedu Holdings brand content customized
-- [x] Contact information added to Footer
-- [x] New icons added (Building, Wallet, Sprout, Megaphone, Hammer, TrendingUp, Facebook, Instagram)
+Call and WhatsApp actions use the supplied phone number, 0115036535. The contact form only opens WhatsApp with a pre-filled message; it does not store form data or send it to CRM/ERP. No live inventory, booking, payment, recruitment listing or operational-system integration is present.
 
-## Kedu Holdings Content Summary
+The old template's fabricated finance services, customer testimonials, pricing, email and company registration claims have been removed or disabled. Legacy compatibility constants are not the active site data source; edit `src/components/KeduSite.jsx` for the portfolio and page copy.
 
-The website now represents a diversified conglomerate with:
+## Confirmed Company Details
 
-| Division | Description |
-|----------|-------------|
-| Real Estate | Rental units, shops, title deed assistance, housing plans |
-| Financial Services | Personal loans, business financing, investment advisory |
-| Agribusiness | Water drilling, farming, agricultural supplies |
-| Marketing | Kedu Ads - social media, brand strategy |
-| Hardware | Construction materials and tools |
-| Investment | Stocks, shares, unit trusts, digital assets |
+Kedu Holdings Limited is owned by Emmanuel Odenyire and Nuria Hatibu, with headquarters in Chala Town, Taveta, Taita Taveta County, Kenya. Its listed businesses are Kedu Apartments (two properties), Kedu General Shop, Kedu Hardware, Kedu Agrovet, Swahili Threads, Kedu Cyber, Kedu Farms (three farms), Kedu Fashions, Kedu Brands, Kedu Adverts, Kedu Communication and Kedu Millers.
 
-**Location**: Chala, Taveta, Taita Taveta County, Kenya
-**Contact**: +254 115 036 535, keduholdings@gmail.com
+Owner-provided Swahili Threads locations include Nairobi, Taveta Town, Utawala, Kyaole, Voi and Mombasa. Confirm the spelling of Kyaole and exact addresses before publishing directions. Do not invent email, opening hours, prices, stock, vacancies, company metrics or legal claims. Portfolio categories are navigation groupings, not claims about separate legal subsidiaries.
 
-## Sections Implemented
+## Build and Release
 
-| Section      | File                                       | Status      |
-| ------------ | ------------------------------------------ | ----------- |
-| Hero         | `src/components/sections/Hero.tsx`         | ✅ Complete |
-| Logo Cloud   | `src/components/sections/LogoCloud.tsx`    | ✅ Complete |
-| Features     | `src/components/sections/Features.tsx`     | ✅ Complete |
-| How It Works | `src/components/sections/HowItWorks.tsx`   | ✅ Complete |
-| Testimonials | `src/components/sections/Testimonials.tsx` | ✅ Complete |
-| Pricing      | `src/components/sections/Pricing.tsx`      | ✅ Complete |
-| FAQ          | `src/components/sections/FAQ.tsx`          | ✅ Complete |
-| CTA          | `src/components/sections/CTA.tsx`          | ✅ Complete |
-| Header       | `src/components/layout/Header.tsx`         | ✅ Complete |
-| Footer       | `src/components/layout/Footer.tsx`         | ✅ Complete |
+Use `bun install --frozen-lockfile`, `bun typecheck`, `bun lint` and `bun run build`. The repository's `main` branch is connected to the existing Vercel project `keduholdings`; push triggers its production deployment. Verify each Vercel release is ready and that `https://keduholdings.vercel.app` is publicly accessible. Keep preview deployments protected while allowing production access. Do not purchase/register a custom domain without owner approval.
 
-## Current Focus
+Latest local validation: typecheck, lint and production build passed; smoke tests returned HTTP 200 for all public routes, `/robots.txt` and `/sitemap.xml`, and HTTP 404 for an unknown business slug.
 
-The website is ready for deployment. Next steps:
+## Follow-up
 
-1. Replace hero placeholder image with real imagery
-2. Add actual testimonials from clients
-3. Update logo with proper branding
-4. Add real company logos to logo cloud
+Replace illustrative generated images with approved Kedu-owned photography when supplied. Confirm outlet spelling and addresses, and finalize approved branding/legal copy before deeper launch polish. Any future ERP/CRM, Slack or timekeeping integration needs separate requirements, access rules, API and privacy/security design.
 
-## Quick Customization Guide
+## Session History
 
-### To change site content:
-
-Edit `src/lib/constants.ts`:
-
-- `siteConfig` - Site name, tagline, CTAs
-- `features` - Feature cards (6 divisions)
-- `testimonials` - Customer reviews
-- `pricing` - Service packages
-- `faqs` - FAQ items
-- `contactInfo` - Phone, email, address
-- `companyInfo` - Registration details
-
-### To add new icons:
-
-1. Import in `src/lib/icons.ts`
-2. Add to `iconMap` object
-3. Reference by name in constants
-
-## Known Considerations
-
-- Hero image is a placeholder SVG → Replace with real Kedu Holdings imagery
-- Logo cloud uses text → Replace with actual partner/client logos
-- Form submissions are non-functional → Need backend integration
-- Avatar images use initials → Replace with real photos if available
-
-## Pending Improvements (Optional)
-
-- [ ] Add dark mode support
-- [ ] Add Framer Motion animations
-- [ ] Add loan calculator widget
-- [ ] Add WhatsApp integration
-- [ ] Add inquiry form
-- [ ] Add real logo design
-- [ ] Add market insights blog section
+- 2026-12-11: Integrated the Kedu website into Next.js, replaced unsupported template copy, added optimized illustrative photos and SEO metadata, documented the website scope, and completed local build/route checks. Production deployment and public-access verification follow the repository push.

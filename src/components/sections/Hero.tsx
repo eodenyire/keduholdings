@@ -16,7 +16,7 @@ export function Hero() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
             </span>
-            Your Trusted Partner in Growth
+            A diversified Kenyan business group
           </div>
 
           {/* Headline */}
@@ -68,15 +68,15 @@ export function Hero() {
                   </div>
                   <div className="flex-1 text-center">
                     <div className="inline-block px-4 py-1 bg-gray-700 rounded text-xs text-gray-300">
-                      www.keduholdings.com
+                      keduholdings.vercel.app
                     </div>
                   </div>
                 </div>
                 {/* Dashboard Screenshot */}
                 <div className="relative aspect-[16/9]">
                   <Image
-                    src="/dashboard-placeholder.svg"
-                    alt="Kedu Holdings - Your partner in real estate, finance, agribusiness and marketing"
+                    src="/images/hero-taveta.webp"
+                    alt="Illustrative Kedu Holdings landscape image"
                     fill
                     className="object-cover"
                     priority

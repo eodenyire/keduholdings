@@ -34,12 +34,14 @@ export function Footer() {
                   {contactInfo.phone}
                 </a>
               </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Mail size={16} className="text-indigo-400" />
-                <a href={`mailto:${contactInfo.email}`} className="hover:text-white transition-colors">
-                  {contactInfo.email}
-                </a>
-              </div>
+              {contactInfo.email && (
+                <div className="flex items-center gap-3 text-sm">
+                  <Mail size={16} className="text-indigo-400" />
+                  <a href={`mailto:${contactInfo.email}`} className="hover:text-white transition-colors">
+                    {contactInfo.email}
+                  </a>
+                </div>
+              )}
             </div>
             
             <div className="flex gap-4">

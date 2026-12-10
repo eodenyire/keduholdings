@@ -20,14 +20,16 @@ Owner-provided Swahili Threads locations include Nairobi, Taveta Town, Utawala, 
 
 ## Build and Release
 
+
 Use `bun install --frozen-lockfile`, `bun typecheck`, `bun lint` and `bun run build`. The repository's `main` branch is connected to the existing Vercel project `keduholdings`; push triggers its production deployment. Verify each Vercel release is ready and that `https://keduholdings.vercel.app` is publicly accessible. Keep preview deployments protected while allowing production access. Do not purchase/register a custom domain without owner approval.
 
-Latest local validation: typecheck, lint and production build passed; smoke tests returned HTTP 200 for all public routes, `/robots.txt` and `/sitemap.xml`, and HTTP 404 for an unknown business slug.
+Latest production release: commit `518c95d` (`Build Kedu Holdings customer website`) deployed READY as `dpl_4JKUw3uyYp4vRRc4btdUMdrkMLPW`. The public URL `https://keduholdings.vercel.app` responds without authentication; Vercel SSO protection is set to previews only. Live checks returned HTTP 200 for the main public routes, sitemap and robots file, and HTTP 404 for an unknown business slug. The home and Swahili Threads detail pages returned route-specific titles, descriptions and canonical URLs in raw HTML to normal visitors and Googlebot.
+
+Latest local validation: `bun typecheck`, `bun lint` and `bun run build` passed. Local route smoke tests also returned HTTP 200 for public routes, `/robots.txt` and `/sitemap.xml`, and HTTP 404 for an unknown business slug.
 
 ## Follow-up
-
 Replace illustrative generated images with approved Kedu-owned photography when supplied. Confirm outlet spelling and addresses, and finalize approved branding/legal copy before deeper launch polish. Any future ERP/CRM, Slack or timekeeping integration needs separate requirements, access rules, API and privacy/security design.
 
 ## Session History
 
-- 2026-12-11: Integrated the Kedu website into Next.js, replaced unsupported template copy, added optimized illustrative photos and SEO metadata, documented the website scope, and completed local build/route checks. Production deployment and public-access verification follow the repository push.
+- 2026-12-11: Integrated the Kedu website into Next.js, replaced unsupported template copy, added optimized illustrative photos and SEO metadata, documented the website scope, and completed local build/route checks. Committed and pushed as `518c95d`, deployed READY to Vercel, set SSO to protect previews only, and verified the public production alias, route metadata, sitemap, robots and true 404 responses.

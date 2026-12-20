@@ -30,23 +30,26 @@ Navigation: Home, About, Businesses, Locations, Careers, Contact. On small scree
 
 ### Business catalogue
 
-The listed names are Kedu Apartments, Kedu General Shop, Kedu Hardware, Kedu Agrovet, Swahili Threads, Kedu Cyber, Kedu Farms, Kedu Fashions, Kedu Brands, Kedu Adverts, Kedu Communication and Kedu Millers. Grouping for navigation:
+The website lists 23 named Kedu business lines across nine sectors: Kedu Apartments, Kedu Properties, Kedu General Shop, Kedu Hardware, Kedu Agrovet, Kedu Electronics, Swahili Threads, Kedu Fashions, Kedu Farms, Kedu Foods, Kedu Bites, Kedu Millers, Kedu Cyber, Kedu Technologies, Kedu Communication, Kedu Brands, Kedu Adverts, Kedu Logistics, Kedu Warehouses, Kedu Rides, Kedu Safaris, Kedu Industries and Kedu Energy. Grouping for navigation:
 
-- **Properties & hospitality:** Kedu Apartments.
-- **Retail & trade:** Kedu General Shop, Kedu Hardware, Kedu Agrovet, Kedu Cyber.
+- **Properties & hospitality:** Kedu Apartments, Kedu Properties.
+- **Retail & trade:** Kedu General Shop, Kedu Hardware, Kedu Agrovet, Kedu Electronics.
 - **Fashion & lifestyle:** Swahili Threads, Kedu Fashions.
-- **Agriculture:** Kedu Farms.
-- **Industries:** Kedu Millers.
-- **Media & communications:** Kedu Brands, Kedu Adverts, Kedu Communication.
+- **Agriculture & food:** Kedu Farms, Kedu Foods, Kedu Bites, Kedu Millers.
+- **Technology & communications:** Kedu Cyber, Kedu Technologies, Kedu Communication.
+- **Media & branding:** Kedu Brands, Kedu Adverts.
+- **Logistics & mobility:** Kedu Logistics, Kedu Warehouses, Kedu Rides.
+- **Tourism:** Kedu Safaris.
+- **Industry & energy:** Kedu Industries, Kedu Energy.
 
-These are website categories, not claims about legal subsidiaries. Every business page should use a shared template, while Swahili Threads may later receive a separate commerce experience. The user-provided outlet list includes Taveta Town, Nairobi, Utawala, Kyaole, Voi and Mombasa; exact addresses and the intended spelling of Kyaole should be confirmed before publishing directions.
+Kwetu Connect is a Kedu Communication product brand, not an additional business line. These names and website categories are portfolio representation, not claims about separate legal subsidiaries or current operating status; new lines should be marked as needing details confirmation until Kedu verifies scope and readiness. Every business page should use a shared template, while Swahili Threads may later receive a separate commerce experience. The user-provided outlet list includes Taveta Town, Nairobi, Utawala, Kyaole, Voi and Mombasa; exact addresses and the intended spelling of Kyaole should be confirmed before publishing directions. Quadritech is not part of Kedu and must not appear in the Kedu catalogue.
 
 ## 3. Homepage section order and content
 
 1. **Header:** Kedu wordmark, primary navigation, Contact CTA, compact mobile menu.
 2. **Hero:** category eyebrow (“A diversified Kenyan business group”), headline, one-sentence description, two CTAs, local landscape image. Keep copy readable over an accessible scrim.
 3. **Portfolio facts:** two apartment properties and three farms (as stated in project notes); do not invent revenue, employee counts, years in operation, or customer totals.
-4. **Portfolio overview:** six operating divisions and linked business profiles.
+4. **Portfolio overview:** nine named portfolio sectors and linked business profiles; do not imply every listed line is operational.
 5. **Featured businesses:** Swahili Threads, Kedu Apartments, Kedu Hardware and Kedu Farms, with concise descriptions and image cards.
 6. **About section:** “Rooted in Taita. Growing beyond boundaries.” plus verified company description.
 7. **Operating footprint:** Chala Town/Taveta headquarters; public town/city listings only until exact locations and addresses are confirmed.

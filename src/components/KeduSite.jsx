@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import KeduStorefront from './KeduStorefront';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Compass, Factory, Flower2, Globe2,
   Leaf, Menu, MapPin, MessageCircle, Monitor, Phone,
@@ -186,6 +187,7 @@ function BusinessPage({ slug }) {
   const message = encodeURIComponent(`Hello Kedu Holdings, I’d like to enquire about ${business.name}.`);
   return <><section className="business-detail-hero"><div className="business-detail-photo"><Image src={business.image} alt={business.imageAlt} fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div><div className="wrap business-detail-inner"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><Link href="/businesses">Businesses</Link><span>/</span><span>{business.name}</span></div><div className="detail-panel"><span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}<div className="detail-actions"><a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a><a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a></div></div></div></section>
     <section className="section business-detail-copy"><div className="wrap business-copy-grid"><div><Eyebrow>AT A GLANCE</Eyebrow><h2>Part of the<br />Kedu ecosystem.</h2></div><div><p className="lead">{business.detail}</p><div className="detail-meta"><span><Icon size={17} /> {business.division}</span><span><MapPin size={17} /> Contact Kedu to confirm location details</span></div><p className="small-note">Information on products, opening hours, current availability and specific service terms is provided by the business directly.</p></div></div></section>
+    {['kedu-apartments', 'kedu-hardware', 'kedu-properties'].includes(slug) && <KeduStorefront businessSlug={slug} businessName={business.name} />}
     <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
   </>;
 }

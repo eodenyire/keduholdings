@@ -1,0 +1,325 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
+import { ArrowRight, CalendarDays, CheckCircle2, CircleUserRound, Home, MapPin, MessageCircle, Minus, Package, Plus, ShieldCheck, ShoppingBag, X } from 'lucide-react';
+import styles from './KeduStorefront.module.css';
+
+const STORES = {
+  'kedu-apartments': {
+    kind: 'stay',
+    eyebrow: 'DEMO STAY BOOKINGS',
+    title: 'Explore sample stays',
+    intro: 'Choose a fictional sample room, dates and guest count to try the booking flow.',
+    action: 'Select demo stay',
+    image: '/images/hero-taveta.webp',
+    entries: [
+      { id: 'stay-studio', title: 'Demo studio stay', subtitle: 'Fictional sample property A', location: 'DEMO LOCATION · not a real Kedu address', details: 'Sample layout · up to 2 guests · sample kitchenette', price: 3200, imageAlt: 'Illustrative demo landscape, not an apartment photo' },
+      { id: 'stay-family', title: 'Demo family room', subtitle: 'Fictional sample property B', location: 'DEMO LOCATION · not a real Kedu address', details: 'Sample layout · up to 4 guests · sample parking', price: 5400, imageAlt: 'Illustrative demo landscape, not an apartment photo' },
+    ],
+  },
+  'kedu-hardware': {
+    kind: 'goods',
+    eyebrow: 'DEMO PRODUCT CATALOG',
+    title: 'Browse sample hardware',
+    intro: 'Test a catalog, basket and delivery checkout. These are not Kedu products, prices or stock records.',
+    action: 'Sign in to add to demo cart',
+    image: '/images/agriculture.webp',
+    entries: [
+      { id: 'demo-cement', title: 'Demo cement bag', subtitle: '50 kg · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 850, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
+      { id: 'demo-roof-sheet', title: 'Demo roofing sheet', subtitle: '2.4 m · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 980, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
+      { id: 'demo-paint', title: 'Demo interior paint', subtitle: '20 L · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 3200, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
+    ],
+  },
+  'kedu-properties': {
+    kind: 'property',
+    eyebrow: 'DEMO PROPERTY LISTINGS',
+    title: 'Explore sample properties',
+    intro: 'Try the property-interest and reservation flow with clearly fictional listings and sample prices.',
+    action: 'Sign in to reserve demo interest',
+    image: '/images/hero-taveta.webp',
+    entries: [
+      { id: 'demo-plot-a', title: 'Demo residential plot A', subtitle: 'Fictional plot · sample size 50 × 100 ft', location: 'DEMO LOCATION · not an actual Kedu listing', details: 'Sample listing only · ownership, title and availability are not real', price: 950000, deposit: 10000, imageAlt: 'Illustrative demo landscape, not an actual property listing photo' },
+      { id: 'demo-plot-b', title: 'Demo residential plot B', subtitle: 'Fictional plot · sample size 1/8 acre', location: 'DEMO LOCATION · not an actual Kedu listing', details: 'Sample listing only · ownership, title and availability are not real', price: 1250000, deposit: 15000, imageAlt: 'Illustrative demo landscape, not an actual property listing photo' },
+    ],
+  },
+};
+
+const CUSTOMER_ACCOUNT = { id: 'customer', email: 'customer@kedu.demo', passcode: 'Kedu-Customer-Demo-2026' };
+const HISTORY_KEY = 'kedu-storefront-demo-history-v1';
+const CONTACT_NUMBER = '254115036535';
+
+function formatKes(amount) {
+  return `KES ${Number(amount || 0).toLocaleString('en-KE')}`;
+}
+
+function dateOffset(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function daysBetween(start, end) {
+  if (!start || !end) return 0;
+  return Math.round((new Date(`${end}T00:00:00`) - new Date(`${start}T00:00:00`)) / 86400000);
+}
+
+export default function KeduStorefront({ businessSlug, businessName }) {
+  const store = STORES[businessSlug];
+  const [customer, setCustomer] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [pendingLine, setPendingLine] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [checkIn, setCheckIn] = useState(() => dateOffset(1));
+  const [checkOut, setCheckOut] = useState(() => dateOffset(2));
+  const [guests, setGuests] = useState('2');
+  const [fulfilment, setFulfilment] = useState('delivery');
+  const [demoAddress, setDemoAddress] = useState('');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [receipt, setReceipt] = useState(null);
+  const [history, setHistory] = useState([]);
+
+  const total = useMemo(() => cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0), [cart]);
+  const stayNights = daysBetween(checkIn, checkOut);
+  const waMessage = encodeURIComponent(`Hello Kedu, I have a question about ${businessName}.`);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/os/demo-session', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((result) => {
+        if (active && result.authenticated && result.account?.role === 'customer') setCustomer(result.account);
+      })
+      .catch(() => {})
+      .finally(() => { if (active) setAuthChecked(true); });
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
+      if (Array.isArray(saved)) setHistory(saved.slice(0, 4));
+    } catch { /* Demo history is best-effort and local to this browser. */ }
+    return () => { active = false; };
+  }, []);
+
+  if (!store) return null;
+
+  function createCartLine(entry) {
+    if (store.kind === 'stay') {
+      if (stayNights < 1) {
+        setError('Choose a check-out date after your check-in date.');
+        return null;
+      }
+      return {
+        id: entry.id,
+        itemId: entry.id,
+        name: entry.title,
+        quantity: stayNights,
+        unitPrice: entry.price,
+        detail: `${checkIn} → ${checkOut} · ${stayNights} night${stayNights === 1 ? '' : 's'} · ${guests} guest${guests === '1' ? '' : 's'}`,
+      };
+    }
+    if (store.kind === 'property') {
+      return {
+        id: entry.id,
+        itemId: entry.id,
+        name: `${entry.title} · demo reservation deposit`,
+        quantity: 1,
+        unitPrice: entry.deposit,
+        detail: `Sample reservation deposit; sample listing price ${formatKes(entry.price)}. This does not reserve property.`,
+      };
+    }
+    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, detail: entry.subtitle };
+  }
+
+  function addLine(line) {
+    setCart((current) => {
+      if (store.kind !== 'goods') return [line];
+      const found = current.find((item) => item.id === line.id);
+      if (found) return current.map((item) => item.id === line.id ? { ...item, quantity: item.quantity + 1 } : item);
+      return [...current, line];
+    });
+    setReceipt(null);
+    setError('');
+    setNotice(`${line.name} added to the demo cart.`);
+  }
+
+  function requestAction(entry) {
+    const line = createCartLine(entry);
+    if (!line) return;
+    setError('');
+    if (!customer) {
+      setPendingLine(line);
+      setLoginOpen(true);
+      return;
+    }
+    addLine(line);
+  }
+
+  async function signInDemoCustomer() {
+    if (!CUSTOMER_ACCOUNT) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/os/demo-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountId: CUSTOMER_ACCOUNT.id, passcode: CUSTOMER_ACCOUNT.passcode }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.portal !== 'customer') throw new Error(result.error || 'Demo customer sign-in failed. Please try again.');
+      const sessionResponse = await fetch('/api/os/demo-session', { cache: 'no-store' });
+      const session = await sessionResponse.json();
+      if (!session.authenticated || session.account?.role !== 'customer') throw new Error('The demo customer session could not be verified.');
+      setCustomer(session.account);
+      setLoginOpen(false);
+      if (pendingLine) addLine(pendingLine);
+      setPendingLine(null);
+    } catch (loginError) {
+      setError(loginError.message || 'Demo customer sign-in failed.');
+    } finally {
+      setBusy(false);
+      setAuthChecked(true);
+    }
+  }
+
+  async function signOutDemoCustomer() {
+    await fetch('/api/os/demo-logout', { method: 'POST' }).catch(() => {});
+    setCustomer(null);
+    setCart([]);
+    setNotice('Signed out of the customer demo account.');
+  }
+
+  function removeLine(lineId) {
+    setCart((current) => current.filter((line) => line.id !== lineId));
+  }
+
+  function changeQuantity(lineId, change) {
+    setCart((current) => current.map((line) => line.id === lineId ? { ...line, quantity: Math.max(1, line.quantity + change) } : line));
+  }
+
+  async function simulatePayment(event) {
+    event.preventDefault();
+    if (!cart.length || (store.kind === 'goods' && fulfilment === 'delivery' && !demoAddress.trim())) {
+      setError(store.kind === 'goods' && fulfilment === 'delivery' ? 'Enter a sample demo delivery address to continue.' : 'Add a demo item before checkout.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
+    const reference = `KD-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
+    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : 'hardware order simulation';
+    const demoReceipt = {
+      reference,
+      business: businessName,
+      summary: cart.map((line) => `${line.name} × ${line.quantity}`).join(', '),
+      total,
+      createdAt: new Date().toLocaleString('en-KE'),
+      kindLabel,
+    };
+    const updatedHistory = [demoReceipt, ...history].slice(0, 4);
+    setHistory(updatedHistory);
+    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory)); } catch { /* Demo history remains in memory for this view. */ }
+    setReceipt(demoReceipt);
+    setCart([]);
+    setDemoAddress('');
+    setCheckoutOpen(false);
+    setNotice('Simulation finished. No order, booking or payment was created.');
+    setBusy(false);
+  }
+
+  const contactHref = `https://wa.me/${CONTACT_NUMBER}?text=${waMessage}`;
+
+  return <section className={styles.section} id="demo-storefront" aria-labelledby="storefront-title">
+    <div className={styles.wrap}>
+      <div className={styles.demoBanner} role="note">
+        <ShieldCheck size={18} aria-hidden="true" />
+        <div><strong>Public storefront demo — fictional data only</strong><span>Listings, photos, rates, prices and availability below are made-up examples. Browsing is public; ordering actions use a shared demo customer account. No real order, booking, reservation, M-PESA prompt or charge will be created. Do not enter real personal or delivery information.</span></div>
+      </div>
+
+      <div className={styles.headingRow}>
+        <div><p className={styles.eyebrow}>{store.eyebrow}</p><h2 id="storefront-title">{store.title}</h2><p className={styles.intro}>{store.intro}</p></div>
+        <div className={styles.accountBox}>
+          <span className={styles.accountIcon}><CircleUserRound size={18} /></span>
+          <div><strong>{customer ? 'Demo customer signed in' : 'Browse without an account'}</strong><small>{customer ? customer.email : 'Sign in only when you start an order or reservation.'}</small></div>
+          {customer ? <button type="button" className={styles.textButton} onClick={signOutDemoCustomer}>Sign out</button> : <button type="button" className={styles.textButton} onClick={() => { setPendingLine(null); setLoginOpen(true); }}>Sign in</button>}
+        </div>
+      </div>
+
+      {notice && <p className={styles.notice} role="status"><CheckCircle2 size={16} />{notice}</p>}
+      {error && !loginOpen && !checkoutOpen && <p className={styles.error} role="alert">{error}</p>}
+
+      {store.kind === 'stay' && <div className={styles.bookingBar}>
+        <div className={styles.bookingField}><CalendarDays size={17} /><label>Check in<input type="date" value={checkIn} min={dateOffset(0)} onChange={(event) => setCheckIn(event.target.value)} /></label></div>
+        <div className={styles.bookingField}><CalendarDays size={17} /><label>Check out<input type="date" value={checkOut} min={checkIn || dateOffset(0)} onChange={(event) => setCheckOut(event.target.value)} /></label></div>
+        <div className={styles.bookingField}><CircleUserRound size={17} /><label>Guests<select value={guests} onChange={(event) => setGuests(event.target.value)}><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></label></div>
+        <span className={styles.availabilityNote}>Demo dates only · no live availability check</span>
+      </div>}
+
+      <div className={styles.storeGrid}>
+        <div className={styles.listingGrid}>
+          {store.entries.map((entry) => <article className={styles.listingCard} key={entry.id}>
+            <div className={styles.visual}><Image src={store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
+            <div className={styles.listingCopy}>
+              <span className={styles.demoChip}>SAMPLE LISTING · NOT REAL</span>
+              <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
+              <p className={styles.location}><MapPin size={14} />{entry.location}</p>
+              <p className={styles.details}>{entry.details}</p>
+              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'goods' ? 'Sample price' : 'Sample asking price'}</span><strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div>
+              {store.kind === 'property' && <div className={styles.depositHint}>Demo reservation deposit: {formatKes(entry.deposit)} · no legal interest is created.</div>}
+              <button type="button" className={styles.actionButton} onClick={() => requestAction(entry)} disabled={!authChecked && !customer}>
+                {!customer ? 'Sign in to continue' : store.kind === 'stay' ? 'Select demo stay' : store.kind === 'property' ? 'Start demo reservation' : 'Add to demo cart'} <ArrowRight size={16} />
+              </button>
+            </div>
+          </article>)}
+        </div>
+
+        <aside className={styles.cartPanel} aria-label="Demo cart and customer account">
+          <div className={styles.cartHead}><span><ShoppingBag size={18} /> DEMO CART</span><span className={styles.cartCount}>{cart.reduce((sum, item) => sum + item.quantity, 0)}</span></div>
+          {!cart.length ? <div className={styles.emptyCart}><Package size={25} /><strong>Your demo cart is empty</strong><p>Choose a fictional sample item or stay to test the checkout.</p></div> : <>
+            <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)} × {line.quantity}</span></div><div className={styles.cartLineActions}>{store.kind === 'goods' && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
+            <div className={styles.cartTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
+            <button type="button" className={styles.actionButton} onClick={() => { if (!customer) { setLoginOpen(true); return; } setCheckoutOpen(true); }}>Continue to demo checkout <ArrowRight size={16} /></button>
+          </>}
+          <p className={styles.paymentNote}><ShieldCheck size={14} /> No M-PESA PIN, card detail or real payment is requested.</p>
+        </aside>
+      </div>
+
+      {store.kind === 'stay' && <div className={styles.contactStrip}><div><strong>Need to speak to someone?</strong><span>Real caretaker contacts are not published in this demo. Contact the Kedu team instead.</span></div><a href={contactHref} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Contact Kedu</a></div>}
+      {store.kind === 'property' && <p className={styles.legalNote}><Home size={15} /> This demo is not a real offer to sell land or property. No listing, deposit or payment creates a reservation, purchase agreement or ownership interest.</p>}
+
+      {history.length > 0 && <div className={styles.history}><div><p className={styles.eyebrow}>THIS BROWSER ONLY</p><h3>Recent demo activity</h3></div><div className={styles.historyList}>{history.map((item) => <div key={item.reference}><span>{item.business}</span><strong>{formatKes(item.total)}</strong><small>{item.reference} · {item.createdAt}</small></div>)}</div></div>}
+    </div>
+
+    {loginOpen && <div className={styles.overlay} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLoginOpen(false); }}><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="customer-login-title">
+      <button type="button" className={styles.closeButton} aria-label="Close sign-in dialog" onClick={() => setLoginOpen(false)}><X size={18} /></button>
+      <span className={styles.dialogIcon}><CircleUserRound size={22} /></span><p className={styles.eyebrow}>KEDU CUSTOMER ACCOUNT · DEMO</p><h2 id="customer-login-title">Sign in to continue</h2>
+      <p>Use the shared fictional customer account to test this business journey. The same demo identity works across these storefronts.</p>
+      <div className={styles.demoIdentity}><small>DEMO CUSTOMER</small><strong>{CUSTOMER_ACCOUNT?.email}</strong></div>
+      <div className={styles.dialogWarning}><ShieldCheck size={16} /><span>This is a public preview account, not real customer authentication. Do not submit real personal or payment information.</span></div>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      <button type="button" className={styles.actionButton} onClick={signInDemoCustomer} disabled={busy}>{busy ? 'Signing in…' : 'Continue with demo customer account'} <ArrowRight size={16} /></button>
+    </section></div>}
+
+    {checkoutOpen && <div className={styles.overlay} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false); }}><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="demo-checkout-title">
+      <button type="button" className={styles.closeButton} aria-label="Close checkout dialog" onClick={() => setCheckoutOpen(false)}><X size={18} /></button>
+      <span className={styles.dialogIcon}><ShoppingBag size={21} /></span><p className={styles.eyebrow}>DEMO CHECKOUT · NO CHARGE</p><h2 id="demo-checkout-title">Review your demo {store.kind === 'stay' ? 'booking' : store.kind === 'property' ? 'reservation' : 'order'}</h2>
+      <div className={styles.checkoutLines}>{cart.map((line) => <div key={line.id}><span>{line.name} × {line.quantity}<small>{line.detail}</small></span><strong>{formatKes(line.unitPrice * line.quantity)}</strong></div>)}</div>
+      {store.kind === 'goods' && <fieldset className={styles.fulfilment}><legend>Sample fulfilment</legend><label><input type="radio" name="fulfilment" value="delivery" checked={fulfilment === 'delivery'} onChange={() => setFulfilment('delivery')} /> Demo delivery</label><label><input type="radio" name="fulfilment" value="collection" checked={fulfilment === 'collection'} onChange={() => setFulfilment('collection')} /> Demo collection</label>{fulfilment === 'delivery' && <label className={styles.addressField}>Demo delivery location<input autoComplete="off" value={demoAddress} onChange={(event) => setDemoAddress(event.target.value)} placeholder="Enter a fictional sample address" required /></label>}</fieldset>}
+      {store.kind === 'stay' && <div className={styles.checkoutInfo}><CalendarDays size={16} /><span>Dates: {checkIn} to {checkOut} · {stayNights} night{stayNights === 1 ? '' : 's'} · {guests} guest{guests === '1' ? '' : 's'}</span></div>}
+      {store.kind === 'property' && <div className={styles.checkoutInfo}><Home size={16} /><span>This is a fictional deposit simulation only. No property will be held, sold or transferred.</span></div>}
+      <div className={styles.paymentSimulation}><span className={styles.demoChip}>M-PESA SIMULATION</span><p>In a future live checkout, you would review the amount and confirm through a payment provider. This demo sends no STK prompt, collects no PIN and charges nothing.</p></div>
+      <div className={styles.checkoutTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      <button type="button" className={styles.actionButton} onClick={simulatePayment} disabled={busy}>{busy ? 'Running simulation…' : 'Simulate demo payment — no charge'} <ArrowRight size={16} /></button>
+    </section></div>}
+
+    {receipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="demo-receipt-title">
+      <span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>SIMULATION COMPLETE · NOTHING WAS CHARGED</p><h2 id="demo-receipt-title">Demo reference created</h2><div className={styles.receiptRef}>{receipt.reference}</div><p>{receipt.summary}</p><div className={styles.checkoutTotal}><span>Simulated amount</span><strong>{formatKes(receipt.total)}</strong></div><p className={styles.receiptWarning}>This is a browser-only demo receipt. It is not an order, booking, payment confirmation, land reservation or business commitment.</p><button type="button" className={styles.actionButton} onClick={() => setReceipt(null)}>Return to demo storefront <ArrowRight size={16} /></button>
+    </section></div>}
+  </section>;
+}

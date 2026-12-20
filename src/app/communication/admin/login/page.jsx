@@ -50,6 +50,7 @@ export default function StaffLoginPage() {
         <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in securely'}</button>
       </>}
       <p>Staff access is not the same as a customer Wi-Fi login. Ask an administrator to create your staff profile and assign your role.</p>
+      <p>Just exploring? <Link href="/communication/admin/demo">Open the read-only staff demo</Link> with fictional sample records.</p>
     </form>
   </main>;
 }

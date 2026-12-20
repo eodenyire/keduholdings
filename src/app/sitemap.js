@@ -1,5 +1,5 @@
 const origin = 'https://keduholdings.vercel.app';
-const staticRoutes = ['', '/about', '/businesses', '/locations', '/careers', '/contact'];
+const staticRoutes = ['', '/about', '/businesses', '/locations', '/careers', '/contact', '/connect'];
 const businessSlugs = [
   'kedu-apartments', 'kedu-general-shop', 'kedu-hardware', 'kedu-agrovet',
   'swahili-threads', 'kedu-cyber', 'kedu-farms', 'kedu-fashions',

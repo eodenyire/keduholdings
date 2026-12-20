@@ -2,13 +2,15 @@
 
 ## Current State
 
-The customer-facing Kedu Holdings site has been migrated into the existing Next.js repository. The production app now includes Home, About, Businesses, business detail, Locations, Careers and Contact routes; the portfolio content is based on the owner-provided business list. The site remains separate from Kedu's internal ERP, communications and staff timekeeping systems.
+The customer-facing Kedu Holdings site has been migrated into the existing Next.js repository. The production app now includes Home, About, Businesses, business detail, Locations, Careers, Contact and `/connect` routes; the portfolio content is based on the owner-provided business list. Kwetu Connect appears under Media & Communications and is clearly presented as a planning-stage offering—not a live connection, subscription or payment system. The site remains separate from Kedu's internal ERP, communications and staff timekeeping systems.
 
 ## Implemented
 
 The site uses a responsive design, accessible navigation, static portfolio data, optimized WebP imagery, route-specific metadata, canonical URLs on the Vercel project domain, Open Graph/Twitter metadata, a sitemap and robots file. Unknown business slugs return an actual 404. Generated photos and the stylized footprint map are visibly marked as illustrative/schematic.
 
 Call and WhatsApp actions use the supplied phone number, 0115036535. The contact form only opens WhatsApp with a pre-filled message; it does not store form data or send it to CRM/ERP. No live inventory, booking, payment, recruitment listing or operational-system integration is present.
+
+The `/connect` page describes a possible community Wi-Fi pilot with no confirmed area, packages, prices or launch date. It links to Kedu by phone/WhatsApp and makes clear that the web page has no active customer connection, payment, M-PESA or voucher flow. Keep any claims about licensing, upstream permission, coverage, pricing and availability conditional until verified and approved.
 
 The old template's fabricated finance services, customer testimonials, pricing, email and company registration claims have been removed or disabled. Legacy compatibility constants are not the active site data source; edit `src/components/KeduSite.jsx` for the portfolio and page copy.
 

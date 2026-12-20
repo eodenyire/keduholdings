@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Factory, Flower2, Globe2,
   Leaf, Menu, MapPin, MessageCircle, Phone,
-  ShoppingBag, Sparkles, Store, X, Zap,
+  ShoppingBag, Sparkles, Store, Wifi, X, Zap,
 } from 'lucide-react';
 
 const phoneDisplay = '0115 036 535';
@@ -26,6 +26,7 @@ const businesses = [
   { slug: 'kedu-brands', name: 'Kedu Brands', division: 'Media & communications', icon: Sparkles, summary: 'A named portfolio business within Kedu’s media and communications division.', detail: 'Kedu Brands is part of the group’s media and communications portfolio. For service, partnership or brand enquiries, contact Kedu Holdings.', image: '/images/hero-taveta.webp', imageAlt: 'Soft natural colors over the Taveta landscape', label: 'Brands' },
   { slug: 'kedu-adverts', name: 'Kedu Adverts', division: 'Media & communications', icon: Globe2, summary: 'Advertising and related activity within the Kedu group portfolio.', detail: 'Kedu Adverts is a named business in the portfolio. Contact the team to discuss current services and potential opportunities.', image: '/images/hero-taveta.webp', imageAlt: 'An expansive landscape in the Taveta region', label: 'Advertising' },
   { slug: 'kedu-communication', name: 'Kedu Communication', division: 'Media & communications', icon: MessageCircle, summary: 'A communications business within the wider group.', detail: 'Kedu Communication is part of the group’s media and communications portfolio. Service details can be confirmed by contacting Kedu Holdings.', image: '/images/hero-taveta.webp', imageAlt: 'East African landscape at sunrise', label: 'Communications' },
+  { slug: 'kwetu-connect', name: 'Kwetu Connect', division: 'Media & communications', icon: Wifi, summary: 'A community internet offering in planning, with a measured Taveta pilot under consideration.', detail: 'Kwetu Connect is Kedu’s proposed community-connectivity offering. It is in planning; any pilot location, approvals, packages, pricing and start date will be shared only after the required service, network and upstream checks are complete.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape in the Taveta region', label: 'Connectivity', href: '/connect' },
   { slug: 'kedu-millers', name: 'Kedu Millers', division: 'Industries', icon: Factory, summary: 'A milling business in Kedu’s industrial portfolio.', detail: 'Kedu Millers is a named Kedu business. Contact the team about milling, supply or partnership enquiries; product and capacity details are not yet published.', image: '/images/agriculture.webp', imageAlt: 'Farm crops under natural irrigation', label: 'Industry' },
 ];
 
@@ -70,7 +71,7 @@ function SiteFooter() {
         <a className="footer-phone" href={`tel:+${whatsappNumber}`}><Phone size={15} /> {phoneDisplay}</a>
       </div>
       <div><h3>Explore</h3><Link href="/about">About Kedu</Link><Link href="/businesses">Our businesses</Link><Link href="/locations">Locations</Link><Link href="/careers">Careers</Link></div>
-      <div><h3>Discover</h3><Link href="/businesses/swahili-threads">Swahili Threads</Link><Link href="/businesses/kedu-apartments">Kedu Apartments</Link><Link href="/businesses/kedu-farms">Kedu Farms</Link><Link href="/businesses/kedu-millers">Kedu Millers</Link></div>
+      <div><h3>Discover</h3><Link href="/businesses/swahili-threads">Swahili Threads</Link><Link href="/businesses/kedu-apartments">Kedu Apartments</Link><Link href="/businesses/kedu-farms">Kedu Farms</Link><Link href="/businesses/kedu-millers">Kedu Millers</Link><Link href="/connect">Kwetu Connect</Link></div>
       <div className="footer-contact"><h3>Start a conversation</h3><p>For customer, supplier and partnership enquiries, reach the Kedu team directly.</p><a className="footer-wa" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp Kedu <ArrowUpRight size={15} /></a></div>
     </div>
     <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} Kedu Holdings Limited</span><span>Chala Town · Taveta · Taita Taveta, Kenya</span><span className="footer-note">A Kedu group company</span></div>
@@ -91,7 +92,7 @@ function SectionTitle({ eyebrow, title, text, light = false, action }) {
 function PrimaryLink({ href, children, light = false }) { return <Link className={`text-link ${light ? 'text-link-light' : ''}`} href={href}>{children}<ArrowUpRight size={17} /></Link>; }
 function BusinessCard({ business, featured = false }) {
   const Icon = business.icon;
-  return <Link className={`business-card ${featured ? 'business-card-featured' : ''}`} href={`/businesses/${business.slug}`}>
+  return <Link className={`business-card ${featured ? 'business-card-featured' : ''}`} href={business.href || `/businesses/${business.slug}`}>
     <div className="business-card-image"><Image src={business.image} alt={business.imageAlt} fill sizes="(max-width: 760px) 100vw, 33vw" /><span className="business-card-label">Illustrative image</span><span className="card-arrow"><ArrowUpRight size={17} /></span></div>
     <div className="business-card-copy"><div className="card-icon"><Icon size={19} strokeWidth={1.65} /></div><span className="business-division">{business.division}</span><h3>{business.name}</h3><p>{business.summary}</p><span className="card-discover">Discover <ArrowRight size={14} /></span></div>
   </Link>;
@@ -123,7 +124,7 @@ function HomePage() {
         <Link className="division-card division-fashion" href="/businesses/swahili-threads"><span className="division-no">03</span><ShoppingBag size={22} /><h3>Fashion &<br />Lifestyle</h3><span className="division-count">Swahili Threads · Kedu Fashions</span><ArrowUpRight className="division-arrow" size={18} /></Link>
         <Link className="division-card division-agri" href="/businesses/kedu-farms"><span className="division-no">04</span><Leaf size={22} /><h3>Agriculture</h3><span className="division-count">Kedu Farms</span><ArrowUpRight className="division-arrow" size={18} /></Link>
         <Link className="division-card division-industry" href="/businesses/kedu-millers"><span className="division-no">05</span><Factory size={22} /><h3>Industry</h3><span className="division-count">Kedu Millers</span><ArrowUpRight className="division-arrow" size={18} /></Link>
-        <Link className="division-card division-media" href="/businesses"><span className="division-no">06</span><Globe2 size={22} /><h3>Media &<br />Communications</h3><span className="division-count">Brands · Adverts · Communication</span><ArrowUpRight className="division-arrow" size={18} /></Link>
+        <Link className="division-card division-media" href="/businesses#media-communications"><span className="division-no">06</span><Globe2 size={22} /><h3>Media &<br />Communications</h3><span className="division-count">Brands · Adverts · Communication · Connect</span><ArrowUpRight className="division-arrow" size={18} /></Link>
       </div>
     </div></section>
 
@@ -157,7 +158,7 @@ function PageHero({ eyebrow, title, text, image }) {
 function BusinessesPage() {
   const divisions = [...new Set(businesses.map(b => b.division))];
   return <><PageHero eyebrow="OUR BUSINESSES" title={<>One group.<br /><em>Multiple opportunities.</em></>} text="Get to know the businesses and brands within Kedu Holdings." image="/images/fashion.webp" />
-    <section className="section directory-section"><div className="wrap"><div className="directory-intro"><div><Eyebrow>THE KEDU PORTFOLIO</Eyebrow><h2>Built to serve<br />different needs.</h2></div><p>Kedu’s businesses work across different sectors, with a shared commitment to growth and service. Select a business to learn more or start an enquiry.</p></div>{divisions.map((division, idx) => <div className="directory-group" key={division}><div className="directory-group-title"><span>0{idx + 1}</span><h3>{division}</h3><i /></div><div className="directory-grid">{businesses.filter(b => b.division === division).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div>)}</div></section>
+    <section className="section directory-section"><div className="wrap"><div className="directory-intro"><div><Eyebrow>THE KEDU PORTFOLIO</Eyebrow><h2>Built to serve<br />different needs.</h2></div><p>Kedu’s businesses work across different sectors, with a shared commitment to growth and service. Select a business to learn more or start an enquiry.</p></div>{divisions.map((division, idx) => <div className="directory-group" id={division.toLowerCase().replace(/\s*&\s*/g, '-').replace(/\s+/g, '-')} key={division}><div className="directory-group-title"><span>0{idx + 1}</span><h3>{division}</h3><i /></div><div className="directory-grid">{businesses.filter(b => b.division === division).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div>)}</div></section>
     <ContactBand />
   </>;
 }
@@ -170,6 +171,46 @@ function BusinessPage({ slug }) {
   return <><section className="business-detail-hero"><div className="business-detail-photo"><Image src={business.image} alt={business.imageAlt} fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div><div className="wrap business-detail-inner"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><Link href="/businesses">Businesses</Link><span>/</span><span>{business.name}</span></div><div className="detail-panel"><span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p><div className="detail-actions"><a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a><a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a></div></div></div></section>
     <section className="section business-detail-copy"><div className="wrap business-copy-grid"><div><Eyebrow>AT A GLANCE</Eyebrow><h2>Part of the<br />Kedu ecosystem.</h2></div><div><p className="lead">{business.detail}</p><div className="detail-meta"><span><Icon size={17} /> {business.division}</span><span><MapPin size={17} /> Contact Kedu to confirm location details</span></div><p className="small-note">Information on products, opening hours, current availability and specific service terms is provided by the business directly.</p></div></div></section>
     <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
+  </>;
+}
+
+function ConnectPage() {
+  const message = encodeURIComponent('Hello Kedu Holdings, I’d like to learn about the Kwetu Connect pilot and future availability.');
+  const planningItems = [
+    { label: 'Service status', title: 'Pilot planning', text: 'Kwetu Connect is not yet available for purchase or connection.' },
+    { label: 'First location', title: 'To be confirmed', text: 'The initial community and exact coverage will be announced after a site survey.' },
+    { label: 'Packages & pricing', title: 'Not yet published', text: 'Any access options will be shared after approvals, capacity testing and service terms are confirmed.' },
+  ];
+  const steps = [
+    { number: '01', title: 'Find the service', text: 'If a pilot goes ahead, Kedu will publish the confirmed service area and simple joining instructions.' },
+    { number: '02', title: 'Choose an available option', text: 'Only packages approved for the pilot will be shown. No plans or prices are confirmed today.' },
+    { number: '03', title: 'Connect with confidence', text: 'Payment and access activation will be explained before launch; possible options remain subject to approval and testing.' },
+  ];
+  const questions = [
+    { question: 'Can I connect or buy a package now?', answer: 'Not yet. Kwetu Connect is at the planning stage and is not currently selling internet access or accepting subscriptions.' },
+    { question: 'Where will the pilot be available?', answer: 'The first community and coverage area have not yet been confirmed. Kedu will share verified coverage details before any pilot begins.' },
+    { question: 'How much will it cost?', answer: 'No price or package has been approved or published. Any future pricing will be shared clearly before customers are invited to join.' },
+    { question: 'How can I ask a question?', answer: 'Call or WhatsApp Kedu Holdings. This website does not collect or store enquiry details.' },
+  ];
+
+  return <>
+    <section className="business-detail-hero connect-detail-hero">
+      <div className="business-detail-photo"><Image src="/images/hero-taveta.webp" alt="Illustrative Taveta landscape" fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div>
+      <div className="wrap business-detail-inner">
+        <div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><Link href="/businesses#media-communications">Media &amp; Communications</Link><span>/</span><span>Kwetu Connect</span></div>
+        <div className="detail-panel connect-detail-panel"><span className="detail-icon"><Wifi size={24} /></span><Eyebrow>MEDIA &amp; COMMUNICATIONS</Eyebrow><h1>Kwetu Connect</h1><p className="lead">A local internet idea, being planned with Taveta communities in mind.</p><div className="connect-status"><span /> PILOT PLANNING · NOT YET AVAILABLE</div><div className="detail-actions"><a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Ask Kedu about Connect <ArrowUpRight size={16} /></a><a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a></div></div>
+      </div>
+    </section>
+
+    <section className="section connect-intro"><div className="wrap connect-intro-grid"><div><Eyebrow>LOCAL CONNECTIVITY</Eyebrow><h2>Start close.<br /><em>Grow with care.</em></h2></div><div className="connect-intro-copy"><p className="lead">Kwetu Connect is Kedu’s proposed community-connectivity offering. Planning is focused on testing demand for a shared Wi-Fi hotspot in one community before considering wider coverage.</p><p>A reliable service begins with the right site, network design and capacity—not a promise that every phone or home is already covered. Household connections may be explored later only where a survey supports them.</p><p>Before a pilot is offered, Kedu will confirm the appropriate approvals and upstream arrangements, survey the proposed coverage and test the service. No launch date has been announced.</p></div></div></section>
+
+    <section className="connect-planning"><div className="wrap"><SectionTitle eyebrow="THE IMPORTANT DETAILS" title="Clear information before launch." text="We’ll publish confirmed service details when they are ready. For now, these are the items still being planned." /><div className="connect-planning-grid">{planningItems.map((item, index) => <article className="connect-planning-card" key={item.label}><span className="connect-card-number">0{index + 1}</span><small>{item.label}</small><h3>{item.title}</h3><p>{item.text}</p></article>)}</div></div></section>
+
+    <section className="section connect-journey"><div className="wrap"><SectionTitle eyebrow="IF A PILOT GOES AHEAD" title="A simple way to get started." text="This is a proposed customer journey, not a live connection or payment flow. Final steps depend on approved service terms and tested systems." /><div className="connect-steps">{steps.map(step => <article className="connect-step" key={step.number}><span>{step.number}</span><h3>{step.title}</h3><p>{step.text}</p></article>)}</div><p className="connect-note"><Wifi size={17} /> M-PESA or vouchers may be considered for a pilot, but neither is available through this website today.</p></div></section>
+
+    <section className="connect-faq"><div className="wrap"><div className="connect-faq-heading"><Eyebrow>COMMON QUESTIONS</Eyebrow><h2>What to know<br />for now.</h2><p>We’ll keep this page updated as plans are confirmed. Until then, please check directly with Kedu before making plans to connect.</p><a className="text-link" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Ask Kedu on WhatsApp <ArrowUpRight size={16} /></a></div><div className="connect-faq-list">{questions.map(item => <article className="connect-faq-item" key={item.question}><h3>{item.question}</h3><p>{item.answer}</p></article>)}</div></div></section>
+
+    <section className="contact-band"><div className="wrap contact-band-inner"><div><Eyebrow light>KWETU CONNECT · KEDU HOLDINGS</Eyebrow><h2>Questions about<br /><em>what comes next?</em></h2></div><div className="contact-band-right"><p>Talk with the Kedu team in Taveta for the latest information about planning and future availability.</p><a className="button button-gold" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">WhatsApp Kedu <ArrowUpRight size={17} /></a></div><span className="contact-band-ornament">K</span></div></section>
   </>;
 }
 
@@ -212,6 +253,7 @@ export default function KeduSite({ page = 'home', slug }) {
   if (page === 'about') content = <AboutPage />;
   else if (page === 'businesses') content = <BusinessesPage />;
   else if (page === 'business') content = <BusinessPage slug={slug} />;
+  else if (page === 'connect') content = <ConnectPage />;
   else if (page === 'locations') content = <LocationsPage />;
   else if (page === 'careers') content = <CareersPage />;
   else if (page === 'contact') content = <ContactPage />;

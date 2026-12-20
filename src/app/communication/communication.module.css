@@ -1,0 +1,2 @@
+
+.goLiveChecks{grid-column:1/-1;display:grid;gap:9px;border:1px solid #efe5d4;background:#fcfaf5;padding:13px}.goLiveChecks>label{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-size:8px;line-height:1.5;color:#6f6555}.goLiveChecks input{width:13px;height:13px;flex:0 0 auto;margin:0;accent-color:#9a7740}.goLiveChecks button{justify-self:start;padding:0 15px}

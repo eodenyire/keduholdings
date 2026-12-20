@@ -31,6 +31,22 @@ const STORES = {
       { id: 'demo-paint', title: 'Demo interior paint', subtitle: '20 L · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 3200, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
     ],
   },
+  'kedu-general-shop': {
+    kind: 'general-shop',
+    eyebrow: 'DEMO GENERAL SHOP CATALOGUE',
+    title: 'Everyday groceries and home essentials',
+    intro: 'Browse fictional pantry and household listings, view a sample weekly offer, then try the demo cart with sample delivery or collection.',
+    action: 'Sign in to add to demo cart',
+    image: '/images/general-shop-demo-store.webp',
+    entries: [
+      { id: 'demo-maize-flour', title: 'Demo maize flour', category: 'PANTRY', subtitle: 'Fictional sample pack · 2 kg', details: 'Illustrative grocery listing only · no real brand or product is represented.', price: 210, stock: 18, image: '/images/general-shop-demo-pantry.webp', imageAlt: 'Generated illustrative unbranded pantry-staple assortment' },
+      { id: 'demo-rice', title: 'Demo long-grain rice', category: 'PANTRY', subtitle: 'Fictional sample pack · 2 kg', details: 'Illustrative grocery listing only · product, price and availability are not real.', price: 380, stock: 14, image: '/images/general-shop-demo-pantry.webp', imageAlt: 'Generated illustrative unbranded pantry-staple assortment' },
+      { id: 'demo-cooking-oil', title: 'Demo cooking oil', category: 'COOKING', subtitle: 'Fictional sample bottle · 1 L', details: 'Illustrative household grocery listing only · no brand or product specification is implied.', price: 340, stock: 16, image: '/images/general-shop-demo-cooking.webp', imageAlt: 'Generated illustrative unbranded cooking-oil bottle and sugar pouch' },
+      { id: 'demo-black-tea', title: 'Demo black tea', category: 'PANTRY', subtitle: 'Fictional sample pack · 500 g', details: 'Illustrative grocery listing only · no brand, origin or product claim is implied.', price: 260, stock: 11, image: '/images/general-shop-demo-pantry.webp', imageAlt: 'Generated illustrative unbranded pantry-staple assortment' },
+      { id: 'demo-laundry-powder', title: 'Demo laundry powder', category: 'HOUSEHOLD', subtitle: 'Fictional sample pack · 1 kg', details: 'Illustrative household listing only · no brand or cleaning-performance claim is implied.', price: 290, stock: 12, image: '/images/general-shop-demo-household.webp', imageAlt: 'Generated illustrative unbranded household-care products' },
+      { id: 'demo-home-care-bundle', title: 'Demo home-care bundle', category: 'HOUSEHOLD', subtitle: 'Fictional sample bundle · cleaning essentials', details: 'Illustrative demo bundle only · contents and availability are not real.', price: 890, originalPrice: 1090, offerLabel: 'Weekly essentials sample', stock: 8, image: '/images/general-shop-demo-household.webp', imageAlt: 'Generated illustrative unbranded household-care products' },
+    ],
+  },
   'kedu-agrovet': {
     kind: 'agrovet',
     eyebrow: 'DEMO AGROVET CATALOGUE',
@@ -82,7 +98,7 @@ function daysBetween(start, end) {
 
 export default function KeduStorefront({ businessSlug, businessName }) {
   const store = STORES[businessSlug];
-  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet';
+  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop';
   const [customer, setCustomer] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -230,7 +246,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     setError('');
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     const reference = `KD-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
-    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : 'hardware order simulation';
+    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : store.kind === 'general-shop' ? 'General Shop order simulation' : 'hardware order simulation';
     const demoReceipt = {
       reference,
       business: businessName,
@@ -283,12 +299,13 @@ export default function KeduStorefront({ businessSlug, businessName }) {
           {store.entries.map((entry) => <article className={styles.listingCard} key={entry.id}>
             <div className={styles.visual}><Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
             <div className={styles.listingCopy}>
-              <span className={styles.demoChip}>{store.kind === 'agrovet' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
+              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
               <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
               {entry.location && <p className={styles.location}><MapPin size={14} />{entry.location}</p>}
               <p className={styles.details}>{entry.details}</p>
-              {store.kind === 'agrovet' && <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p>}
-              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div>
+              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : null}
+              {entry.offerLabel && <p className={styles.offerNote}><span>DEMO OFFER</span>{entry.offerLabel} · not a real promotion</p>}
+              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
               {store.kind === 'property' && <div className={styles.depositHint}>Demo reservation deposit: {formatKes(entry.deposit)} · no legal interest is created.</div>}
               <button type="button" className={styles.actionButton} onClick={() => requestAction(entry)} disabled={!authChecked && !customer}>
                 {!customer ? 'Sign in to continue' : store.kind === 'stay' ? 'Select demo stay' : store.kind === 'property' ? 'Start demo reservation' : 'Add to demo cart'} <ArrowRight size={16} />

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   const readiness = paymentReadiness();
-  if (!readiness.ready.database || !readiness.ready.daraja || !readiness.ready.network) {
+  if (!readiness.ready.database || !readiness.ready.daraja || !readiness.ready.network || !readiness.ready.worker) {
     return NextResponse.json({ error: 'Online payments are not enabled at this location yet.' }, { status: 503 });
   }
   if (process.env.KWETU_LIVE_SALES_ENABLED !== 'true') {
@@ -40,6 +40,7 @@ export async function POST(request) {
     .eq('id', packageId)
     .eq('location_id', locationId)
     .eq('active', true)
+    .eq('service_type', 'hotspot')
     .eq('location.status', 'live')
     .maybeSingle();
   if (packageError || !packageInfo) return NextResponse.json({ error: 'That package is not currently available at this location.' }, { status: 404 });
@@ -64,27 +65,35 @@ export async function POST(request) {
   });
   if (insertError) return NextResponse.json({ error: 'We could not start the payment. Please try again shortly.' }, { status: 503 });
 
+  let stk;
   try {
-    const stk = await sendStkPush({
+    stk = await sendStkPush({
       phone,
       amount,
       accountReference,
       description: `Kwetu ${location.slug} internet`,
     });
-    const { error: updateError } = await db.from('kwetu_payments').update({
-      merchant_request_id: stk.MerchantRequestID,
-      checkout_request_id: stk.CheckoutRequestID,
-      provider_response_description: stk.ResponseDescription || null,
-    }).eq('id', paymentId).eq('status', 'stk_pending');
-    if (updateError) throw new Error('Payment request could not be saved.');
-    return NextResponse.json({
-      paymentId,
-      pollToken,
-      status: 'stk_pending',
-      message: 'Check your phone and approve the M-PESA request. Never share your M-PESA PIN with anyone.',
-    }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     await db.from('kwetu_payments').update({ status: 'failed', failure_reason: String(error.message || 'Payment request failed').slice(0, 180) }).eq('id', paymentId).eq('status', 'stk_pending');
     return NextResponse.json({ error: 'Safaricom could not start the payment. No internet package was activated; you can retry.' }, { status: 502 });
   }
+
+  let updateError;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const result = await db.from('kwetu_payments').update({
+      merchant_request_id: stk.MerchantRequestID,
+      checkout_request_id: stk.CheckoutRequestID,
+      provider_response_description: stk.ResponseDescription || null,
+    }).eq('id', paymentId).eq('status', 'stk_pending');
+    updateError = result.error;
+    if (!updateError) break;
+  }
+  return NextResponse.json({
+    paymentId,
+    pollToken,
+    status: 'stk_pending',
+    message: updateError
+      ? 'The M-PESA request may have reached your phone. Do not submit another payment; check your phone and contact support if this page stays pending.'
+      : 'Check your phone and approve the M-PESA request. Never share your M-PESA PIN with anyone.',
+  }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
 }

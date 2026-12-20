@@ -13,7 +13,7 @@ export async function GET(request, context) {
   const db = getServiceClient();
   const { data, error } = await db
     .from('kwetu_payments')
-    .select('id, status, amount_kes, mpesa_receipt_number, created_at, package:kwetu_packages(name, duration_minutes), location:kwetu_locations(name, ssid)')
+    .select('id, status, amount_kes, mpesa_receipt_number, created_at, checkout_request_id, package:kwetu_packages(name, duration_minutes), location:kwetu_locations(name, ssid)')
     .eq('id', paymentId)
     .maybeSingle();
   if (error || !data) return NextResponse.json({ error: 'Payment status not found.' }, { status: 404 });
@@ -22,20 +22,23 @@ export async function GET(request, context) {
 
   const packageInfo = Array.isArray(data.package) ? data.package[0] : data.package;
   const location = Array.isArray(data.location) ? data.location[0] : data.location;
+  const orphanedStkRequest = data.status === 'stk_pending' && !data.checkout_request_id && Date.now() - Date.parse(data.created_at) > 120000;
+  const responseStatus = orphanedStkRequest ? 'review_required' : data.status;
   const messages = {
     stk_pending: 'Check your phone and approve the M-PESA request. Do not enter your PIN on this website.',
     paid_awaiting_network: 'Payment verified. The network is completing activation; if this takes more than a minute, contact support with your receipt.',
     active: 'Payment verified and internet access activated.',
     failed: 'Payment was not completed. No internet package was activated.',
     cancelled: 'Payment was cancelled. No internet package was activated.',
+    review_required: 'This payment request needs staff review. Do not pay again; contact Kwetu support and share your reference.',
   };
   return NextResponse.json({
-    status: data.status,
+    status: responseStatus,
     amountKes: data.amount_kes,
     receipt: data.mpesa_receipt_number,
     packageName: packageInfo?.name || null,
     locationName: location?.name || null,
     ssid: location?.ssid || null,
-    message: messages[data.status] || 'Your request is being checked.',
+    message: messages[responseStatus] || 'Your request is being checked.',
   }, { headers: { 'Cache-Control': 'no-store' } });
 }

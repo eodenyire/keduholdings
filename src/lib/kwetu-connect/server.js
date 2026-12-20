@@ -207,5 +207,7 @@ export function paymentReadiness() {
     ready[group] = keys.every((key) => Boolean(process.env[key]?.trim()));
     if (!ready[group]) missing.push(...keys.filter((key) => !process.env[key]?.trim()));
   }
+  ready.worker = Boolean(process.env.KWETU_WORKER_TOKEN?.trim() || process.env.CRON_SECRET?.trim());
+  if (!ready.worker) missing.push('KWETU_WORKER_TOKEN or CRON_SECRET');
   return { ready, missing };
 }

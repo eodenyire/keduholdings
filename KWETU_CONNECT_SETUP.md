@@ -9,12 +9,15 @@ The existing Kedu Supabase project is currently paused. The migration has not be
 ## Routes
 
 - `/communication` — Kwetu Communication public information page.
+- `/communication/connect?site=chala&ssid=Chala%20Connect` — unified customer and staff entry point. The page shows availability from the public package API and carries the site/SSID into the customer portal.
 - `/communication/portal?site=chala` — customer captive portal for an SSID/site.
 - `/communication/admin` — staff-only command centre.
 - `/communication/admin/login` — Supabase Auth staff login.
-- `/api/connect/packages` — lists only active packages at live locations.
-- `/api/connect/checkout` — creates an STK Push only when database, Daraja, network activation and live-sales configuration are all ready.
-- `/api/mpesa/callback` — callback token check, transaction lookup, amount/phone/receipt match and independent Safaricom STK status query before activation.
+- `/api/connect/packages` — lists active hotspot packages at live locations; fixed broadband is a separate install journey.
+- `/api/connect/checkout` — creates an STK Push only when database, Daraja, worker, network activation and live-sales gates are all ready.
+- `/api/mpesa/callback` — validates the callback token, stores a minimized, unique event and acknowledges it. It does not provision the router.
+- `/api/internal/communication/payment-worker` — verifies callback events, checks the stored order and independently queries Daraja before confirming payment.
+- `/api/internal/communication/activation-worker` — retries signed network provisioning and activates access only after the network bridge confirms it.
 
 ## Required production configuration
 
@@ -33,12 +36,13 @@ Set these as encrypted environment variables on the existing Vercel project. Do 
 | `DARAJA_CALLBACK_URL` | Public HTTPS callback URL, e.g. `https://www.kwetuholdings.com/api/mpesa/callback?token=<same-random-callback-token>`. Use the confirmed production domain. |
 | `NETWORK_ACTIVATION_URL` | HTTPS endpoint for Kedu’s network-provisioning bridge/RADIUS integration. |
 | `NETWORK_ACTIVATION_SECRET` | Shared HMAC secret for signing provisioning events. |
+| `KWETU_WORKER_TOKEN` or `CRON_SECRET` | High-entropy bearer secret for the payment and activation worker endpoints. Configure a trusted scheduler to call both endpoints. |
 | `KWETU_LIVE_SALES_ENABLED` | Keep `false` until every site and payment/network test is approved; set to `true` only for a deliberate live launch. |
 
 ## Database and staff setup
 
 1. Intentionally resume the existing `Kedu Holdings` Supabase project, confirming its plan, cost and retention settings first.
-2. Apply `supabase/migrations/20261220000000_kwetu_connect.sql` using Supabase migrations. The migration creates location, role, package, payment, subscription, asset and activation-event tables with row-level security enabled and no public table policies.
+2. Apply `supabase/migrations/20261220000000_kwetu_connect.sql`, then `supabase/migrations/20261220000100_kwetu_connect_platform_extensions.sql` using Supabase migrations. The additive extension adds customers, service addresses, invoices, allocations, provider events, callback and activation worker queues, network accounts/sessions, support tickets, installation jobs and append-only audit records. Both migrations enable row-level security and add no public table policies.
 3. Configure the Supabase variables in Vercel. Create staff accounts in Supabase Auth, then add corresponding `kwetu_staff_profiles` rows using the user UUID. The migration defaults profiles to inactive. Assign one of the listed roles and a location scope where appropriate.
 4. Sign in at `/communication/admin/login`. The operations console reports real database data and restricts package management by staff role/location.
 
@@ -46,9 +50,11 @@ The migration seeds Chala, Taveta, Wundanyi, Voi and Mwatate in **planned** stat
 
 ## M-PESA transaction controls
 
-The payment callback is correlated to a stored CheckoutRequestID. It rejects mismatched phone, amount or missing receipt, checks the Daraja STK Query result, and conditionally advances only a pending payment. Duplicate callbacks therefore do not create a second subscription. Failed/cancelled requests do not authorize access. The STK Push is never treated as payment confirmation.
+The callback endpoint stores a minimized event with a unique fingerprint and returns promptly. The payment worker correlates it with a stored CheckoutRequestID, checks phone, amount, merchant reference and receipt, and performs an independent Daraja status query. A database function locks the payment and atomically confirms the unique receipt, creates the subscription and writes a retryable activation event. Duplicate callbacks cannot create a second subscription. Failed/cancelled requests do not authorize access. The STK Push is never treated as payment confirmation. Events that cannot be correlated or verified stop retrying after ten attempts and enter staff review; when a payment can be linked, its status moves to `review_required` atomically. If the STK response identifiers could not be saved, the callback cannot be safely auto-matched; the customer is shown a support reference for manual reconciliation.
 
-Test in Daraja sandbox first, including successful payment, user cancellation, timeout, delayed callback, duplicate callback, wrong amount/reference, callback retry and customer status polling. Do not test production with real customer funds until the service and compliance gates are satisfied.
+Both workers require `Authorization: Bearer <KWETU_WORKER_TOKEN>` or the protected `CRON_SECRET`. Configure a trusted scheduler to call the payment and activation worker routes regularly. If the worker credential is absent, checkout remains blocked. Failed activation preserves the confirmed payment and retries without charging the customer again. After ten failed activations, the payment moves to `review_required` and the portal stops polling, tells the customer not to pay again, and provides the order reference and support number. This release does not yet include a staff-facing payment reconciliation or dead-letter replay screen; do not enable live sales until a staffed, tested manual review/replay procedure is in place.
+
+Test in Daraja sandbox first, including successful payment, user cancellation, timeout, delayed callback, duplicate callback, wrong amount/reference, callback retry, worker lease recovery, activation retry and customer status polling. Do not test production with real customer funds until the service and compliance gates are satisfied.
 
 ## Network activation contract
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Wifi } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Wifi } from 'lucide-react';
 import styles from '../communication.module.css';
 
 const places = [
@@ -107,12 +107,14 @@ export default function ConnectPortalPage() {
         <p className={styles.pinNotice}>Kwetu will never ask for your M-PESA PIN on this website. Approve the request only on your phone.</p>
       </form>}
       {status && <div className={styles.paymentStatus} aria-live="polite">
-        <span className={`${styles.statusIcon} ${status.status === 'active' ? styles.statusSuccess : ''}`}>{status.status === 'active' ? <CheckCircle2 size={24} /> : <LoaderCircle className={!terminal ? styles.spin : ''} size={23} />}</span>
-        <small>{status.status === 'active' ? 'CONNECTED' : status.status === 'paid_awaiting_network' ? 'PAYMENT VERIFIED' : status.status === 'failed' || status.status === 'cancelled' ? 'PAYMENT NOT COMPLETED' : 'CHECK YOUR PHONE'}</small>
-        <h2>{status.status === 'active' ? 'You’re connected.' : status.status === 'paid_awaiting_network' ? 'Payment received.' : status.status === 'failed' || status.status === 'cancelled' ? 'No package was activated.' : 'Approve the M-PESA prompt.'}</h2>
+        <span className={`${styles.statusIcon} ${status.status === 'active' ? styles.statusSuccess : ''}`}>{status.status === 'active' ? <CheckCircle2 size={24} /> : status.status === 'review_required' ? <AlertCircle size={24} /> : <LoaderCircle className={!terminal ? styles.spin : ''} size={23} />}</span>
+        <small>{status.status === 'active' ? 'CONNECTED' : status.status === 'paid_awaiting_network' ? 'PAYMENT VERIFIED' : status.status === 'review_required' ? 'STAFF REVIEW' : status.status === 'failed' || status.status === 'cancelled' ? 'PAYMENT NOT COMPLETED' : 'CHECK YOUR PHONE'}</small>
+        <h2>{status.status === 'active' ? 'You’re connected.' : status.status === 'paid_awaiting_network' ? 'Payment received.' : status.status === 'review_required' ? 'We’re reviewing this request.' : status.status === 'failed' || status.status === 'cancelled' ? 'No package was activated.' : 'Approve the M-PESA prompt.'}</h2>
         <p>{status.message}</p>
         {status.receipt && <div className={styles.receipt}>M-PESA receipt <b>{status.receipt}</b></div>}
+        {terminal && status.status === 'review_required' && <div className={styles.receipt}>Support reference <b>{payment?.paymentId}</b></div>}
         {status.status === 'paid_awaiting_network' && <p className={styles.activationNote}>Your payment is verified. The network is completing activation; do not pay again.</p>}
+        {terminal && status.status === 'review_required' && <p className={styles.activationNote}>Do not submit another payment. Call Kwetu support at <a href="tel:+254115036535">0115 036 535</a> and share the reference above.</p>}
         {terminal && status.status !== 'active' && <button className={styles.retryButton} type="button" onClick={() => { setPayment(null); setStatus(null); setError(''); }}>Return to packages</button>}
       </div>}
       <div className={styles.portalFooter}><span><MapPin size={13} /> {place.name}, Taita Taveta</span><span>Kwetu Holdings Limited</span></div>

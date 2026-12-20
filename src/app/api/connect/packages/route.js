@@ -13,6 +13,7 @@ export async function GET() {
     .from('kwetu_packages')
     .select('id, name, service_type, price_kes, duration_minutes, data_limit_mb, download_mbps, upload_mbps, location:kwetu_locations!inner(id, slug, name, ssid, status)')
     .eq('active', true)
+    .eq('service_type', 'hotspot')
     .eq('location.status', 'live')
     .order('price_kes', { ascending: true })
     .limit(60);

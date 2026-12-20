@@ -54,6 +54,7 @@ export default function ConnectEntry({ initialSite = 'chala', initialSsid = '' }
         <div className={styles.locationPicker}><MapPin size={16} /><label htmlFor="connect-site">Your location</label><select id="connect-site" value={site} onChange={(event) => setSite(event.target.value)}>{locations.map((item) => <option key={item.slug} value={item.slug}>{item.name} · {item.ssid}</option>)}</select></div>
         {ssid && <p className={styles.detectedSsid}><Wifi size={14} /> Network detected: <b>{ssid}</b></p>}
         <Link href={customerHref} className={styles.primaryButton}>Continue to customer portal <ArrowRight size={17} /></Link>
+        <Link href="/communication/demo-hotspot" className={styles.demoLink}>Try the demo hotspot · no charge <ArrowRight size={14} /></Link>
       </div>
       <div className={styles.heroCard}>
         <div className={styles.signalIcon}><Wifi size={28} /></div>
@@ -84,7 +85,7 @@ export default function ConnectEntry({ initialSite = 'chala', initialSsid = '' }
     </section>
 
     <section className={styles.accessGrid}>
-      <article className={styles.customerPanel}><span className={styles.panelIcon}><Smartphone size={18} /></span><div><small>CUSTOMER ACCESS</small><h2>Connected in a few steps.</h2><p>Select your SSID, open the portal, choose a package and approve the M-PESA prompt on your phone. Kwetu activates access only after payment is verified and the network confirms provisioning.</p><Link href={customerHref}>Open {location.name} portal <ArrowRight size={15} /></Link></div></article>
+      <article className={styles.customerPanel}><span className={styles.panelIcon}><Smartphone size={18} /></span><div><small>CUSTOMER ACCESS</small><h2>Connected in a few steps.</h2><p>Select your SSID, open the portal, choose a package and approve the M-PESA prompt on your phone. Kwetu activates access only after payment is verified and the network confirms provisioning.</p><Link href={customerHref}>Open {location.name} portal <ArrowRight size={15} /></Link><br /><Link href="/communication/demo-hotspot">Try the simulated hotspot journey <ArrowRight size={15} /></Link></div></article>
       <article className={styles.staffPanel}><span className={styles.panelIcon}><Building2 size={18} /></span><div><small>STAFF OPERATIONS</small><h2>Manage the service.</h2><p>Authorized staff can sign in to the role-scoped console for locations, package drafts, readiness checks and operating systems. No staff metrics are displayed before authentication.</p><Link href="/communication/admin">Open staff console <ArrowRight size={15} /></Link><br /><Link href="/communication/admin/demo">Preview read-only demo <ArrowRight size={15} /></Link></div></article>
     </section>
 

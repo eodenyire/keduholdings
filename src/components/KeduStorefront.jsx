@@ -31,6 +31,19 @@ const STORES = {
       { id: 'demo-paint', title: 'Demo interior paint', subtitle: '20 L · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 3200, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
     ],
   },
+  'kedu-agrovet': {
+    kind: 'agrovet',
+    eyebrow: 'DEMO AGROVET CATALOGUE',
+    title: 'Browse sample agricultural inputs',
+    intro: 'Explore fictional seed, crop-nutrition and animal-health listings, with sample pack sizes and inventory, then try demo fulfilment and checkout.',
+    action: 'Sign in to add to demo cart',
+    image: '/images/agrovet-demo-store.webp',
+    entries: [
+      { id: 'demo-seed-pack', title: 'Demo maize seed pack', category: 'SEEDS', subtitle: 'Fictional sample pack · 2 kg', details: 'Sample seed listing only · no variety, germination or treatment information is implied.', price: 1450, stock: 28, image: '/images/agrovet-demo-seeds.webp', imageAlt: 'Generated illustrative image of a blank fictional seed pack' },
+      { id: 'demo-crop-nutrients', title: 'Demo crop-nutrition sack', category: 'CROP NUTRITION', subtitle: 'Fictional sample pack · 25 kg', details: 'Sample agricultural-input listing only · no composition, dosage or application guidance is implied.', price: 1850, stock: 16, image: '/images/agrovet-demo-nutrients.webp', imageAlt: 'Generated illustrative image of an unmarked fictional crop-input sack' },
+      { id: 'demo-animal-health', title: 'Demo animal-health pack', category: 'ANIMAL HEALTH', subtitle: 'Fictional sample pack · 500 ml', details: 'Sample animal-health category only · no medicine, ingredient, dosage or treatment claim is implied.', price: 920, stock: 11, image: '/images/agrovet-demo-livestock-care.webp', imageAlt: 'Generated illustrative image of unlabelled fictional animal-care packaging' },
+    ],
+  },
   'kedu-properties': {
     kind: 'property',
     eyebrow: 'DEMO PROPERTY LISTINGS',
@@ -69,6 +82,7 @@ function daysBetween(start, end) {
 
 export default function KeduStorefront({ businessSlug, businessName }) {
   const store = STORES[businessSlug];
+  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet';
   const [customer, setCustomer] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -133,14 +147,14 @@ export default function KeduStorefront({ businessSlug, businessName }) {
         detail: `Sample reservation deposit; sample listing price ${formatKes(entry.price)}. This does not reserve property.`,
       };
     }
-    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, detail: entry.subtitle };
+    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, maxQuantity: entry.stock || null, detail: entry.subtitle };
   }
 
   function addLine(line) {
     setCart((current) => {
-      if (store.kind !== 'goods') return [line];
+      if (!isGoodsStore) return [line];
       const found = current.find((item) => item.id === line.id);
-      if (found) return current.map((item) => item.id === line.id ? { ...item, quantity: item.quantity + 1 } : item);
+      if (found) return current.map((item) => item.id === line.id ? { ...item, quantity: item.maxQuantity ? Math.min(item.maxQuantity, item.quantity + 1) : item.quantity + 1 } : item);
       return [...current, line];
     });
     setReceipt(null);
@@ -199,20 +213,24 @@ export default function KeduStorefront({ businessSlug, businessName }) {
   }
 
   function changeQuantity(lineId, change) {
-    setCart((current) => current.map((line) => line.id === lineId ? { ...line, quantity: Math.max(1, line.quantity + change) } : line));
+    setCart((current) => current.map((line) => {
+      if (line.id !== lineId) return line;
+      const nextQuantity = Math.max(1, line.quantity + change);
+      return { ...line, quantity: line.maxQuantity ? Math.min(line.maxQuantity, nextQuantity) : nextQuantity };
+    }));
   }
 
   async function simulatePayment(event) {
     event.preventDefault();
-    if (!cart.length || (store.kind === 'goods' && fulfilment === 'delivery' && !demoAddress.trim())) {
-      setError(store.kind === 'goods' && fulfilment === 'delivery' ? 'Enter a sample demo delivery address to continue.' : 'Add a demo item before checkout.');
+    if (!cart.length || (isGoodsStore && fulfilment === 'delivery' && !demoAddress.trim())) {
+      setError(isGoodsStore && fulfilment === 'delivery' ? 'Enter a sample demo delivery address to continue.' : 'Add a demo item before checkout.');
       return;
     }
     setBusy(true);
     setError('');
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     const reference = `KD-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
-    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : 'hardware order simulation';
+    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : 'hardware order simulation';
     const demoReceipt = {
       reference,
       business: businessName,
@@ -263,13 +281,14 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       <div className={styles.storeGrid}>
         <div className={styles.listingGrid}>
           {store.entries.map((entry) => <article className={styles.listingCard} key={entry.id}>
-            <div className={styles.visual}><Image src={store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
+            <div className={styles.visual}><Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
             <div className={styles.listingCopy}>
-              <span className={styles.demoChip}>SAMPLE LISTING · NOT REAL</span>
+              <span className={styles.demoChip}>{store.kind === 'agrovet' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
               <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
-              <p className={styles.location}><MapPin size={14} />{entry.location}</p>
+              {entry.location && <p className={styles.location}><MapPin size={14} />{entry.location}</p>}
               <p className={styles.details}>{entry.details}</p>
-              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'goods' ? 'Sample price' : 'Sample asking price'}</span><strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div>
+              {store.kind === 'agrovet' && <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p>}
+              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div>
               {store.kind === 'property' && <div className={styles.depositHint}>Demo reservation deposit: {formatKes(entry.deposit)} · no legal interest is created.</div>}
               <button type="button" className={styles.actionButton} onClick={() => requestAction(entry)} disabled={!authChecked && !customer}>
                 {!customer ? 'Sign in to continue' : store.kind === 'stay' ? 'Select demo stay' : store.kind === 'property' ? 'Start demo reservation' : 'Add to demo cart'} <ArrowRight size={16} />
@@ -280,8 +299,8 @@ export default function KeduStorefront({ businessSlug, businessName }) {
 
         <aside className={styles.cartPanel} aria-label="Demo cart and customer account">
           <div className={styles.cartHead}><span><ShoppingBag size={18} /> DEMO CART</span><span className={styles.cartCount}>{cart.reduce((sum, item) => sum + item.quantity, 0)}</span></div>
-          {!cart.length ? <div className={styles.emptyCart}><Package size={25} /><strong>Your demo cart is empty</strong><p>Choose a fictional sample item or stay to test the checkout.</p></div> : <>
-            <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)} × {line.quantity}</span></div><div className={styles.cartLineActions}>{store.kind === 'goods' && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
+          {!cart.length ? <div className={styles.emptyCart}><Package size={25} /><strong>Your demo cart is empty</strong><p>Choose a fictional sample item to test the checkout.</p></div> : <>
+            <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)} × {line.quantity}</span></div><div className={styles.cartLineActions}>{isGoodsStore && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)} disabled={Boolean(line.maxQuantity && line.quantity >= line.maxQuantity)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
             <div className={styles.cartTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
             <button type="button" className={styles.actionButton} onClick={() => { if (!customer) { setLoginOpen(true); return; } setCheckoutOpen(true); }}>Continue to demo checkout <ArrowRight size={16} /></button>
           </>}
@@ -309,7 +328,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       <button type="button" className={styles.closeButton} aria-label="Close checkout dialog" onClick={() => setCheckoutOpen(false)}><X size={18} /></button>
       <span className={styles.dialogIcon}><ShoppingBag size={21} /></span><p className={styles.eyebrow}>DEMO CHECKOUT · NO CHARGE</p><h2 id="demo-checkout-title">Review your demo {store.kind === 'stay' ? 'booking' : store.kind === 'property' ? 'reservation' : 'order'}</h2>
       <div className={styles.checkoutLines}>{cart.map((line) => <div key={line.id}><span>{line.name} × {line.quantity}<small>{line.detail}</small></span><strong>{formatKes(line.unitPrice * line.quantity)}</strong></div>)}</div>
-      {store.kind === 'goods' && <fieldset className={styles.fulfilment}><legend>Sample fulfilment</legend><label><input type="radio" name="fulfilment" value="delivery" checked={fulfilment === 'delivery'} onChange={() => setFulfilment('delivery')} /> Demo delivery</label><label><input type="radio" name="fulfilment" value="collection" checked={fulfilment === 'collection'} onChange={() => setFulfilment('collection')} /> Demo collection</label>{fulfilment === 'delivery' && <label className={styles.addressField}>Demo delivery location<input autoComplete="off" value={demoAddress} onChange={(event) => setDemoAddress(event.target.value)} placeholder="Enter a fictional sample address" required /></label>}</fieldset>}
+      {isGoodsStore && <fieldset className={styles.fulfilment}><legend>Sample fulfilment</legend><label><input type="radio" name="fulfilment" value="delivery" checked={fulfilment === 'delivery'} onChange={() => setFulfilment('delivery')} /> Demo delivery</label><label><input type="radio" name="fulfilment" value="collection" checked={fulfilment === 'collection'} onChange={() => setFulfilment('collection')} /> Demo collection</label>{fulfilment === 'delivery' && <label className={styles.addressField}>Demo delivery location<input autoComplete="off" value={demoAddress} onChange={(event) => setDemoAddress(event.target.value)} placeholder="Enter a fictional sample address" required /></label>}</fieldset>}
       {store.kind === 'stay' && <div className={styles.checkoutInfo}><CalendarDays size={16} /><span>Dates: {checkIn} to {checkOut} · {stayNights} night{stayNights === 1 ? '' : 's'} · {guests} guest{guests === '1' ? '' : 's'}</span></div>}
       {store.kind === 'property' && <div className={styles.checkoutInfo}><Home size={16} /><span>This is a fictional deposit simulation only. No property will be held, sold or transferred.</span></div>}
       <div className={styles.paymentSimulation}><span className={styles.demoChip}>M-PESA SIMULATION</span><p>In a future live checkout, you would review the amount and confirm through a payment provider. This demo sends no STK prompt, collects no PIN and charges nothing.</p></div>

@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import KeduStorefront from './KeduStorefront';
 import KeduElectronics from './KeduElectronics';
 import KeduFarms from './KeduFarms';
+import KeduAgrovet from './KeduAgrovet';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Compass, Factory, Flower2, Globe2,
   Leaf, Menu, MapPin, MessageCircle, Monitor, Phone,
@@ -22,7 +23,7 @@ const businesses = [
   { slug: 'kedu-properties', name: 'Kedu Properties', division: 'Properties & hospitality', icon: Building2, summary: 'Property ownership, rental and real-estate development within the wider portfolio.', detail: 'Kedu Properties is identified as the group’s broader property line. Specific assets, services and operating status are confirmed directly; availability and rental terms are not published here.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Property', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-general-shop', name: 'Kedu General Shop', division: 'Retail & trade', icon: Store, summary: 'A neighbourhood shop serving everyday customer needs.', detail: 'Contact Kedu General Shop to ask about products, availability and service. Product catalogues and live stock are not yet published online.', image: '/images/agriculture.webp', imageAlt: 'Illustrative crops growing in rows', label: 'Retail' },
   { slug: 'kedu-hardware', name: 'Kedu Hardware', division: 'Retail & trade', icon: Building2, summary: 'Hardware and building-supply enquiries for homes and projects.', detail: 'Kedu Hardware is part of the group’s retail portfolio. Ask the team about building supplies, quotations, bulk orders and delivery arrangements.', image: '/images/hero-taveta.webp', imageAlt: 'A landscape near Taveta in warm morning light', label: 'Trade' },
-  { slug: 'kedu-agrovet', name: 'Kedu Agrovet', division: 'Retail & trade', icon: Leaf, summary: 'Agricultural-input enquiries for farmers and growers.', detail: 'Reach out to Kedu Agrovet for information about agricultural inputs. Product availability and any regulated product requirements should be confirmed directly.', image: '/images/agriculture.webp', imageAlt: 'Illustrative farmland in the morning', label: 'Agriculture' },
+  { slug: 'kedu-agrovet', name: 'Kedu Agrovet', division: 'Retail & trade', icon: Leaf, summary: 'Browse a fictional catalogue of agricultural inputs and test a simulated customer order journey.', detail: 'An illustrative demo storefront with fictional seeds, crop-nutrition and animal-health listings, sample pack sizes, prices and stock counts.', image: '/images/agrovet-demo-store.webp', imageAlt: 'Generated illustrative demo scene of an agricultural supply shop', label: 'Agriculture', stage: 'Demo catalogue · fictional sample data' },
   { slug: 'kedu-electronics', name: 'Kedu Electronics', division: 'Retail & trade', icon: Monitor, summary: 'Kedu Electronics is a named portfolio line; product and operating details are not yet verified for publication.', detail: 'This page is enquiry-only while Kedu confirms the actual product range and operating details. No product, brand, specification, warranty, stock, price or delivery terms are published as fact.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Technology', stage: 'Enquiry only · catalogue not yet verified' },
   { slug: 'swahili-threads', name: 'Swahili Threads', division: 'Fashion & lifestyle', icon: ShoppingBag, summary: 'A fashion label with locations listed in Taveta Town, Nairobi, Utawala, Kyaole, Voi and Mombasa.', detail: 'Discover Swahili Threads, Kedu’s fashion retail line. Contact the team for current collections and verified outlet details; online checkout is not yet available.', image: '/images/fashion.webp', imageAlt: 'Illustrative fashion display in a boutique', label: 'Fashion' },
   { slug: 'kedu-fashions', name: 'Kedu Fashions', division: 'Fashion & lifestyle', icon: ShoppingBag, summary: 'A fashion business complementing the Swahili Threads portfolio.', detail: 'Kedu Fashions is a complementary fashion line within the Kedu group. Brand positioning, product ranges and availability will be shared as they are confirmed.', image: '/images/fashion.webp', imageAlt: 'Fashion garments displayed in a light-filled boutique', label: 'Fashion' },
@@ -186,11 +187,26 @@ function BusinessPage({ slug }) {
   const business = businesses.find(item => item.slug === slug);
   if (!business) return <NotFoundPage />;
   const Icon = business.icon;
+  const isAgrovetDemo = slug === 'kedu-agrovet';
   const message = encodeURIComponent(`Hello Kedu Holdings, I’d like to enquire about ${business.name}.`);
-  return <><section className="business-detail-hero"><div className="business-detail-photo"><Image src={business.image} alt={business.imageAlt} fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div><div className="wrap business-detail-inner"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><Link href="/businesses">Businesses</Link><span>/</span><span>{business.name}</span></div><div className="detail-panel"><span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}<div className="detail-actions"><a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a><a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a></div></div></div></section>
-    <section className="section business-detail-copy"><div className="wrap business-copy-grid"><div><Eyebrow>AT A GLANCE</Eyebrow><h2>Part of the<br />Kedu ecosystem.</h2></div><div><p className="lead">{business.detail}</p><div className="detail-meta"><span><Icon size={17} /> {business.division}</span><span><MapPin size={17} /> Contact Kedu to confirm location details</span></div><p className="small-note">Information on products, opening hours, current availability and specific service terms is provided by the business directly.</p></div></div></section>
+  return <>
+    <section className="business-detail-hero">
+      <div className="business-detail-photo"><Image src={business.image} alt={business.imageAlt} fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div>
+      <div className="wrap business-detail-inner">
+        <div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><Link href="/businesses">Businesses</Link><span>/</span><span>{business.name}</span></div>
+        <div className="detail-panel">
+          <span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}
+          <div className="detail-actions">
+            {isAgrovetDemo ? <a className="button button-navy" href="#demo-storefront">Browse the demo catalogue <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
+            {!isAgrovetDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
+          </div>
+        </div>
+      </div>
+    </section>
+    <section className="section business-detail-copy"><div className="wrap business-copy-grid"><div><Eyebrow>AT A GLANCE</Eyebrow><h2>Part of the<br />Kedu ecosystem.</h2></div><div><p className="lead">{business.detail}</p><div className="detail-meta"><span><Icon size={17} /> {business.division}</span><span><MapPin size={17} /> {isAgrovetDemo ? 'Fictional demo storefront · no live branch or inventory' : 'Contact Kedu to confirm location details'}</span></div><p className="small-note">{isAgrovetDemo ? 'Every product, image, pack size, price and stock count is illustrative. No real product is sold, no stock is reserved, and checkout is simulated.' : 'Information on products, opening hours, current availability and specific service terms is provided by the business directly.'}</p></div></div></section>
     {slug === 'kedu-electronics' && <KeduElectronics />}
     {slug === 'kedu-farms' && <KeduFarms />}
+    {isAgrovetDemo && <KeduAgrovet />}
     {['kedu-apartments', 'kedu-hardware', 'kedu-properties'].includes(slug) && <KeduStorefront businessSlug={slug} businessName={business.name} />}
     <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
   </>;

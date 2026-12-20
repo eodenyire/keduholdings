@@ -1,0 +1,132 @@
+.mediaSection {
+  padding: 58px 0 20px;
+  background: #f5f6f7;
+  color: #132b43;
+}
+
+.wrap {
+  width: min(1220px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.mediaHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 390px);
+  align-items: end;
+  gap: 28px;
+  margin-bottom: 23px;
+}
+
+.eyebrow,
+.audioLabel {
+  margin: 0 0 9px;
+  color: #927a48;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.mediaHeading h2 {
+  max-width: 670px;
+  margin: 0;
+  color: #122b43;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(27px, 3.2vw, 39px);
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.intro {
+  max-width: 660px;
+  margin: 11px 0 0;
+  color: #68737e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.audioCard {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e2e5e7;
+  background: #fff;
+}
+
+.audioLabel {
+  margin-bottom: 5px;
+  font-size: 9px;
+}
+
+.audioText {
+  margin: 0;
+  color: #66727c;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.audioCard audio {
+  width: 100%;
+  height: 38px;
+}
+
+.transcript {
+  color: #6c7780;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.transcript summary {
+  color: #183b5d;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.transcript p {
+  margin: 8px 0 0;
+}
+
+.videoFigure {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid #e0e4e7;
+  background: #112a42;
+}
+
+.videoFigure video {
+  display: block;
+  width: 100%;
+  max-height: 540px;
+  aspect-ratio: 16 / 9;
+  background: #112a42;
+  object-fit: cover;
+}
+
+.videoFigure figcaption {
+  padding: 10px 13px;
+  background: #fff;
+  color: #7a6a45;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+@media (max-width: 760px) {
+  .mediaSection {
+    padding: 42px 0 12px;
+  }
+
+  .wrap {
+    width: min(100% - 30px, 600px);
+  }
+
+  .mediaHeading {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .videoFigure video {
+    min-height: 210px;
+  }
+}

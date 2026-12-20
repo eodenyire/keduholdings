@@ -14,4 +14,11 @@ The site should be mobile-first, fast, readable and accessible. Make the portfol
 
 ## Current scope and future operations systems
 
-This release is a static-information and enquiry website. The owners have described a broader need for company systems supporting operations, communications and staff time tracking, but those systems are not implemented or connected by this public website. ERP, CRM, Slack or timekeeping workflows should be designed as separate, access-controlled operational products after requirements and integrations are confirmed.
+The public website remains a static-information and enquiry website, but now links to a separate Kedu OS demo. The demo offers role-specific experiences for owner, administrator, staff, supplier, customer and partner, with fictional sample dashboards and browser-local workflows. It does not connect to real company records, provide production staff authentication or integrate ERP, CRM, Slack or timekeeping systems.
+
+
+## Kedu OS product direction
+
+Kedu OS is a separate group-wide operating platform, not an extension of the public brochure website. The owner’s stated direction is hybrid development, cloud-first deployment and support for internal and external users. The current local, uncommitted release is an interactive demonstration rather than a production MVP: the owner portal shows group signals and approvals; administrator, staff, supplier, customer and partner portals provide role-specific sample workflows. The production module set and first pilot business still require owner sign-off.
+
+Draft planning deliverables are `docs/os/KEDU-OS-PRD.md` and `docs/os/KEDU-OS-ENTERPRISE-ARCHITECTURE.md`. New portfolio names must not automatically become legal entities or be represented as operational systems. Demo accounts are public preview identities, not staff credentials. Before real supplier/customer access or any operational data is introduced, configure production identity, authorization, database persistence, audit and retention controls. Customer accounts, HR/timekeeping, general ledger and AI automation remain future decisions.

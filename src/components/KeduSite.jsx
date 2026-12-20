@@ -47,6 +47,8 @@ const navItems = [
   { to: '/businesses', label: 'Businesses' },
   { to: '/locations', label: 'Locations' },
   { to: '/careers', label: 'Careers' },
+  { to: '/contact', label: 'Contact' },
+  { to: '/os', label: 'Kedu OS' },
 ];
 
 function SiteHeader() {
@@ -63,9 +65,9 @@ function SiteHeader() {
         </Link>
         <nav className={`main-nav ${open ? 'nav-open' : ''}`} aria-label="Main navigation">
           {navItems.map(item => <Link key={item.to} href={item.to} className={(item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)) ? 'active' : ''} onClick={close}>{item.label}</Link>)}
-          <Link className="nav-mobile-cta" href="/contact" onClick={close}>Let’s talk <ArrowUpRight size={16} /></Link>
+          <Link className="nav-mobile-cta" href="/os/login" onClick={close}>Portal sign in <ArrowUpRight size={16} /></Link>
         </nav>
-        <Link className="button button-navy header-cta" href="/contact">Let’s talk <ArrowUpRight size={16} /></Link>
+        <Link className="button button-navy header-cta" href="/os/login">Portal sign in <ArrowUpRight size={16} /></Link>
         <button className="menu-toggle" type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
     </header>
@@ -81,7 +83,7 @@ function SiteFooter() {
         <p>A growing Kenyan business group rooted in Taveta, spanning property, trade, food, fashion, technology, communications, media, logistics, tourism, industry and energy.</p>
         <a className="footer-phone" href={`tel:+${whatsappNumber}`}><Phone size={15} /> {phoneDisplay}</a>
       </div>
-      <div><h3>Explore</h3><Link href="/about">About Kedu</Link><Link href="/businesses">Our businesses</Link><Link href="/locations">Locations</Link><Link href="/careers">Careers</Link></div>
+      <div><h3>Explore</h3><Link href="/about">About Kedu</Link><Link href="/businesses">Our businesses</Link><Link href="/locations">Locations</Link><Link href="/careers">Careers</Link><Link href="/os">Kedu OS portals</Link></div>
       <div><h3>Discover</h3><Link href="/businesses/swahili-threads">Swahili Threads</Link><Link href="/businesses/kedu-apartments">Kedu Apartments</Link><Link href="/businesses/kedu-farms">Kedu Farms</Link><Link href="/businesses/kedu-millers">Kedu Millers</Link><Link href="/connect">Kwetu Connect</Link></div>
       <div className="footer-contact"><h3>Start a conversation</h3><p>For customer, supplier and partnership enquiries, reach the Kedu team directly.</p><a className="footer-wa" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp Kedu <ArrowUpRight size={15} /></a></div>
     </div>

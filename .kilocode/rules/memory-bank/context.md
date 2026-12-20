@@ -1,38 +1,50 @@
-# Active Context: Kedu Holdings Website
+# Active Context: Kedu Holdings Website and Kedu OS
 
 ## Current State
 
-The customer-facing Kedu Holdings site has been migrated into the existing Next.js repository. The production app now includes Home, About, Businesses, business detail, Locations, Careers, Contact and `/connect` routes; the portfolio content is based on the owner-provided business list. Kwetu Connect appears under Media & Communications and is clearly presented as a planning-stage offering—not a live connection, subscription or payment system. The site remains separate from Kedu's internal ERP, communications and staff timekeeping systems.
+The customer-facing Kedu Holdings site is live from the existing Next.js repository. It lists the owner's 23 named Kedu business lines across nine sectors; Kwetu Connect is a product brand and Quadritech is not part of Kedu. The site remains distinct from Kedu OS, staff communications and timekeeping.
 
-## Implemented
+Kedu OS now has a locally implemented interactive demo foundation linked from the public website. Six fictional role portals are available for owner, platform administrator, staff, supplier, customer and partner. This is not a production ERP or real staff identity system; the source is local and uncommitted, and no OS deployment or dedicated database has been configured.
 
-The site uses a responsive design, accessible navigation, static portfolio data, optimized WebP imagery, route-specific metadata, canonical URLs on the Vercel project domain, Open Graph/Twitter metadata, a sitemap and robots file. Unknown business slugs return an actual 404. Generated photos and the stylized footprint map are visibly marked as illustrative/schematic.
+## Public Website Scope
+
+The public app includes Home, About, Businesses, business detail, Locations, Careers, Contact and `/connect` routes. It uses responsive design, accessible navigation, static portfolio data, optimized WebP imagery, route-specific metadata, canonical URLs, Open Graph/Twitter metadata, a sitemap and robots file. Unknown business slugs return an actual 404. Generated photos and the stylized footprint map are visibly marked as illustrative/schematic.
 
 Call and WhatsApp actions use the supplied phone number, 0115036535. The contact form only opens WhatsApp with a pre-filled message; it does not store form data or send it to CRM/ERP. No live inventory, booking, payment, recruitment listing or operational-system integration is present.
 
-The `/connect` page describes a possible community Wi-Fi pilot with no confirmed area, packages, prices or launch date. It links to Kedu by phone/WhatsApp and makes clear that the web page has no active customer connection, payment, M-PESA or voucher flow. Keep any claims about licensing, upstream permission, coverage, pricing and availability conditional until verified and approved.
+The `/connect` page describes a possible community Wi-Fi pilot with no confirmed area, packages, prices or launch date. It clearly states that no customer connection, payment, M-PESA or voucher flow is active. Keep claims about licensing, upstream permission, coverage, pricing and availability conditional until verified and approved.
 
-The old template's fabricated finance services, customer testimonials, pricing, email and company registration claims have been removed or disabled. Legacy compatibility constants are not the active site data source; edit `src/components/KeduSite.jsx` for the portfolio and page copy.
+The old template's fabricated finance services, customer testimonials, pricing, email and company registration claims have been removed or disabled. Legacy compatibility constants are not the active site data source; edit `src/components/KeduSite.jsx` for portfolio content and page copy.
 
 ## Confirmed Company Details
 
-Kedu Holdings Limited is owned by Emmanuel Odenyire and Nuria Hatibu, with headquarters in Chala Town, Taveta, Taita Taveta County, Kenya. Its listed businesses are Kedu Apartments (two properties), Kedu General Shop, Kedu Hardware, Kedu Agrovet, Swahili Threads, Kedu Cyber, Kedu Farms (three farms), Kedu Fashions, Kedu Brands, Kedu Adverts, Kedu Communication and Kedu Millers.
+Kedu Holdings Limited is owned by Emmanuel Odenyire and Nuria Hatibu, with headquarters in Chala Town, Taveta, Taita Taveta County, Kenya. Its public portfolio catalogue lists Kedu Apartments (two properties), Kedu Properties, Kedu General Shop, Kedu Hardware, Kedu Agrovet, Kedu Electronics, Swahili Threads, Kedu Fashions, Kedu Farms (three farms), Kedu Foods, Kedu Bites, Kedu Millers, Kedu Cyber, Kedu Technologies, Kedu Communication, Kedu Brands, Kedu Adverts, Kedu Logistics, Kedu Warehouses, Kedu Rides, Kedu Safaris, Kedu Industries and Kedu Energy. New-line operating status and details are not confirmed by the listing.
 
 Owner-provided Swahili Threads locations include Nairobi, Taveta Town, Utawala, Kyaole, Voi and Mombasa. Confirm the spelling of Kyaole and exact addresses before publishing directions. Do not invent email, opening hours, prices, stock, vacancies, company metrics or legal claims. Portfolio categories are navigation groupings, not claims about separate legal subsidiaries.
 
+## Kedu OS Planning
+
+Planning files: `docs/os/KEDU-OS-PRD.md` and `docs/os/KEDU-OS-ENTERPRISE-ARCHITECTURE.md`. The demo currently includes a group overview and sample approvals; administrator preview accounts/activity; staff daily tasks, till and stock actions; supplier purchase-order/delivery updates; customer orders, receipts and support requests; and partner collaboration milestones. Demo mutations are isolated in browser `localStorage` by demo identity, while signed short-lived cookies and server route checks separate portal roles. The public demo credentials and fallback signing key are not production security controls.
+
+The demo's role choices were implemented as an initial direction, not a finalized ERP scope. Production still requires owner approval of the pilot business/site and module boundaries, plus a dedicated identity and database environment, real persistence, security configuration and reviewed integrations. Do not add actual employee, supplier or customer records to the preview.
+
+Research references are listed in the architecture document, including Snyk engineering culture, Safaricom's FY2025 annual report, Kenya's Data Protection Act and Supabase security documentation. These serve as design references, not claims that Kedu uses those organizations' systems.
+
 ## Build and Release
 
+Use `bun install --frozen-lockfile`, `bun typecheck`, `bun lint` and `bun run build`. The repository's `main` branch is connected to Vercel project `keduholdings`; push triggers production deployment. Verify each Vercel release is ready and `https://keduholdings.vercel.app` is publicly accessible. Keep preview deployments protected while allowing production access. Do not purchase/register a custom domain without owner approval.
 
-Use `bun install --frozen-lockfile`, `bun typecheck`, `bun lint` and `bun run build`. The repository's `main` branch is connected to the existing Vercel project `keduholdings`; push triggers its production deployment. Verify each Vercel release is ready and that `https://keduholdings.vercel.app` is publicly accessible. Keep preview deployments protected while allowing production access. Do not purchase/register a custom domain without owner approval.
+Latest production release: commit `485ba8a` (`Add missing Kedu business portfolio lines`) deployed READY as `dpl_4GvaeT4rXP5zTf44eB6fzjiGEKGR`. The production alias is `https://keduholdings.vercel.app`. The home page, directory and all eleven added business profiles returned HTTP 200 and showed the portfolio-status note.
 
-Latest production release: commit `878c4fc` (`Add Kwetu Connect planning page`) deployed READY as `dpl_5t2TDPJ4eM2Yn4p95A7h2cDiAJ6n`. The aliases include `https://keduholdings.vercel.app`; production remains public while previews are protected. The live `/connect` page returned HTTP 200 with its route title, canonical URL and clear pilot-planning status. The Businesses directory lists Kwetu Connect under Media & communications with a link to `/connect`, and the public sitemap includes the route.
-
-Latest local validation: `bun typecheck`, `bun lint` and `bun run build` passed after the Connect update. Local `/connect` checks confirmed route metadata, canonical URL, planning-stage and no-sale/pricing disclosures, division placement and sitemap entry. Live production checks confirmed HTTP 200, the canonical URL, the Media & communications listing and sitemap inclusion.
+Latest local validation after Kedu OS demo implementation: `bun run lint`, `bun run typecheck`, `bun run build` and `git diff --check` passed. Browser checks verified the login selector, proxy-aware owner sign-in, Command Centre rendering and a fictional approval mutation; role-specific HTTP checks were also completed earlier. The demo and planning documents remain local and uncommitted; no production deployment has been made. Do not push or deploy this OS preview unless explicitly requested.
 
 ## Follow-up
-Replace illustrative generated images with approved Kedu-owned photography when supplied. Confirm outlet spelling and addresses, and finalize approved branding/legal copy before deeper launch polish. Any future ERP/CRM, Slack or timekeeping integration needs separate requirements, access rules, API and privacy/security design.
+
+For Kedu OS, confirm the pilot business/site, first production modules, database/identity provider and hosting boundary before handling real data. Build persistent, audited server-side workflows and configure real authentication before replacing or broadening the public demo. For the public site, replace illustrative generated images with approved Kedu-owned photography when supplied; confirm outlet spelling and addresses and finalize approved branding/legal copy before deeper launch polish.
 
 ## Session History
 
 - 2026-12-11: Integrated the Kedu website into Next.js, replaced unsupported template copy, added optimized illustrative photos and SEO metadata, documented the website scope, and completed local build/route checks. Committed and pushed as `518c95d`, deployed READY to Vercel, set SSO to protect previews only, and verified the public production alias, route metadata, sitemap, robots and true 404 responses.
 - 2026-12-20: Added `/connect` for Kwetu Connect under Media & communications, including planning-stage disclosures, customer FAQs, call/WhatsApp contact, directory/footer discovery, canonical metadata and sitemap entry. Typecheck, lint, build and route smoke tests passed. Pushed as `878c4fc`; Vercel deployment `dpl_5t2TDPJ4eM2Yn4p95A7h2cDiAJ6n` reached READY and the live route, directory listing and sitemap were verified.
+- 2026-12-20: Added the missing Kedu business portfolio lines, validated the site and deployed commit `485ba8a` to READY. Started Kedu OS planning only; PRD and architecture drafts are not implementation.
+- 2026-12-20: Added Kedu OS public entry, demo sign-in and six role-scoped portals with fictional browser-local workflows. Verified the login and owner approval flow in a browser; lint, typecheck, build and diff checks passed. Fixed a reverse-proxy origin-validation mismatch. The implementation remains local and uncommitted; it is not a live ERP or production identity system.

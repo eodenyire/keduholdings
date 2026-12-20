@@ -24,4 +24,8 @@ Optimized representative WebP images live in `public/images/`. They are illustra
 
 ## Runtime and integrations
 
-The current site has no required environment variables, database, API routes or external system integration. The contact flow opens WhatsApp with a pre-filled message; it does not persist enquiries. No ERP, Slack or timekeeping system is connected.
+The public website portfolio is static and its contact flow opens WhatsApp without persisting enquiries. Separate Kwetu Connect API routes and Supabase migrations exist, but its architecture document reports production setup as incomplete and live sales disabled. Kedu OS source now exists in `src/app/os/`, `src/app/api/os/` and `src/lib/kedu-os/`; it is a local demo only. Fictional portal changes persist in browser `localStorage` per demo account. Demo login uses short-lived signed cookies with a demo fallback key, and origin checks compare the request origin host with request/proxy host headers for compatibility with the HTTPS forwarding layer. This is not a production identity or database setup. No Slack integration or time-tracking system is connected.
+
+## Kedu OS proposal
+
+The draft recommends a separate authenticated application/deployment and a dedicated cloud database project, with the current Vercel and Supabase stack evaluated rather than assumed. Use a modular monolith, PostgreSQL domain boundaries, database-enforced authorization, RLS tests, transactional outbox workers and provider-neutral adapters. Keep OS credentials and data separate from the public website and Kwetu Connect. The draft is documented in `docs/os/KEDU-OS-PRD.md` and `docs/os/KEDU-OS-ENTERPRISE-ARCHITECTURE.md`; production infrastructure described there is not implemented. Current Kedu OS changes are local and uncommitted and have not been deployed.

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, MessageCircle, ShieldCheck } from 'lucide-react';
-import styles from './KeduElectronics.module.css';
+import styles from './KeduBusinessInquiry.module.css';
 
 const WHATSAPP_NUMBER = '254115036535';
 

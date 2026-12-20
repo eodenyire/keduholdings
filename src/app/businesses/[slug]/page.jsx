@@ -10,7 +10,7 @@ const catalogue = {
   'kedu-agrovet': ['Kedu Agrovet', 'Contact Kedu Agrovet for current agricultural-input information.'],
   'kedu-electronics': ['Kedu Electronics', 'Kedu Electronics is enquiry-only while its product catalogue and operating details are being confirmed with Kedu.'],
   'swahili-threads': ['Swahili Threads', 'Discover Swahili Threads and contact Kedu for current collection and outlet details.'],
-  'kedu-farms': ['Kedu Farms', 'Learn about Kedu Farms, with three farms noted in the group portfolio.'],
+  'kedu-farms': ['Kedu Farms', 'Kedu Farms is enquiry-only while farm profiles, crops, harvest availability and fulfilment details are confirmed.'],
   'kedu-foods': ['Kedu Foods', 'Kedu Foods is a named portfolio line for food processing, packaging and branded agricultural products.'],
   'kedu-bites': ['Kedu Bites', 'Kedu Bites is a named food-service portfolio line; locations and current services should be confirmed with Kedu.'],
   'kedu-cyber': ['Kedu Cyber', 'Contact Kedu for current information about Kedu Cyber services in Taveta town.'],

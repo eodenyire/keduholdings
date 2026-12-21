@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, Bot, Building2, CloudCog, Code2, Compass, Database,
   GraduationCap, LifeBuoy, Monitor, Phone, ShieldCheck, Wifi, Workflow,
@@ -129,6 +130,66 @@ const serviceAreas = [
   },
 ];
 
+const divisionPricing = {
+  '01': 'Custom projects are quoted by scope; fixed package rates apply only after deliverables and pricing are approved.',
+  '02': 'AI discovery and implementation are scoped quotes; recurring access or hosting is quoted where offered.',
+  '03': 'Migration and setup are quoted projects; cloud usage and managed operations are priced by agreed resources.',
+  '04': 'Assessments are scoped engagements; ongoing monitoring or protection is priced under a recurring agreement.',
+  '05': 'Data implementation is quoted by sources and deliverables; ongoing platform management may be recurring.',
+  '06': 'Site survey, equipment and installation are quoted; monitoring and support can be recurring.',
+  '07': 'Approved website packages may have fixed rates; custom sites, portals and ongoing renewals are quoted separately.',
+  '08': 'Monthly or annual support plans are quoted by users, devices, locations and agreed service levels.',
+  '09': 'Approved workshops or assessments may use a fixed fee; advisory and transformation work is scoped.',
+  '10': 'Training is quoted by cohort or session after confirming topics, participant count, duration and format.',
+};
+
+const commercialOffers = [
+  {
+    letter: 'A', icon: Monitor, title: 'Ready-to-buy digital products',
+    summary: 'Standard digital products and packages, offered as each catalogue item is confirmed.',
+    items: [
+      'Business website packages',
+      'Hosting, domain registration and business email',
+      'POS, inventory, CRM and management applications',
+      'AI assistants, analytics subscriptions and security solutions',
+    ],
+    pricing: 'Confirm the package, availability and current KES price before ordering.',
+  },
+  {
+    letter: 'B', icon: Workflow, title: 'Professional technology services',
+    summary: 'Defined deliverables for implementation, engineering and advisory work.',
+    items: [
+      'Website and e-commerce implementation',
+      'Mobile applications and database development',
+      'Cloud migration and data warehouse implementation',
+      'AI chatbots, automation, network installation, security assessments and IT support',
+    ],
+    pricing: 'A written quote sets the scope, deliverables, schedule and support terms.',
+  },
+  {
+    letter: 'C', icon: CloudCog, title: 'Recurring subscriptions',
+    summary: 'Ongoing technology services with clear renewal and service terms.',
+    items: [
+      'Hosting, domain renewals and business email',
+      'Cloud management and managed IT support',
+      'Application maintenance and security monitoring',
+      'Software licences, data platform management and AI assistant access',
+    ],
+    pricing: 'Monthly or annual fees, service limits, renewals and support levels are confirmed per plan.',
+  },
+  {
+    letter: 'D', icon: Building2, title: 'Hardware and technology procurement',
+    summary: 'Business equipment supplied with the professional services a deployment requires.',
+    items: [
+      'Computers and workstations; servers and storage',
+      'Routers, switches and networking accessories',
+      'Software licences and business peripherals',
+      'Infrastructure equipment with installation and configuration options',
+    ],
+    pricing: 'Itemised quote for equipment and agreed installation or support. Consumer electronics remain under Kedu Electronics.',
+  },
+];
+
 const deliverySteps = [
   { number: '01', title: 'Understand the need', text: 'Clarify the users, business goal, existing environment, constraints and desired outcome.' },
   { number: '02', title: 'Define the scope', text: 'Agree the solution approach, deliverables, responsibilities, timeline and support expectations in writing.' },
@@ -137,6 +198,30 @@ const deliverySteps = [
 ];
 
 export default function KeduTechnologiesExperience() {
+  const [formFeedback, setFormFeedback] = useState('');
+
+  const handleConsultationSubmit = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const rows = [
+      ['Name', data.get('name')],
+      ['Organisation', data.get('organisation')],
+      ['Mobile / WhatsApp', data.get('phone')],
+      ['Email', data.get('email')],
+      ['Request type', data.get('requestType')],
+      ['Service division', data.get('division')],
+      ['Preferred consultation window', data.get('preferredWindow')],
+      ['Request details', data.get('details')],
+    ].filter(([, value]) => String(value || '').trim());
+    const message = [
+      'Hello Kedu Technologies. I would like to make a service enquiry and request a consultation.',
+      ...rows.map(([label, value]) => `${label}: ${String(value).trim()}`),
+      'Please confirm availability and next steps. I understand this request is not a confirmed appointment or service order.',
+    ].join('\n');
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    setFormFeedback('A WhatsApp draft is ready. Review it and tap Send. Kedu will confirm consultation availability separately.');
+  };
+
   return (
     <>
       <section className={styles.catalogue} id="tech-services" aria-labelledby="tech-services-title">
@@ -144,9 +229,9 @@ export default function KeduTechnologiesExperience() {
           <div className={styles.catalogueIntro}>
             <div>
               <span className={styles.eyebrow}><i /> Kedu Technologies · service catalogue</span>
-              <h2 id="tech-services-title">Technology that moves your work forward.</h2>
+              <h2 id="tech-services-title">Engineering technology.<br />Enabling possibilities.</h2>
             </div>
-            <p>Across ten connected service divisions—from software, AI, cloud and cybersecurity to data, networking, digital experiences, managed IT, consulting and training—Kedu Technologies can help shape a solution around your needs. Services may be introduced in phases; current availability, scope, delivery plan and support terms are confirmed for each engagement.</p>
+            <p>Software, AI, data, cloud, infrastructure and digital transformation solutions for individuals, businesses and institutions. Service availability, scope, delivery plan and support terms are confirmed for each engagement.</p>
           </div>
           <div className={styles.audienceStrip}>
             <div className={styles.audienceLabel}><Building2 size={17} /><strong>Who we work with</strong></div>
@@ -161,9 +246,34 @@ export default function KeduTechnologiesExperience() {
                 <p className={styles.serviceSummary}>{summary}</p>
                 <ul>{services.map((service) => <li key={service}>{service}</li>)}</ul>
                 <div className={styles.outcome}><span>Customer outcome</span><strong>{outcome}</strong></div>
+                <div className={styles.pricingBasis}><span>Pricing approach</span><strong>{divisionPricing[number]}</strong></div>
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className={styles.commercial} id="tech-products" aria-labelledby="tech-products-title">
+        <div className="wrap">
+          <div className={styles.commercialIntro}>
+            <span className={styles.eyebrow}><i /> Products, services &amp; commercial models</span>
+            <h2 id="tech-products-title">Choose how to work with Kedu.</h2>
+            <p>Buy a defined digital product, commission a project, subscribe to ongoing support or request business technology procurement. Current catalogue items and prices are confirmed before an order is accepted.</p>
+          </div>
+          <div className={styles.commercialGrid}>
+            {commercialOffers.map(({ letter, icon: Icon, title, summary, items, pricing }) => (
+              <article className={styles.commercialCard} key={letter}>
+                <div className={styles.commercialTop}><span className={styles.cardIcon}><Icon size={20} /></span><span>{letter}</span></div>
+                <h3>{title}</h3>
+                <p>{summary}</p>
+                <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
+                <div className={styles.commercialPricing}><span>How pricing works</span><strong>{pricing}</strong></div>
+                <a href="#tech-contact">Ask about this category <ArrowRight size={15} /></a>
+              </article>
+            ))}
+          </div>
+          <p className={styles.commercialNote}>Fixed prices apply only to approved packages. Custom work uses a written quote. Subscriptions state their term and service limits. Hardware, installation and support are itemised as agreed. This page does not take payment or confirm an order.</p>
+          <a className={styles.brochureLink} href="/files/kedu-technologies-corporate-brochure.pdf" target="_blank" rel="noopener noreferrer"><span>Download the Kedu Technologies corporate brochure</span><ArrowUpRight size={17} /></a>
         </div>
       </section>
 
@@ -195,16 +305,32 @@ export default function KeduTechnologiesExperience() {
         <div className="wrap">
           <div className={styles.contactPanel}>
             <div className={styles.contactCopy}>
-              <span className={styles.eyebrow}><i /> Project enquiries & client support</span>
+              <span className={styles.eyebrow}><i /> Project enquiries &amp; consultation requests</span>
               <h2 id="tech-contact-title">Tell us what you<br />need technology to do.</h2>
-              <p>Start a conversation about a new build, cloud or security work, an existing project, or ongoing support. The team will review the request and confirm whether it fits Kedu Technologies’ current scope.</p>
-              <small>These links open an unsent WhatsApp draft. No project is booked and no support ticket is created until you choose to send a request and Kedu confirms next steps.</small>
+              <p>Choose a service division and share a short brief. The form prepares a WhatsApp message so you can review and send it to Kedu Technologies.</p>
+              <small>This is a consultation request, not an appointment booking. Kedu confirms availability and next steps after receiving your message. Do not include passwords, access keys or other sensitive security information.</small>
             </div>
-            <div className={styles.contactActions}>
-              <a href={makeEnquiryHref('a new technology project')} target="_blank" rel="noopener noreferrer"><span><Workflow size={18} /> New project enquiry</span><ArrowUpRight size={17} /></a>
-              <a href={makeEnquiryHref('support or maintenance for an existing project')} target="_blank" rel="noopener noreferrer"><span><LifeBuoy size={18} /> Existing project support</span><ArrowUpRight size={17} /></a>
-              <a href="tel:+254115036535"><span><Phone size={18} /> Call Kedu Holdings</span><ArrowRight size={17} /></a>
-              <p>Service availability, response times, pricing and support levels are confirmed directly for each request.</p>
+            <div className={styles.contactRight}>
+              <form className={styles.consultationForm} onSubmit={handleConsultationSubmit}>
+                <div className={styles.formGrid}>
+                  <label className={styles.formField}>Full name<input name="name" type="text" autoComplete="name" required maxLength={100} /></label>
+                  <label className={styles.formField}>Organisation <span>(optional)</span><input name="organisation" type="text" autoComplete="organization" maxLength={120} /></label>
+                  <label className={styles.formField}>Mobile / WhatsApp<input name="phone" type="tel" autoComplete="tel" required maxLength={30} placeholder="e.g. 0115 036 535" /></label>
+                  <label className={styles.formField}>Email <span>(optional)</span><input name="email" type="email" autoComplete="email" maxLength={160} /></label>
+                  <label className={styles.formField}>What do you need?<select name="requestType" required defaultValue=""><option value="" disabled>Select an enquiry type</option><option>Digital product or package</option><option>Professional service</option><option>Recurring subscription</option><option>Hardware procurement</option><option>Consultation or advice</option><option>Support for an existing project</option></select></label>
+                  <label className={styles.formField}>Service division<select name="division" required defaultValue=""><option value="" disabled>Select a division</option>{serviceAreas.map(({ number, title }) => <option key={number}>{title}</option>)}</select></label>
+                  <label className={styles.formField}>Preferred consultation date or time <span>(optional)</span><input name="preferredWindow" type="text" maxLength={100} placeholder="e.g. weekday morning" /></label>
+                  <label className={`${styles.formField} ${styles.formFieldWide}`}>Briefly describe your request<textarea name="details" required rows={4} maxLength={1200} placeholder="Your goal, key requirements and any relevant timing." /></label>
+                </div>
+                <label className={styles.formConsent}><input type="checkbox" required /> I agree to open WhatsApp with these details prefilled. I will review the draft and send it myself.</label>
+                <button className={styles.formSubmit} type="submit">Prepare consultation request <ArrowUpRight size={17} /></button>
+                <p className={styles.formFeedback} role="status" aria-live="polite">{formFeedback}</p>
+              </form>
+              <div className={styles.contactActions}>
+                <a href={makeEnquiryHref('support or maintenance for an existing project')} target="_blank" rel="noopener noreferrer"><span><LifeBuoy size={18} /> Existing project support</span><ArrowUpRight size={17} /></a>
+                <a href="tel:+254115036535"><span><Phone size={18} /> Call Kedu Holdings</span><ArrowRight size={17} /></a>
+                <p>Service scope, price, schedule and support levels are confirmed directly for each request.</p>
+              </div>
             </div>
           </div>
         </div>

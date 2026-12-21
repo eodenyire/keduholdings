@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  ArrowRight, ArrowUpRight, Bot, Building2, CloudCog, Code2, Database,
-  LifeBuoy, Phone, ShieldCheck, Workflow,
+  ArrowRight, ArrowUpRight, Bot, Building2, CloudCog, Code2, Compass, Database,
+  GraduationCap, LifeBuoy, Monitor, Phone, ShieldCheck, Wifi, Workflow,
 } from 'lucide-react';
 import styles from './KeduTechnologiesExperience.module.css';
 
@@ -55,6 +55,78 @@ const serviceAreas = [
     ],
     outcome: 'A clearer view of security risks, controls and response priorities.',
   },
+  {
+    number: '05', icon: Database, title: 'Data engineering, analytics & data science',
+    summary: 'Connect fragmented data and shape it into dependable information for teams and decision-makers.',
+    services: [
+      'Data architecture, integration and pipeline engineering',
+      'Data warehouses, lakehouses and real-time data processing',
+      'Business intelligence, executive dashboards and data visualisation',
+      'Data governance, quality and platform engineering',
+      'Predictive modelling, risk analytics and financial analytics',
+    ],
+    outcome: 'Turn fragmented business data into reliable information and intelligence.',
+  },
+  {
+    number: '06', icon: Wifi, title: 'Networking & telecommunications',
+    summary: 'Plan and support secure, dependable connectivity across offices, branches and remote locations.',
+    services: [
+      'LAN, WAN and Wi-Fi deployment; structured cabling',
+      'Router and switch installation; firewall configuration',
+      'VPNs and secure connectivity; network monitoring',
+      'VoIP, business communication and wireless infrastructure',
+      'Network troubleshooting and support',
+    ],
+    outcome: 'Reliable connectivity across offices, branches and remote locations.',
+  },
+  {
+    number: '07', icon: Monitor, title: 'Digital experiences & web solutions',
+    summary: 'Create and maintain digital experiences that help organisations establish and grow their presence.',
+    services: [
+      'Corporate and e-commerce websites',
+      'Customer and employee portals; progressive web applications',
+      'UI/UX design and digital content management',
+      'Web hosting and domain services',
+      'Search engine optimisation and website maintenance',
+    ],
+    outcome: 'Establish and grow a professional digital presence.',
+  },
+  {
+    number: '08', icon: LifeBuoy, title: 'IT support & managed technology services',
+    summary: 'Provide practical day-to-day technology support and maintenance, scoped to an organisation’s needs.',
+    services: [
+      'IT helpdesk; remote and onsite support',
+      'Computer maintenance and repair; hardware installation',
+      'Software installation and IT asset management',
+      'Preventive maintenance; server and application support',
+      'Monthly managed IT service contracts',
+    ],
+    outcome: 'Have a dependable technology team without necessarily employing a full internal IT department.',
+  },
+  {
+    number: '09', icon: Compass, title: 'Technology consulting & digital transformation',
+    summary: 'Make informed technology choices and plan how to put them into practice.',
+    services: [
+      'IT strategy, enterprise architecture and technology assessments',
+      'Digital transformation roadmaps and IT project management',
+      'Systems selection and implementation',
+      'Technology procurement advisory',
+      'Business process automation; technology governance and risk advisory',
+    ],
+    outcome: 'Know what technology to invest in, why and how to implement it.',
+  },
+  {
+    number: '10', icon: GraduationCap, title: 'Technology training & capacity building',
+    summary: 'Build practical technology knowledge through training, workshops and mentoring.',
+    services: [
+      'Software development; data engineering and analytics training',
+      'AI, machine learning, cloud and DevOps training',
+      'Cybersecurity awareness and digital literacy',
+      'Corporate technology workshops',
+      'Technical mentoring and professional development',
+    ],
+    outcome: 'Develop technology skills within individuals and organisations.',
+  },
 ];
 
 const deliverySteps = [
@@ -74,12 +146,12 @@ export default function KeduTechnologiesExperience() {
               <span className={styles.eyebrow}><i /> Kedu Technologies · service catalogue</span>
               <h2 id="tech-services-title">Technology that moves your work forward.</h2>
             </div>
-            <p>From software and cloud platforms to AI, automation and security, Kedu Technologies can help shape a solution around your operating needs. Service scope, delivery plan and support terms are agreed for each engagement.</p>
+            <p>Across ten connected service divisions—from software, AI, cloud and cybersecurity to data, networking, digital experiences, managed IT, consulting and training—Kedu Technologies can help shape a solution around your needs. Services may be introduced in phases; current availability, scope, delivery plan and support terms are confirmed for each engagement.</p>
           </div>
           <div className={styles.audienceStrip}>
             <div className={styles.audienceLabel}><Building2 size={17} /><strong>Who we work with</strong></div>
             <div className={styles.audiences}><span>Individuals</span><span>Small businesses</span><span>Enterprises</span><span>Institutions</span></div>
-            <p>Engagements can include data platforms, workflow automation and managed technology support where defined in the agreed scope.</p>
+            <p>This is a capability portfolio that can grow in phases; current service availability and delivery capacity are confirmed for each engagement.</p>
           </div>
           <div className={styles.serviceGrid}>
             {serviceAreas.map(({ number, icon: Icon, title, summary, services, outcome }) => (

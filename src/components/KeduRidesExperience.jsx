@@ -7,6 +7,7 @@ import {
   Route, ShieldCheck, Siren, Users, WalletCards, X,
 } from 'lucide-react';
 import styles from './KeduRidesExperience.module.css';
+import KeduRidesOperationsDemo from './KeduRidesOperationsDemo';
 
 const CUSTOMER_ACCOUNT = { id: 'customer', email: 'customer@kedu.demo', passcode: 'Kedu-Customer-Demo-2026' };
 const HISTORY_KEY = 'kedu-rides-demo-trips-v1';
@@ -305,6 +306,7 @@ export default function KeduRidesExperience() {
           <article className={styles.operationCard}><span className={styles.operationIcon}><Headset size={19} /></span><p className={styles.featureNumber}>DISPATCH & SAFETY</p><h4>A staffed control desk</h4><ul><li>Trip assignment, exception queue and audit trail</li><li>Pickup-code and trip-share workflows</li><li>Escalation, incident response and support rota</li></ul></article>
           <article className={styles.operationCard}><span className={styles.operationIcon}><WalletCards size={19} /></span><p className={styles.featureNumber}>FINANCE & PARTNERS</p><h4>Accountable money flow</h4><ul><li>Fare rules, receipts and refund approvals</li><li>M-PESA reconciliation and driver settlements</li><li>Business travel accounts and spend reporting</li></ul></article>
         </div>
+        <KeduRidesOperationsDemo />
         <div className={styles.safetyBand}><div className={styles.safetyHeading}><span><Siren size={19} /></span><div><p className={styles.eyebrow}>GO-LIVE SAFETY GATE</p><h4>Human support behind the app</h4></div></div><p>Before real trips, Kedu needs a named operating owner, approved coverage and fare policy, vetted drivers and compliant vehicles, insurance confirmation, trained support, incident procedures, privacy controls, and tested dispatch/payment integrations. These are launch prerequisites—not features this demo claims to provide.</p><a href={`https://wa.me/${CONTACT_NUMBER}?text=${contactMessage}`} target="_blank" rel="noreferrer">Discuss readiness with Kedu <ArrowRight size={15} /></a></div>
       </section>
     </div>

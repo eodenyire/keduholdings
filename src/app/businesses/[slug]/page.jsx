@@ -12,7 +12,7 @@ const catalogue = {
   'swahili-threads': ['Swahili Threads', 'Discover Swahili Threads and contact Kedu for current collection and outlet details.'],
   'kedu-farms': ['Kedu Farms', 'Kedu Farms is enquiry-only while farm profiles, crops, harvest availability and fulfilment details are confirmed.'],
   'kedu-foods': ['Kedu Foods demo menu', 'Explore a fictional full-meal menu and a delivery-led preparation-kitchen concept. Sample prices, checkout, delivery fees and Kedu Logistics tracking are simulations only; no real order or charge.'],
-  'kedu-bites': ['Kedu Bites snack concept', 'Kedu Bites is the separate Kedu snack-only concept for groundnuts, doughnuts, chips, meat choma, kebabs, smokies and samosas. Current locations, menu, prices and operating status are not confirmed.'],
+  'kedu-bites': ['Kedu Bites snack demo menu', 'Explore fictional groundnuts, doughnuts, chips, meat choma, kebabs, smokies and samosas with sample group rates. Delivery, Kedu Logistics tracking, sign-in and no-charge checkout are simulations only; no real order or charge.'],
   'kedu-cyber': ['Kedu Cyber', 'Contact Kedu for current information about Kedu Cyber services in Taveta town.'],
   'kedu-technologies': ['Kedu Technologies', 'Kedu Technologies is a named portfolio line for software, enterprise systems and digital infrastructure.'],
   'kedu-communication': ['Kedu Communication', 'Learn about Kedu Communication, a named business in the Kedu Holdings portfolio.'],

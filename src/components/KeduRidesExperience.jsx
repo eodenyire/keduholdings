@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import styles from './KeduRidesExperience.module.css';
 import KeduRidesOperationsDemo from './KeduRidesOperationsDemo';
+import KeduRidesPaymentsDemo from './KeduRidesPaymentsDemo';
 
 const CUSTOMER_ACCOUNT = { id: 'customer', email: 'customer@kedu.demo', passcode: 'Kedu-Customer-Demo-2026' };
 const HISTORY_KEY = 'kedu-rides-demo-trips-v1';
@@ -99,6 +100,7 @@ export default function KeduRidesExperience() {
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [pendingTrip, setPendingTrip] = useState(null);
   const [activeTrip, setActiveTrip] = useState(null);
+  const [paymentStage, setPaymentStage] = useState('review');
 
   useEffect(() => {
     let active = true;
@@ -170,6 +172,7 @@ export default function KeduRidesExperience() {
       vehicleLabel: 'SAMPLE VEHICLE · NO REAL PLATE',
       eta: 'Illustrative ETA · not live',
     });
+    setPaymentStage('review');
     setTripOpen(true);
   }
 
@@ -213,10 +216,12 @@ export default function KeduRidesExperience() {
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     const receiptItem = {
       ...activeTrip,
+      invoiceNumber: makeReference('KD-INV-DEMO'),
       paymentMethod,
-      paymentReference: makeReference(paymentMethod === 'mpesa' ? 'MPESA-DEMO' : 'PAY-DEMO'),
+      paymentReference: makeReference(paymentMethod === 'mpesa' ? 'SIM-MPESA' : 'SIM-CASH'),
       completedAt: new Date().toLocaleString('en-KE'),
       account: customer.email,
+      paymentStatus: paymentMethod === 'mpesa' ? 'Paid · simulation only' : 'Cash recorded · simulation only',
       status: 'Demo journey complete · no actual trip or charge',
     };
     const updated = [receiptItem, ...history].slice(0, 4);
@@ -226,7 +231,8 @@ export default function KeduRidesExperience() {
     setTripOpen(false);
     setActiveTrip(null);
     setPendingTrip(null);
-    setNotice('Demo journey completed. No driver was contacted, no ride was dispatched, and no payment was made.');
+    setPaymentStage('review');
+    setNotice('Demo journey and sample billing receipt created. No driver was contacted, no ride was dispatched, and no payment was made.');
     setBusy(false);
   }
 
@@ -307,14 +313,15 @@ export default function KeduRidesExperience() {
           <article className={styles.operationCard}><span className={styles.operationIcon}><WalletCards size={19} /></span><p className={styles.featureNumber}>FINANCE & PARTNERS</p><h4>Accountable money flow</h4><ul><li>Fare rules, receipts and refund approvals</li><li>M-PESA reconciliation and driver settlements</li><li>Business travel accounts and spend reporting</li></ul></article>
         </div>
         <KeduRidesOperationsDemo />
+        <KeduRidesPaymentsDemo customerPayments={history} />
         <div className={styles.safetyBand}><div className={styles.safetyHeading}><span><Siren size={19} /></span><div><p className={styles.eyebrow}>GO-LIVE SAFETY GATE</p><h4>Human support behind the app</h4></div></div><p>Before real trips, Kedu needs a named operating owner, approved coverage and fare policy, vetted drivers and compliant vehicles, insurance confirmation, trained support, incident procedures, privacy controls, and tested dispatch/payment integrations. These are launch prerequisites—not features this demo claims to provide.</p><a href={`https://wa.me/${CONTACT_NUMBER}?text=${contactMessage}`} target="_blank" rel="noreferrer">Discuss readiness with Kedu <ArrowRight size={15} /></a></div>
       </section>
     </div>
 
     {loginOpen && <div className={styles.overlay} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setLoginOpen(false); setPendingTrip(null); } }}><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="login-title"><button type="button" className={styles.closeButton} aria-label="Close sign-in dialog" onClick={() => { setLoginOpen(false); setPendingTrip(null); }}><X size={18} /></button><span className={styles.dialogIcon}><CircleUserRound size={21} /></span><p className={styles.eyebrow}>KEDU CUSTOMER ACCOUNT · DEMO</p><h3 id="login-title">Sign in to try the ride flow</h3><p>Use the shared fictional customer account to preview a ride request. This does not create a real account or send information to a driver.</p><div className={styles.demoIdentity}><small>DEMO CUSTOMER</small><strong>{CUSTOMER_ACCOUNT.email}</strong></div>{error && <p className={styles.error} role="alert">{error}</p>}<button type="button" className={styles.primaryButton} onClick={signInDemoCustomer} disabled={busy}>{busy ? 'Signing in…' : 'Continue with demo customer'} <ArrowRight size={16} /></button></section></div>}
 
-    {tripOpen && activeTrip && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="trip-title"><button type="button" className={styles.closeButton} aria-label="Close simulated ride" onClick={() => { setTripOpen(false); setActiveTrip(null); }}><X size={18} /></button><span className={styles.dialogIcon}><Navigation size={21} /></span><p className={styles.eyebrow}>SIMULATED DISPATCH · NO DRIVER CONTACTED</p><h3 id="trip-title">Demo ride assigned</h3><div className={styles.tripSummary}><strong>{activeTrip.origin} → {activeTrip.destination}</strong><span><Route size={14} /> {activeTrip.modeLabel} · {activeTrip.schedule}</span>{activeTrip.pickupNote && <small>Pickup note: {activeTrip.pickupNote}</small>}{activeTrip.dropoffNote && <small>Drop-off note: {activeTrip.dropoffNote}</small>}<b>{formatKes(activeTrip.amount)} · sample total</b></div><div className={styles.driverCard}><span className={styles.driverIcon}><Car size={20} /></span><div><strong>{activeTrip.driverName}</strong><small>{activeTrip.vehicleLabel}</small><small>{activeTrip.eta}</small></div><span className={styles.driverBadge}><CheckCircle2 size={14} /> DEMO</span></div><div className={styles.paymentChoice}><label className={styles.field}><span>Demo payment method</span><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option value="mpesa">M-PESA · simulation only</option><option value="cash">Cash · simulation only</option></select></label><p>No number, PIN, STK push, card or real cash is collected. Choosing M-PESA only generates a fake demo reference.</p></div>{error && <p className={styles.error} role="alert">{error}</p>}<button type="button" className={styles.primaryButton} onClick={completeDemoRide} disabled={busy}>{busy ? 'Completing demo…' : 'Complete demo ride · no charge'} <ArrowRight size={16} /></button><p className={styles.formFootnote}>There is no live map, driver match, vehicle, trip tracking or payment connection.</p></section></div>}
+    {tripOpen && activeTrip && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="trip-title"><button type="button" className={styles.closeButton} aria-label="Close simulated ride" onClick={() => { setTripOpen(false); setActiveTrip(null); setPaymentStage('review'); }}><X size={18} /></button><span className={styles.dialogIcon}><Navigation size={21} /></span><p className={styles.eyebrow}>SIMULATED DISPATCH · NO DRIVER CONTACTED</p><h3 id="trip-title">Demo ride assigned</h3><div className={styles.tripSummary}><strong>{activeTrip.origin} → {activeTrip.destination}</strong><span><Route size={14} /> {activeTrip.modeLabel} · {activeTrip.schedule}</span>{activeTrip.pickupNote && <small>Pickup note: {activeTrip.pickupNote}</small>}{activeTrip.dropoffNote && <small>Drop-off note: {activeTrip.dropoffNote}</small>}<b>{formatKes(activeTrip.amount)} · sample total</b></div><div className={styles.driverCard}><span className={styles.driverIcon}><Car size={20} /></span><div><strong>{activeTrip.driverName}</strong><small>{activeTrip.vehicleLabel}</small><small>{activeTrip.eta}</small></div><span className={styles.driverBadge}><CheckCircle2 size={14} /> DEMO</span></div>{paymentStage === 'review' ? <div className={styles.paymentChoice}><label className={styles.field}><span>Demo payment method</span><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option value="mpesa">M-PESA · simulation only</option><option value="cash">Cash · simulation only</option></select></label><p>No phone number, PIN, STK push, card or cash is collected. M-PESA mode opens a mock on-page prompt only.</p><button type="button" className={styles.primaryButton} onClick={() => paymentMethod === 'mpesa' ? setPaymentStage('prompt') : completeDemoRide()} disabled={busy}>{busy ? 'Recording demo…' : paymentMethod === 'mpesa' ? 'Continue to simulated M-PESA' : 'Record simulated cash collection'} <ArrowRight size={16} /></button></div> : <div className={styles.paymentPrompt}><p className={styles.eyebrow}>MOCK CHECKOUT · NO NETWORK REQUEST</p><h4>Simulated M-PESA prompt</h4><p>This screen stands in for a payment prompt. It does not contact Safaricom or any wallet, and no PIN or phone number is entered.</p><div className={styles.promptAmount}><small>Sample fare</small><strong>{formatKes(activeTrip.amount)}</strong><span>Invoice will be marked demo-only</span></div><button type="button" className={styles.primaryButton} onClick={completeDemoRide} disabled={busy}>{busy ? 'Recording sample receipt…' : 'Approve demo payment · no charge'} <ArrowRight size={16} /></button><button type="button" className={styles.secondaryButton} onClick={() => setPaymentStage('review')} disabled={busy}>Cancel prompt simulation</button></div>}{error && <p className={styles.error} role="alert">{error}</p>}<p className={styles.formFootnote}>No live trip, driver match, payment request, cash collection or charge occurs.</p></section></div>}
 
-    {receipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="receipt-title"><span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>SIMULATION COMPLETE · NO RIDE OR PAYMENT</p><h3 id="receipt-title">Demo ride reference</h3><div className={styles.receiptRef}>{receipt.reference}</div><div className={styles.receiptRows}><span>Journey<strong>{receipt.origin} → {receipt.destination}</strong></span><span>Ride type<strong>{receipt.modeLabel}</strong></span><span>Sample total<strong>{formatKes(receipt.amount)}</strong></span><span>{receipt.paymentMethod === 'mpesa' ? 'Sample M-PESA reference' : 'Sample payment reference'}<strong>{receipt.paymentReference}</strong></span></div><div className={styles.warning}><ShieldCheck size={16} /><span>This browser-only record is not a ride confirmation, real driver assignment, M-PESA transaction or Kedu payment.</span></div><button type="button" className={styles.primaryButton} onClick={() => setReceipt(null)}>Back to Kedu Rides <ArrowRight size={16} /></button></section></div>}
+    {receipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="receipt-title"><span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>SIMULATION COMPLETE · NO RIDE OR PAYMENT</p><h3 id="receipt-title">Demo billing receipt</h3><div className={styles.receiptRef}>{receipt.invoiceNumber}</div><div className={styles.receiptRows}><span>Journey<strong>{receipt.origin} → {receipt.destination}</strong></span><span>Ride reference<strong>{receipt.reference}</strong></span><span>Ride type<strong>{receipt.modeLabel}</strong></span><span>Sample total<strong>{formatKes(receipt.amount)}</strong></span><span>Payment status<strong>{receipt.paymentStatus}</strong></span><span>Sample payment reference<strong>{receipt.paymentReference}</strong></span></div><div className={styles.warning}><ShieldCheck size={16} /><span>This browser-only sample is not a tax invoice, ride confirmation, real driver assignment, M-PESA transaction, refund or Kedu payment.</span></div><button type="button" className={styles.primaryButton} onClick={() => setReceipt(null)}>Back to Kedu Rides <ArrowRight size={16} /></button></section></div>}
   </section>;
 }

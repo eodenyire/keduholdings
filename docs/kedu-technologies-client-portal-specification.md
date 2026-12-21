@@ -1,6 +1,6 @@
 # Kedu Technologies Client Portal: product specification
 
-**Status:** Phase 1 public enquiry intake is being implemented. Authenticated client and staff workspaces are later phases, not live features.
+**Status:** Phase 1 public enquiry intake is live. Staff and authenticated client workspaces are later phases, not live features.
 
 ## Product goal
 
@@ -37,6 +37,42 @@ Client access should be invitation-based until identity and organisation ownersh
 
 Portal records must be scoped to an organisation and its authorised members. A client must never gain access to another organisation's projects, files, invoices or support conversations.
 
+Every project must have its own workspace and project-specific membership list. An organisation may have more than one project, but access to one workspace does not grant access to another. A customer, Kedu team member or approved external collaborator receives only the role and workspace access needed for their work. Removing a participant revokes that workspace access.
+
+Each workspace should bring together:
+
+- **Participants:** authorised customer and Kedu members, roles, invitations and access history.
+- **Schedule:** project dates, milestone due dates, owners, status changes and revised dates.
+- **Requirements and files:** the agreed brief, change requests, specifications, versioned project documents and approved deliverables.
+- **Approvals:** the exact document, design, milestone or release under review, the decision, comments, version and approver.
+- **Financial records:** project proposals, accepted contract amounts, invoices, deposits, balances, receipts and payment status. Financial permissions must be explicit and auditable.
+- **Communication history:** project-linked customer and team messages, decisions and follow-up actions. Internal-only notes must remain hidden from customer participants.
+
+Workspace activity should preserve who acted, what changed and when. All project queries, file downloads and approval actions must enforce organisation and project membership on the server.
+
+## Proposed Kedu Technologies products
+
+The following are product opportunities, not claims that these products are already built or available for purchase.
+
+| Proposed product | Opportunity |
+| --- | --- |
+| Kedu OS | Integrated group business operating system. |
+| Kedu ERP | Enterprise and SME resource management. |
+| Kedu POS | Retail and hospitality point of sale. |
+| Kedu Commerce | E-commerce and digital storefront platform. |
+| Kedu CRM | Customer relationship management. |
+| Kedu HR | Workforce and people management. |
+| Kedu Finance | Business financial management. |
+| Kedu Intelligence | Business analytics and AI decision support. |
+| Kedu Connect | API and integration management. This is distinct from the Kwetu Connect community connectivity brand. |
+| Kedu AI | Business AI assistants and automation. |
+| Kedu Cloud | Hosting and managed infrastructure offerings. |
+| Kedu Secure | Security monitoring and governance solutions. |
+
+Kedu OS should begin as Kedu Technologies' flagship internal platform for Kedu Holdings. The existing public Kedu OS demo is not a production product. Kedu may consider packaging selected modules for external businesses only after the internal platform is stable and the modules pass the release gates below.
+
+A proposed product may be shown in a roadmap with its status. It may be listed as available for purchase only after it is built, tested, documented, supported, priced, assigned an accountable support team and approved for customer use. Product pages must state the supported features, deployment model, service terms, limits and support path. Do not accept an order, subscription or payment for a product that has not passed these gates.
+
 ## Project delivery lifecycle
 
 1. **Lead and enquiry:** the prospect describes the business problem and receives a reference.
@@ -64,11 +100,11 @@ Add real staff authentication, a restricted enquiry queue, assignment, internal 
 
 ### Phase 3 — Client identity and project workspace
 
-Add invited client accounts, organisation membership, MFA, project dashboards, requirements, milestones, document access, customer approvals and authenticated support tickets. Use row-level access checks on every server request. Do not reveal records through a reference-only lookup.
+Add invited client accounts, organisation membership, MFA and a separate workspace for each project. Each workspace needs its own authorised participants, role checks, milestone dates, requirements, versioned documents, approvals, financial records and communication history. Add authenticated support tickets and preserve project activity history. Enforce organisation and project access on every server request. Do not reveal records through a reference-only lookup.
 
 ### Phase 4 — Proposals, agreements and billing
 
-Add versioned proposal review, approval evidence, contract records, invoices, deposits, balances, receipts and recurring-service renewals. Payment processing requires an approved provider, verified merchant details, callback validation, idempotency, reconciliation and user-approved commercial terms. No payment gateway or e-signature is active as part of Phase 1.
+Add versioned proposal review, approval evidence, contract records and project financial records, including invoices, deposits, balances, receipts and recurring-service renewals. Scope financial access to authorised participants in the relevant project workspace. Payment processing requires an approved provider, verified merchant details, callback validation, idempotency, reconciliation and user-approved commercial terms. No payment gateway or e-signature is active as part of Phase 1.
 
 ### Phase 5 — Managed services and operational integrations
 

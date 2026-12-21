@@ -146,14 +146,14 @@ const divisionPricing = {
 const commercialOffers = [
   {
     letter: 'A', icon: Monitor, title: 'Ready-to-buy digital products',
-    summary: 'Standard digital products and packages, offered as each catalogue item is confirmed.',
+    summary: 'Only named offers that have passed customer-readiness checks should appear in the purchasable catalogue.',
     items: [
-      'Business website packages',
-      'Hosting, domain registration and business email',
-      'POS, inventory, CRM and management applications',
-      'AI assistants, analytics subscriptions and security solutions',
+      'Business website packages with confirmed delivery capacity',
+      'Hosting, domain registration and business email where availability is confirmed',
+      'Named POS, inventory and management software only after release checks',
+      'AI, analytics and security products only with confirmed support and service terms',
     ],
-    pricing: 'Confirm the package, availability and current KES price before ordering.',
+    pricing: 'Availability and approved KES pricing are confirmed before an order is accepted.',
   },
   {
     letter: 'B', icon: Workflow, title: 'Professional technology services',
@@ -188,6 +188,21 @@ const commercialOffers = [
     ],
     pricing: 'Itemised quote for equipment and agreed installation or support. Consumer electronics remain under Kedu Electronics.',
   },
+];
+
+const productOpportunities = [
+  { name: 'Kedu OS', description: 'Integrated group business operating system; planned as Kedu’s internal flagship first.' },
+  { name: 'Kedu ERP', description: 'Enterprise and SME resource management.' },
+  { name: 'Kedu POS', description: 'Retail and hospitality point of sale.' },
+  { name: 'Kedu Commerce', description: 'E-commerce and digital storefront platform.' },
+  { name: 'Kedu CRM', description: 'Customer relationship management.' },
+  { name: 'Kedu HR', description: 'Workforce and people management.' },
+  { name: 'Kedu Finance', description: 'Business financial management.' },
+  { name: 'Kedu Intelligence', description: 'Business analytics and AI decision support.' },
+  { name: 'Kedu Connect', description: 'API and integration management.' },
+  { name: 'Kedu AI', description: 'Business AI assistants and automation.' },
+  { name: 'Kedu Cloud', description: 'Hosting and managed infrastructure offerings.' },
+  { name: 'Kedu Secure', description: 'Security monitoring and governance solutions.' },
 ];
 
 const deliverySteps = [
@@ -286,7 +301,7 @@ export default function KeduTechnologiesExperience() {
           <div className={styles.commercialIntro}>
             <span className={styles.eyebrow}><i /> Products, services &amp; commercial models</span>
             <h2 id="tech-products-title">Choose how to work with Kedu.</h2>
-            <p>Buy a defined digital product, commission a project, subscribe to ongoing support or request business technology procurement. Current catalogue items and prices are confirmed before an order is accepted.</p>
+            <p>Discuss approved service packages, commission a project, subscribe to an available service or request business technology procurement. Proposed Kedu software products are shown separately as roadmap concepts, not as purchasable products.</p>
           </div>
           <div className={styles.commercialGrid}>
             {commercialOffers.map(({ letter, icon: Icon, title, summary, items, pricing }) => (
@@ -302,6 +317,26 @@ export default function KeduTechnologiesExperience() {
           </div>
           <p className={styles.commercialNote}>Fixed prices apply only to approved packages. Custom work uses a written quote. Subscriptions state their term and service limits. Hardware, installation and support are itemised as agreed. This page does not take payment or confirm an order.</p>
           <a className={styles.brochureLink} href="/files/kedu-technologies-corporate-brochure.pdf" target="_blank" rel="noopener noreferrer"><span>Download the Kedu Technologies corporate brochure</span><ArrowUpRight size={17} /></a>
+        </div>
+      </section>
+
+      <section className={styles.productRoadmap} id="tech-product-roadmap" aria-labelledby="tech-product-roadmap-title">
+        <div className="wrap">
+          <div className={styles.commercialIntro}>
+            <span className={styles.eyebrow}><i /> Proposed product opportunities</span>
+            <h2 id="tech-product-roadmap-title">Building products when they are ready.</h2>
+            <p>Kedu Technologies plans to develop its own software products over time. The concepts below are not existing or purchasable products. Kedu OS is intended to start as an internal Kedu Holdings platform; selected modules may be considered for external customers only after they are stable and ready for support.</p>
+          </div>
+          <div className={styles.roadmapGrid}>
+            {productOpportunities.map(({ name, description }) => (
+              <article className={styles.roadmapCard} key={name}>
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <span className={styles.roadmapStatus}>Proposed concept · Not available for purchase</span>
+              </article>
+            ))}
+          </div>
+          <p className={styles.roadmapNote}>A product will be listed for purchase only after it is built, tested, documented, supported, priced and approved for customer use. Kedu Connect is a proposed API and integration product, separate from the Kwetu Connect community connectivity brand.</p>
         </div>
       </section>
 

@@ -17,7 +17,7 @@ const catalogue = {
   'kedu-technologies': ['Kedu Technologies', 'Kedu Technologies is a named portfolio line for software, enterprise systems and digital infrastructure.'],
   'kedu-communication': ['Kedu Communication', 'Learn about Kedu Communication, a named business in the Kedu Holdings portfolio.'],
   'kedu-logistics': ['Kedu Logistics | Vehicle Quotes & Transport Requests', 'Request current KES quotes for tractor with trailer, Isuzu FRR, tuk-tuk and double-cabin transport. Rates and availability require confirmation; representative vehicle images are stock photos. No online payment or confirmed booking is provided.'],
-  'kedu-warehouses': ['Kedu Warehouses', 'Kedu Warehouses is a named portfolio line for storage, warehousing and distribution.'],
+  'kedu-warehouses': ['Kedu Warehouses | Planned Cold & Dry Storage in Taveta', 'Kedu is planning cold storage in Chala Town for tomatoes and other perishables, plus a dry-goods warehouse for maize, ndengu and beans. Facility details remain unconfirmed.'],
   'kedu-rides': ['Kedu Rides mobility concept', 'Preview the Kedu Rides local and scheduled Taita Taveta journey concept. Routes, vehicles, fares and bookings are illustrative; no live ride service or payment is active.'],
   'kedu-safaris': ['Kedu Safaris', 'Kedu Safaris is a named tourism portfolio line; itineraries and bookings should be confirmed with Kedu.'],
   'kedu-industries': ['Kedu Industries | future manufacturing concepts', 'Explore planning-stage concepts for construction inputs, workshop fabrication, cleaning products and resource recovery. No live production, products, prices or orders are confirmed.'],

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, CircleHelp, ClipboardList, CreditCard, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, CircleHelp, ClipboardList, CreditCard, LoaderCircle, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import styles from './KeduLogisticsExperience.module.css';
 
 const whatsappNumber = '254115036535';
@@ -65,32 +65,35 @@ const paymentSteps = [
   {
     number: '01',
     icon: ClipboardList,
-    title: 'Send a request',
-    text: 'Choose a vehicle and share the route, load and preferred timing. Review the pre-filled WhatsApp message and send it yourself. No request is sent to an ERP or stored by this website.',
+    title: 'Save your enquiry',
+    text: 'Submit the form to save an enquiry in Kedu’s customer request register. Then choose whether to send the separate WhatsApp draft. The website does not send it for you.',
   },
   {
     number: '02',
     icon: MessageCircle,
     title: 'Receive a written quote',
-    text: 'Kedu must confirm the vehicle, availability, route, rate, inclusions and timing directly with you. A request or indicative category is not a confirmed booking.',
+    text: 'Kedu must confirm the vehicle, availability, route, rate, inclusions and timing directly with you. A request is not a confirmed booking.',
   },
   {
     number: '03',
     icon: CreditCard,
-    title: 'Pay only after confirmation',
-    text: 'If payment is required, ask Kedu to provide verified payment instructions after you accept the written quote. This page has no checkout, payment account or M-PESA integration.',
+    title: 'Accept the quote first',
+    text: 'After you accept Kedu’s written quote, request verified payment instructions directly from Kedu. No M-PESA prompt or bank-transfer details are configured on this page yet.',
   },
   {
     number: '04',
     icon: ShieldCheck,
-    title: 'Kedu confirms next steps',
-    text: 'Kedu should confirm receipt and the booking or delivery arrangement directly. Never share an M-PESA PIN, OTP or banking password in a message.',
+    title: 'Verify before paying',
+    text: 'Check the recipient name and amount with Kedu, then wait for Kedu to confirm the booking. Never share an M-PESA PIN, OTP or banking password.',
   },
 ];
 
 export default function KeduLogisticsExperience() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [requestReference, setRequestReference] = useState('');
+  const [whatsappDraft, setWhatsappDraft] = useState('');
   const [error, setError] = useState('');
 
   const update = (event) => {
@@ -100,7 +103,7 @@ export default function KeduLogisticsExperience() {
     setError('');
   };
 
-  const submitRequest = (event) => {
+  const submitRequest = async (event) => {
     event.preventDefault();
     const selectedVehicle = vehicles.find((vehicle) => vehicle.id === form.vehicle);
     if (!selectedVehicle) {
@@ -108,25 +111,56 @@ export default function KeduLogisticsExperience() {
       return;
     }
 
-    const message = [
-      'Hello Kedu Logistics, I would like to make a transport enquiry.',
-      '',
-      `Request type: ${form.requestType}`,
-      `Vehicle: ${selectedVehicle.name}`,
-      `Name: ${form.name}`,
-      `Phone: ${form.phone}`,
-      `Pickup: ${form.pickup}`,
-      `Destination: ${form.destination}`,
-      `Preferred date: ${form.preferredDate || 'Flexible / to discuss'}`,
-      `Preferred time: ${form.preferredTime || 'To discuss'}`,
-      `Load / use details: ${form.loadDetails || 'To discuss'}`,
-      `Additional notes: ${form.notes || 'None'}`,
-      '',
-      'Please confirm current availability and send a written KES quote. I understand this enquiry is not a confirmed booking and no payment is made through the website.',
-    ].join('\n');
+    setSubmitting(true);
+    setSubmitted(false);
+    setError('');
+    try {
+      const response = await fetch('/api/logistics/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestType: form.requestType,
+          vehicleCategory: form.vehicle,
+          name: form.name,
+          phone: form.phone,
+          pickup: form.pickup,
+          destination: form.destination,
+          preferredDate: form.preferredDate,
+          preferredTime: form.preferredTime,
+          loadDetails: form.loadDetails,
+          notes: form.notes,
+          consent: form.acknowledgement,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'We could not save your request. Please try again.');
 
-    window.open(`${whatsappLink}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-    setSubmitted(true);
+      const message = [
+        'Hello Kedu Logistics, I have submitted a transport enquiry on the Kedu website.',
+        `Website request reference: ${result.requestReference}`,
+        '',
+        `Request type: ${form.requestType}`,
+        `Vehicle: ${selectedVehicle.name}`,
+        `Name: ${form.name}`,
+        `Phone: ${form.phone}`,
+        `Pickup: ${form.pickup}`,
+        `Destination: ${form.destination}`,
+        `Preferred date: ${form.preferredDate || 'Flexible / to discuss'}`,
+        `Preferred time: ${form.preferredTime || 'To discuss'}`,
+        `Load / use details: ${form.loadDetails || 'To discuss'}`,
+        `Additional notes: ${form.notes || 'None'}`,
+        '',
+        'Please confirm availability and send a written KES quote. This enquiry is not a confirmed booking and no payment has been made.',
+      ].join('\n');
+
+      setRequestReference(result.requestReference);
+      setWhatsappDraft(`${whatsappLink}?text=${encodeURIComponent(message)}`);
+      setSubmitted(true);
+    } catch (submitError) {
+      setError(submitError.message || 'We could not save your request. Please try again or contact Kedu directly.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -201,7 +235,7 @@ export default function KeduLogisticsExperience() {
         <div className="wrap">
           <div className={styles.sectionHeading}>
             <div><span className={styles.sectionEyebrow}>HOW A REQUEST MOVES FORWARD</span><h2 id="logistics-workflow-title">Quote first. Confirm before you pay.</h2></div>
-            <p>This is a customer-facing request workflow, not an online booking engine or live payment integration.</p>
+            <p>This is a customer-facing enquiry flow, separate from Kedu’s ERP and staff systems. No online payment is active.</p>
           </div>
           <div className={styles.workflowGrid}>
             {paymentSteps.map((step) => {
@@ -222,8 +256,8 @@ export default function KeduLogisticsExperience() {
             <div className={styles.requestIntro}>
               <span className={styles.sectionEyebrow}>REQUEST A KEDU QUOTE</span>
               <h2 id="logistics-request-title">Tell us about the trip.</h2>
-              <p>Complete the details, then review and send the message in WhatsApp. Kedu must reply with availability and a written quote before any booking is agreed.</p>
-              <div className={styles.requestNotice}><MessageCircle size={18} /><p><strong>What happens when you continue?</strong><br />WhatsApp opens with your message pre-filled. You decide whether to send it. This site does not store the form or send it to Kedu automatically.</p></div>
+              <p>Submit the details to save your enquiry and receive a reference. You can then choose to open a separate WhatsApp draft and send it yourself.</p>
+              <div className={styles.requestNotice}><MessageCircle size={18} /><p><strong>What happens when you submit?</strong><br />The customer website stores these form details so Kedu can respond. It does not send a WhatsApp message, create a booking, or connect to Kedu’s ERP, Slack, staff communications or timekeeping.</p></div>
               <a className={styles.directWhatsApp} href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp without the form <ArrowUpRight size={15} /></a>
             </div>
 
@@ -256,11 +290,11 @@ export default function KeduLogisticsExperience() {
               </div>
               <label>Load or intended use<textarea name="loadDetails" rows="3" value={form.loadDetails} onChange={update} placeholder="Describe goods, approximate size/weight, delivery or hire needs" /></label>
               <label>Additional notes<textarea name="notes" rows="3" value={form.notes} onChange={update} placeholder="Access details, return journey or other requirements" /></label>
-              <label className={styles.acknowledgement}><input type="checkbox" name="acknowledgement" checked={form.acknowledgement} onChange={update} required /><span>I understand that this is only an enquiry. No rate, availability, booking or payment is confirmed by submitting this form.</span></label>
+              <label className={styles.acknowledgement}><input type="checkbox" name="acknowledgement" checked={form.acknowledgement} onChange={update} required /><span>I agree that Kedu may store the details I submit to respond to this enquiry. I understand this is not a confirmed booking or payment.</span></label>
               {error && <p className={styles.errorMessage} role="alert">{error}</p>}
-              <button className={styles.submitButton} type="submit">Continue to WhatsApp <ArrowUpRight size={16} /></button>
-              {submitted && <p className={styles.successMessage} role="status"><Check size={16} /> WhatsApp should open with your draft. Review it and press Send there to contact Kedu.</p>}
-              <p className={styles.formFinePrint}>Do not include an M-PESA PIN, OTP, password or payment-card details. No payment is collected on this page.</p>
+              <button className={styles.submitButton} type="submit" disabled={submitting}>{submitting ? <>Saving request… <LoaderCircle size={16} className={styles.spinner} /></> : <>Save request <ArrowRight size={16} /></>}</button>
+              {submitted && <div className={styles.successMessage} role="status"><Check size={16} /><div><strong>Request saved · {requestReference}</strong><p>Your enquiry is logged on the customer website. To also contact Kedu, review the message and press Send in WhatsApp.</p><a href={whatsappDraft} target="_blank" rel="noreferrer">Open WhatsApp draft <ArrowUpRight size={14} /></a></div></div>}
+              <p className={styles.formFinePrint}>No M-PESA prompt, bank details or payment is active here. After accepting a written quote, obtain verified payment instructions directly from Kedu. Never share an M-PESA PIN, OTP or password.</p>
             </form>
           </div>
         </div>

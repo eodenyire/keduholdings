@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/plasticPyrolysisCalculator.test.mjs",
+    "test": "node --test src/lib/plasticPyrolysisCalculator.test.mjs src/lib/kedu-logistics/validation.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -514,6 +514,158 @@
   color: #514633;
 }
 
+.energyPlan {
+  margin-top: 48px;
+}
+
+.energyTrackGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.energyTrack {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid #e2e7e9;
+  background: #fff;
+}
+
+.energyTrackMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #927a48;
+  font-family: Manrope, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.energyTrackMeta small {
+  color: #927a48;
+  font-size: 7px;
+  letter-spacing: .1em;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.energyTrack h4 {
+  margin: 16px 0 9px;
+  color: #173149;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -.03em;
+  line-height: 1.3;
+}
+
+.energyTrack > p {
+  margin: 0;
+  color: #6d7a84;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.energyTrack ul {
+  display: grid;
+  gap: 7px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.energyTrack li {
+  position: relative;
+  padding-left: 13px;
+  color: #455c6d;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.energyTrack li::before {
+  position: absolute;
+  top: .58em;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #927a48;
+  content: '';
+}
+
+.specificationPanel {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 19px 28px;
+  margin-top: 14px;
+  padding: 27px;
+  border: 1px solid #e2e7e9;
+  background: #fff;
+}
+
+.specificationCopy h4 {
+  margin: 0;
+  color: #173149;
+  font-family: Manrope, sans-serif;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  line-height: 1.3;
+}
+
+.specificationCopy > p:last-child {
+  margin: 9px 0 0;
+  color: #6d7a84;
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.specificationList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.specificationList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #455c6d;
+  font-size: 9px;
+  line-height: 1.65;
+}
+
+.specificationList svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #927a48;
+}
+
+.specificationNote {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid #e8ecee;
+  color: #74828c;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.specificationNote svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #927a48;
+}
+
 .readiness {
   padding: 81px 0 87px;
   background: #fff;
@@ -804,6 +956,28 @@
 
   .caution {
     padding: 12px;
+  }
+
+  .energyTrackGrid,
+  .specificationPanel {
+    grid-template-columns: 1fr;
+  }
+
+  .energyTrack {
+    padding: 20px;
+  }
+
+  .specificationPanel {
+    gap: 18px;
+    padding: 22px 19px;
+  }
+
+  .specificationList {
+    grid-template-columns: 1fr;
+  }
+
+  .specificationNote {
+    grid-column: auto;
   }
 
   .readinessGrid {

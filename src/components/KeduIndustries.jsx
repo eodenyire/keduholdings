@@ -69,6 +69,39 @@ const readinessSteps = [
   },
 ];
 
+const energyTracks = [
+  {
+    number: '01',
+    title: 'Alternative solid fuels',
+    status: 'CONCEPT · UNVALIDATED',
+    description: 'Explore whether responsibly sourced biomass or agricultural residues could support a local charcoal-alternative or briquette concept. No feedstock is selected, secured or tested.',
+    tests: ['Feedstock supply and traceability', 'Product form and performance', 'Emissions and lifecycle evidence'],
+  },
+  {
+    number: '02',
+    title: 'Plastic pyrolysis feasibility',
+    status: 'FEASIBILITY ONLY',
+    description: 'Assess whether defined plastic streams could be handled by a suitable conversion route. No feedstock acceptance list, reactor, operating window or saleable outputs have been selected.',
+    tests: ['Composition and contamination', 'Process and emissions controls', 'By-product and residue disposition'],
+  },
+  {
+    number: '03',
+    title: 'End-of-life tyre assessment',
+    status: 'FEASIBILITY ONLY',
+    description: 'Treat tyres as a separate assessment with their own supply, engineering, safety and environmental questions. No Kedu process or resulting products are confirmed.',
+    tests: ['Collection and pre-treatment', 'Engineering and safety controls', 'Output quality and viable off-take'],
+  },
+];
+
+const energySpecificationItems = [
+  'Feedstock types, acceptance limits, traceable supply and preparation',
+  'Conversion route, equipment scope and rated throughput',
+  'Power, heat, water, storage and site requirements',
+  'Emissions, effluent, residue handling and monitoring',
+  'Product test methods, quality targets, packaging and intended use',
+  'Worker and process safety, environmental review, approvals and economics',
+];
+
 const interestMessage = encodeURIComponent(
   'Hello Kedu Holdings, I would like to discuss a future Kedu Industries manufacturing capability. Please share verified updates when available.',
 );
@@ -150,6 +183,36 @@ export default function KeduIndustries() {
           <div className={styles.caution}>
             <ShieldCheck size={18} aria-hidden="true" />
             <p><strong>Claims come after proof.</strong> “Eco-friendly” or lower-impact claims should not be made until feedstock, emissions, product performance and end-of-life impacts have been assessed. No plastic or tyre processing is represented as operating here.</p>
+          </div>
+
+          <div className={styles.energyPlan}>
+            <div className={styles.sectionHeading}>
+              <div><p className={styles.eyebrow}>CONCEPT PATHS UNDER ASSESSMENT</p><h3>Explore first.<br /><em>Specify after proof.</em></h3></div>
+              <p>These are scopes for feasibility work, not selected technologies or engineering specifications. No Kedu energy pathway is commissioned.</p>
+            </div>
+
+            <div className={styles.energyTrackGrid}>
+              {energyTracks.map(({ number, title, status, description, tests }) => (
+                <article className={styles.energyTrack} key={number}>
+                  <div className={styles.energyTrackMeta}><span>{number}</span><small>{status}</small></div>
+                  <h4>{title}</h4>
+                  <p>{description}</p>
+                  <ul>{tests.map((test) => <li key={test}>{test}</li>)}</ul>
+                </article>
+              ))}
+            </div>
+
+            <div className={styles.specificationPanel}>
+              <div className={styles.specificationCopy}>
+                <p className={styles.eyebrow}>SPECIFICATION STATUS · NOT SET</p>
+                <h4>No technical values are confirmed.</h4>
+                <p>Before an investment or customer offer, each item below needs a documented design basis and appropriate technical review. The page intentionally publishes no capacities, operating ranges, yields, equipment models, prices or launch dates.</p>
+              </div>
+              <ul className={styles.specificationList}>
+                {energySpecificationItems.map((item) => <li key={item}><Check size={15} aria-hidden="true" /><span>{item}</span></li>)}
+              </ul>
+              <p className={styles.specificationNote}><ShieldCheck size={16} aria-hidden="true" /> Every pathway remains a proposal for assessment; no plant, process, product, environmental performance or approval is represented as existing.</p>
+            </div>
           </div>
         </div>
       </section>

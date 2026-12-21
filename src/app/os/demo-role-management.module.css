@@ -1,0 +1,28 @@
+.dashboardGrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(265px, .8fr); gap: 13px; align-items: start; }
+.register { min-width: 0; }
+.demoNotice { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 14px; padding: 11px 12px; border: 1px solid #eee4d2; background: #fbf8f1; color: #736b5a; }
+.demoNotice svg { flex: 0 0 auto; margin-top: 1px; color: #9a7740; }
+.demoNotice p { margin: 0; font-size: 8px; line-height: 1.6; }
+.demoNotice strong { color: #544c3e; }
+.inviteForm { display: grid; gap: 13px; margin-bottom: 15px; padding: 13px; border: 1px solid #e7ebee; background: #fafbfc; }
+.formHeading { display: flex; align-items: flex-start; gap: 9px; }
+.formIcon { display: grid; place-items: center; flex: 0 0 29px; height: 29px; background: #f4f0e7; color: #987842; }
+.formHeading h3 { margin: 0 0 4px; color: #29435b; font-size: 9px; }
+.formHeading p { margin: 0; color: #84919c; font-size: 7px; line-height: 1.5; }
+.formFields { display: grid; grid-template-columns: 1.3fr 1fr 1.15fr auto; gap: 9px; align-items: end; }
+.formFields label { display: grid; gap: 5px; min-width: 0; color: #586b7a; font-size: 7px; font-weight: 700; }
+.formFields input, .formFields select, .accessTable select { width: 100%; min-width: 0; min-height: 34px; padding: 6px 8px; border: 1px solid #dce3e8; border-radius: 0; background: #fff; color: #40576a; font: inherit; font-size: 8px; }
+.formFields input::placeholder { color: #a0aab2; }
+.formFields button { min-height: 34px; padding: 0 10px; font-size: 7px; white-space: nowrap; }
+.accessTable { min-width: 690px; }
+.accessTable td { vertical-align: middle; }
+.accessTable select { max-width: 190px; }
+.accessTable td:first-child { min-width: 135px; }
+.accessTable td:last-child { white-space: normal; }
+.error { margin: 0; color: #a84242; font-size: 8px; }
+.auditNote { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #edf0f2; color: #8a969f; font-size: 7px; line-height: 1.55; }
+.auditNote svg { flex: 0 0 auto; color: #9a7740; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 1050px) { .dashboardGrid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .formFields { grid-template-columns: 1fr 1fr; } .formFields button { min-height: 39px; } .accessTable { min-width: 650px; } }
+@media (max-width: 430px) { .formFields { grid-template-columns: 1fr; } .inviteForm { padding: 11px; } }

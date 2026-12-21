@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Bell, Boxes, BriefcaseBusiness, Check, CheckCircle2, CircleDollarSign, ClipboardList, Clock3, FileText, Handshake, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Store, Truck, Users, X } from 'lucide-react';
 import { PORTAL_LABELS } from '../../lib/kedu-os/demo-users';
+import DemoRoleManagement from './demo-role-management';
 
 const SEED = {
   command: {
@@ -117,6 +118,47 @@ export default function KeduOsPortalClient({ user, portal }) {
     window.setTimeout(() => setNotice(''), 3000);
   }
 
+  function updateDemoUser(userId, field, value) {
+    const target = data?.users.find((item) => item.id === userId);
+    if (!target || target[field] === value) return;
+    const fieldLabel = field === 'role' ? 'Role' : 'Scope';
+    updateDemo(`${fieldLabel} for ${target.name} changed to ${value}.`, (seed, current) => ({
+      ...current,
+      users: current.users.map((item) => item.id === userId ? { ...item, [field]: value } : item),
+      events: [`${fieldLabel} assignment changed · ${target.name} · ${value}`, ...current.events].slice(0, 6),
+    }));
+  }
+
+  function changeDemoUserStatus(userId) {
+    const target = data?.users.find((item) => item.id === userId);
+    if (!target) return;
+    const status = target.status === 'Suspended' ? 'Active' : 'Suspended';
+    updateDemo(`${target.name} ${status.toLowerCase()} in demo.`, (seed, current) => ({
+      ...current,
+      users: current.users.map((item) => item.id === userId ? { ...item, status } : item),
+      events: [`${target.name} ${status.toLowerCase()} · Demo administrator`, ...current.events].slice(0, 6),
+    }));
+  }
+
+  function addDemoIdentity(identity) {
+    const id = `U-DEMO-${Date.now()}`;
+    updateDemo(`Demo invitation prepared for ${identity.name}. No email was sent.`, (seed, current) => ({
+      ...current,
+      users: [{ id, ...identity, status: 'Invitation pending' }, ...current.users],
+      events: [`Demo invitation prepared · ${identity.name} · ${identity.role}`, ...current.events].slice(0, 6),
+    }));
+  }
+
+  function cancelDemoInvite(userId) {
+    const target = data?.users.find((item) => item.id === userId && item.status === 'Invitation pending');
+    if (!target) return;
+    updateDemo(`Demo invitation for ${target.name} canceled.`, (seed, current) => ({
+      ...current,
+      users: current.users.filter((item) => item.id !== userId),
+      events: [`Demo invitation canceled · ${target.name}`, ...current.events].slice(0, 6),
+    }));
+  }
+
   if (!data) return <main className="os-loading"><span className="os-loading-mark">K</span><p>Opening your Kedu OS demo…</p></main>;
 
   return <main className="os-app-shell">
@@ -137,7 +179,7 @@ export default function KeduOsPortalClient({ user, portal }) {
           <div className="os-metric-grid"><Metric label="Portfolio units" value="23" note="Named business lines" icon={Store} /><Metric label="Today's demo sales" value={`KES ${(128400 + data.approvals.filter((item) => item.state === 'Approved').length * 1250).toLocaleString()}`} note="Across sample outlets" icon={CircleDollarSign} tone="os-metric-gold" /><Metric label="Open approvals" value={data.approvals.filter((item) => item.state === 'Pending').length} note="Require owner review" icon={ClipboardList} /><Metric label="Active demo users" value="18" note="Across 5 sample sites" icon={Users} /></div>
           <div className="os-dashboard-grid"><section className="os-panel os-wide-panel"><div className="os-panel-head"><div><h2>Approval queue</h2><p>Actions below update demo data only.</p></div><span className="os-panel-count">{data.approvals.filter((item) => item.state === 'Pending').length} pending</span></div><div className="os-approval-list">{data.approvals.map((item) => <div className="os-approval-row" key={item.id}><span className="os-row-icon"><ClipboardList size={17} /></span><div className="os-row-main"><strong>{item.title}</strong><small>{item.id} · {item.business} · Requested by {item.owner}</small></div><span className="os-approval-amount">{item.amount}</span><Status>{item.state}</Status>{item.state === 'Pending' ? <div className="os-row-actions"><button aria-label={`Approve ${item.id}`} onClick={() => updateDemo(`${item.id} approved in demo.`, (seed, current) => ({ ...current, approvals: current.approvals.map((x) => x.id === item.id ? { ...x, state: 'Approved' } : x) }))}><Check size={15} /></button><button aria-label={`Return ${item.id}`} onClick={() => updateDemo(`${item.id} returned in demo.`, (seed, current) => ({ ...current, approvals: current.approvals.map((x) => x.id === item.id ? { ...x, state: 'Returned' } : x) }))}><X size={15} /></button></div> : null}</div>)}</div></section><section className="os-panel"><div className="os-panel-head"><div><h2>Group activity</h2><p>Latest demo events</p></div><ArrowUpRight size={16} /></div><div className="os-activity-list">{data.activity.map((item, i) => <div className="os-activity-item" key={item}><span className="os-activity-dot">{i + 1}</span><p>{item}<small>{i === 0 ? '8 min ago' : `${(i + 1) * 12} min ago`}</small></p></div>)}</div><Link className="os-text-link" href="/os/login">Switch demo identity <ArrowRight size={14} /></Link></section></div>
         </>}
-        {portal === 'admin' && <div className="os-dashboard-grid"><section className="os-panel os-wide-panel"><div className="os-panel-head"><div><h2>Demo access register</h2><p>Sample identities scoped to a business or supplier workspace.</p></div><span className="os-panel-count">{data.users.length} identities</span></div><div className="os-table-wrap"><table className="os-table"><thead><tr><th>Identity</th><th>Role</th><th>Scope</th><th>Status</th><th>Demo action</th></tr></thead><tbody>{data.users.map((item) => <tr key={item.id}><td><strong>{item.name}</strong><small>{item.id}</small></td><td>{item.role}</td><td>{item.site}</td><td><Status>{item.status}</Status></td><td><button className="os-table-action" onClick={() => updateDemo(`${item.name} access updated in demo.`, (seed, current) => ({ ...current, users: current.users.map((x) => x.id === item.id ? { ...x, status: x.status === 'Suspended' ? 'Active' : 'Suspended' } : x), events: [`${item.name} access updated by demo administrator`, ...current.events].slice(0, 5) }))}>{item.status === 'Suspended' ? 'Restore' : 'Suspend'}</button></td></tr>)}</tbody></table></div></section><section className="os-panel"><div className="os-panel-head"><div><h2>System activity</h2><p>Demo audit feed</p></div><ShieldCheck size={17} /></div><div className="os-activity-list">{data.events.map((item, i) => <div className="os-activity-item" key={`${item}-${i}`}><span className="os-activity-dot"><Check size={12} /></span><p>{item}<small>Sample event · {i * 16 + 5} min ago</small></p></div>)}</div><div className="os-security-note"><ShieldCheck size={15} /> Real identities and audit records are not connected.</div></section></div>}
+        {portal === 'admin' && <DemoRoleManagement users={data.users} events={data.events} onUpdate={updateDemoUser} onStatusChange={changeDemoUserStatus} onInvite={addDemoIdentity} onCancelInvite={cancelDemoInvite} />}
         {portal === 'workforce' && <><div className="os-metric-grid"><Metric label="Shift status" value={data.shiftOpen ? 'Open' : 'Not started'} note={data.shiftOpen ? 'Till 01 · Chala' : 'Start your demo shift'} icon={Clock3} /><Metric label="Demo sales" value={String(data.sales)} note="Recorded in this browser" icon={CircleDollarSign} /><Metric label="Tasks remaining" value={data.tasks.filter((item) => !item.done).length} note="Assigned to you today" icon={ClipboardList} /><Metric label="Stock alerts" value="2" note="Sample low-stock items" icon={Boxes} /></div><div className="os-dashboard-grid"><section className="os-panel os-wide-panel"><div className="os-panel-head"><div><h2>My work today</h2><p>Tick off tasks as you complete the demo workflow.</p></div><button className="os-button os-button-small os-button-navy" onClick={() => updateDemo(data.shiftOpen ? 'Demo shift closed.' : 'Demo shift opened at Till 01.', (seed, current) => ({ ...current, shiftOpen: !current.shiftOpen }))}>{data.shiftOpen ? 'Close shift' : 'Start shift'}</button></div><div className="os-task-list">{data.tasks.map((item) => <button className={`os-task-row ${item.done ? 'is-done' : ''}`} key={item.id} onClick={() => updateDemo(item.done ? 'Task reopened.' : 'Task completed in demo.', (seed, current) => ({ ...current, tasks: current.tasks.map((x) => x.id === item.id ? { ...x, done: !x.done } : x) }))}><span className="os-task-check">{item.done && <Check size={15} />}</span><span><strong>{item.title}</strong><small>{item.id} · {item.time}</small></span><ArrowUpRight size={15} /></button>)}</div></section><section className="os-panel"><div className="os-panel-head"><div><h2>Quick actions</h2><p>Practice the retail starter workflow.</p></div></div><div className="os-quick-actions"><button onClick={() => updateDemo('Demo sale recorded: KES 1,250 cash.', (seed, current) => ({ ...current, sales: current.sales + 1 }))}><CircleDollarSign size={16} /> Record sample sale <ArrowRight size={14} /></button><button onClick={() => updateDemo('Stock receipt draft created for PO-041.', () => ({ ...data }))}><PackageCheck size={16} /> Receive stock <ArrowRight size={14} /></button><button onClick={() => updateDemo('Inventory count started for the demo store.', () => ({ ...data }))}><Boxes size={16} /> Start stock count <ArrowRight size={14} /></button></div><p className="os-subtle">Transactions are not sent to finance, M-PESA or a live stock ledger.</p></section></div></>}
         {portal === 'supplier' && <section className="os-panel"><div className="os-panel-head"><div><h2>Purchase orders</h2><p>Only sample orders addressed to this demo supplier are shown.</p></div><span className="os-panel-count">{data.orders.length} orders</span></div><div className="os-table-wrap"><table className="os-table"><thead><tr><th>Order</th><th>Business / site</th><th>Issued</th><th>Order total</th><th>Status</th><th>Action</th></tr></thead><tbody>{data.orders.map((item) => <tr key={item.id}><td><strong>{item.id}</strong></td><td>{item.business}</td><td>{item.date}</td><td>{item.total}</td><td><Status>{item.status}</Status></td><td><button className="os-table-action" onClick={() => updateDemo(`${item.id} response saved in demo.`, (seed, current) => ({ ...current, orders: current.orders.map((x) => x.id === item.id ? { ...x, status: x.status === 'Ready to confirm' ? 'Acknowledged' : x.status === 'Acknowledged' ? 'Delivery confirmed' : 'Delivery confirmed' } : x) }))}>{item.status === 'Ready to confirm' ? 'Acknowledge' : item.status === 'Delivery scheduled' ? 'Confirm delivery' : 'Update'}</button></td></tr>)}</tbody></table></div><div className="os-panel-footnote"><Truck size={15} /> Delivery notes and invoice uploads are simulated and are not transmitted to Kedu.</div></section>}
         {portal === 'customer' && <div className="os-dashboard-grid"><section className="os-panel os-wide-panel"><div className="os-panel-head"><div><h2>Recent orders</h2><p>These are sample purchases, not live orders.</p></div><button className="os-button os-button-small os-button-navy" onClick={() => updateDemo('A sample order was added to your demo account.', (seed, current) => ({ ...current, orders: [{ id: `KD-${8040 + current.orders.length}`, business: 'Kedu General Shop', date: 'Today · Demo', total: 'KES 850', status: 'Placed in demo' }, ...current.orders] }))}>Place sample order <ArrowRight size={14} /></button></div><div className="os-order-list">{data.orders.map((item) => <div className="os-order-row" key={item.id}><span className="os-row-icon"><ShoppingBag size={17} /></span><span><strong>{item.business}</strong><small>{item.id} · {item.date}</small></span><strong>{item.total}</strong><Status>{item.status}</Status></div>)}</div></section><section className="os-panel"><div className="os-panel-head"><div><h2>Help & support</h2><p>Send a sample request.</p></div><ArrowUpRight size={16} /></div><div className="os-request-list">{data.requests.map((item) => <div key={item.id}><span><FileText size={15} /> {item.title}</span><Status>{item.status}</Status></div>)}</div><button className="os-button os-button-outline-navy os-full-button" onClick={() => updateDemo('A sample callback request was created.', (seed, current) => ({ ...current, requests: [{ id: `CS-${20 + current.requests.length}`, title: 'Request a callback from Kedu', status: 'Received' }, ...current.requests] }))}>Request a callback</button><p className="os-subtle">No payment details or real contact information are collected in this demo.</p></section></div>}

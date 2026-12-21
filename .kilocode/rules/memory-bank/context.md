@@ -4,7 +4,7 @@
 
 The customer-facing Kedu Holdings site is live from the existing Next.js repository. It lists the owner's 23 named Kedu business lines across nine sectors; Kwetu Connect is a product brand and Quadritech is not part of Kedu. The site remains distinct from Kedu OS, staff communications and timekeeping.
 
-Kedu OS now has a locally implemented interactive demo foundation linked from the public website. Six fictional role portals are available for owner, platform administrator, staff, supplier, customer and partner. This is not a production ERP or real staff identity system; the source is local and uncommitted, and no OS deployment or dedicated database has been configured.
+Kedu OS has an interactive demo foundation at `/os` with six fictional role portals for owner, platform administrator, staff, supplier, customer and partner. The admin demo now edits fictional role and scope assignments, creates and cancels local demo invitations, suspends/restores sample users and records a browser-local activity feed. These actions do not create accounts or change sign-in permissions. This is not a production ERP or real staff identity system; no dedicated active OS database/auth environment is configured.
 
 ## Public Website Scope
 
@@ -35,6 +35,8 @@ Owner-provided Swahili Threads locations include Nairobi, Taveta Town, Utawala, 
 Planning files: `docs/os/KEDU-OS-PRD.md` and `docs/os/KEDU-OS-ENTERPRISE-ARCHITECTURE.md`. The demo currently includes a group overview and sample approvals; administrator preview accounts/activity; staff daily tasks, till and stock actions; supplier purchase-order/delivery updates; customer orders, receipts and support requests; and partner collaboration milestones. Demo mutations are isolated in browser `localStorage` by demo identity, while signed short-lived cookies and server route checks separate portal roles. The public demo credentials and fallback signing key are not production security controls.
 
 The demo's role choices were implemented as an initial direction, not a finalized ERP scope. Production still requires owner approval of the pilot business/site and module boundaries, plus a dedicated identity and database environment, real persistence, security configuration and reviewed integrations. Do not add actual employee, supplier or customer records to the preview.
+
+`docs/os/KEDU-OS-REPORTING-ANALYTICS-SCHEMA.md` proposes the reporting mart grains, PostgreSQL starter DDL, data-access rules and first dashboard measures. Backlog review ranks Kedu Identity and organizational scope as the next highest-priority feature; production implementation must use a separate active Kedu OS environment.
 
 Research references are listed in the architecture document, including Snyk engineering culture, Safaricom's FY2025 annual report, Kenya's Data Protection Act and Supabase security documentation. These serve as design references, not claims that Kedu uses those organizations' systems.
 

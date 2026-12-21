@@ -1,0 +1,42 @@
+name: Pyrolysis calculator tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/components/PlasticPyrolysisCalculator.*'
+      - 'src/components/KeduIndustries.jsx'
+      - 'src/lib/plasticPyrolysisCalculator.*'
+      - 'e2e/**'
+      - 'playwright.config.mjs'
+      - 'next.config.ts'
+      - 'package.json'
+      - 'bun.lock'
+      - '.github/workflows/pyrolysis-calculator-e2e.yml'
+  pull_request:
+    paths:
+      - 'src/components/PlasticPyrolysisCalculator.*'
+      - 'src/components/KeduIndustries.jsx'
+      - 'src/lib/plasticPyrolysisCalculator.*'
+      - 'e2e/**'
+      - 'playwright.config.mjs'
+      - 'next.config.ts'
+      - 'package.json'
+      - 'bun.lock'
+      - '.github/workflows/pyrolysis-calculator-e2e.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Run unit tests
+        run: bun run test
+      - name: Run end-to-end tests
+        run: bun run test:e2e

@@ -62,6 +62,8 @@ export default function KeduSafarisExperience() {
   const [stepIndex, setStepIndex] = useState(0);
   const [error, setError] = useState('');
   const [whatsappHref, setWhatsappHref] = useState('');
+  const [requestReference, setRequestReference] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const stages = useMemo(() => {
     const selected = form.services;
@@ -79,6 +81,7 @@ export default function KeduSafarisExperience() {
     setForm((previous) => ({ ...previous, [key]: value }));
     setError('');
     setWhatsappHref('');
+    setRequestReference('');
   };
 
   const toggleService = (id) => {
@@ -90,6 +93,7 @@ export default function KeduSafarisExperience() {
     }));
     setError('');
     setWhatsappHref('');
+    setRequestReference('');
   };
 
   const toggleInterest = (interest) => {
@@ -136,8 +140,9 @@ export default function KeduSafarisExperience() {
     setStepIndex((previous) => Math.max(0, previous - 1));
   };
 
-  const prepareWhatsApp = (event) => {
+  const prepareWhatsApp = async (event) => {
     event.preventDefault();
+    if (isSaving) return;
     const issue = validateStage('contact');
     if (issue) {
       setError(issue);
@@ -166,8 +171,39 @@ export default function KeduSafarisExperience() {
       form.question.trim() ? `Additional note: ${form.question.trim()}` : '',
       'Please share suitable options, current provider terms, and any relevant official information. I understand prices and availability require confirmation, and government and health authorities make their own decisions.',
     ].filter(Boolean);
-    setWhatsappHref(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`);
+    const details = { ...form };
+    delete details.name;
+    delete details.email;
+    delete details.question;
+    delete details.consent;
+    delete details.services;
+    setIsSaving(true);
     setError('');
+    setWhatsappHref('');
+    setRequestReference('');
+    try {
+      const response = await fetch('/api/safaris/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: form.name.trim(),
+          customerEmail: form.email.trim(),
+          services: form.services,
+          details,
+          consent: form.consent,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.requestReference) {
+        throw new Error(result.error || 'We could not save your enquiry. Please try again.');
+      }
+      setRequestReference(result.requestReference);
+      setWhatsappHref(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${lines.join('\n')}\nKedu enquiry reference: ${result.requestReference}`)}`);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'We could not save your enquiry. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const renderTripFields = () => (
@@ -246,11 +282,49 @@ export default function KeduSafarisExperience() {
         </div>
       </section>
 
+      <section className={styles.localSection} id="safaris-taveta-logistics" aria-labelledby="safaris-local-title">
+        <div className="wrap">
+          <div className={styles.sectionHeading}>
+            <div><span className={styles.eyebrow}><i /> Chala Town · Taveta coordination base</span><h2 id="safaris-local-title">Plan the last leg<br />of your journey.</h2></div>
+            <p>Use these verified route and access references to plan questions. Kedu can help coordinate a transfer or stay after checking the dates, provider, route and current terms.</p>
+          </div>
+          <div className={styles.localGrid}>
+            <article className={styles.localCard}><span><MapPin size={18} /></span><h3>Road access</h3><p>The Voi–Taveta A23 is a regional road corridor. Request a written transfer quote that states the provider, pickup point, destination, vehicle and luggage capacity, one-way/return basis, waiting time and total inclusions. No transfer or travel time is guaranteed until the provider confirms it.</p><a href="https://nema.go.ke/wp-content/uploads/2025/03/SESA-081-Final-Report-Teita-Estate-Master-Plan_compressed.pdf" target="_blank" rel="noreferrer">NEMA-hosted regional planning report <ArrowUpRight size={13} /></a></article>
+            <article className={styles.localCard}><span><ArrowRight size={18} /></span><h3>Rail to Voi, then road</h3><p>Kenya Railways’ published Madaraka Express schedule lists Voi; Taveta is not listed as a passenger stop. Arrange a separate road transfer from Voi and reconfirm the current rail timetable, arrival station and pickup with each provider.</p><a href="https://www.krc.co.ke/wp-content/uploads/2026/01/Madaraka-Express-Passenger-Service-Train-Schedule.pdf" target="_blank" rel="noreferrer">Kenya Railways passenger schedule <ArrowUpRight size={13} /></a></article>
+            <article className={styles.localCard}><span><ShieldCheck size={18} /></span><h3>Taveta–Holili border</h3><p>Taveta is listed as an active Kenyan land port of entry, and KRA identifies Taveta/Holili as a One-Stop Border Post. Published hours do not guarantee every transport or border service will be uninterrupted. For Tanzania travel, verify both countries’ entry rules for every traveller.</p><a href="https://immigration.go.ke/gazetted-ports-of-entry-and-exit-poes-and-location/" target="_blank" rel="noreferrer">Kenya Immigration port list <ArrowUpRight size={13} /></a><a href="https://www.kra.go.ke/news-center/blog/1677-the-role-of-kra-at-the-border" target="_blank" rel="noreferrer">KRA on Taveta/Holili OSBP <ArrowUpRight size={13} /></a></article>
+            <article className={styles.localCard}><span><Sparkles size={18} /></span><h3>Tsavo West access</h3><p>KWS lists the Ziwani, Maktau and Lake Jipe gates among Tsavo West access points. Confirm current gate access, park fees, opening hours and vehicle requirements directly with KWS before setting the itinerary.</p><a href="https://kws.go.ke/park/tsavo-west-national-park/" target="_blank" rel="noreferrer">KWS Tsavo West guidance <ArrowUpRight size={13} /></a></article>
+          </div>
+          <div className={styles.stayLeads}>
+            <div><span className={styles.eyebrow}><i /> Stay leads · not Kedu partners</span><h3>Accommodation to check directly</h3><p>These publicly listed options are leads only, not endorsements or confirmed arrangements. Check that each property is currently operating; confirm exact location, dates, room availability, total price, cancellation rules and transfer access directly before relying on it.</p></div>
+            <ul>
+              <li><a href="https://www.booking.com/hotel/ke/eko-holiday-homes-lake-chala-taveta.html" target="_blank" rel="noreferrer">EKO Holiday Homes, Lake Chala <ArrowUpRight size={13} /></a><span>Third-party listing; verify dates and access with the provider.</span></li>
+              <li><a href="https://www.heritage-eastafrica.com/tented-camps" target="_blank" rel="noreferrer">Voyager Ziwani Tented Camp <ArrowUpRight size={13} /></a><span>Named in the Heritage Hotels camp collection; confirm current operation and terms.</span></li>
+              <li><a href="https://www.booking.com/hotel/ke/lake-jipe-safari-camp.html" target="_blank" rel="noreferrer">Lake Jipe Eco Lodge <ArrowUpRight size={13} /></a><span>Third-party listing; reconfirm availability, location and transport arrangements.</span></li>
+              <li><a href="https://kws.go.ke/park/tsavo-west-national-park/" target="_blank" rel="noreferrer">KWS Tsavo West accommodation and campsites <ArrowUpRight size={13} /></a><span>Check current booking process, fees, access and park rules with KWS.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.paymentSection} aria-labelledby="safaris-payment-title">
+        <div className="wrap">
+          <div className={styles.paymentPanel}>
+            <div><span className={styles.eyebrow}><i /> Quote first · no online checkout</span><h2 id="safaris-payment-title">Clear terms before<br />any deposit.</h2><p>Safari packages are quote-only. After you approve a written quote, the requested deposit is 50% of the approved package total; the quote will show what is included, the balance due date, the verified payment recipient and item-specific supplier terms. M-Pesa Daraja is the intended payment gateway, but no payment is collected on this page and no live Safaris checkout is enabled.</p></div>
+            <div className={styles.paymentDetails}>
+              <article><strong>50%</strong><span>Deposit after written quote approval only</span></article>
+              <article><strong>Quote-only</strong><span>Rates, availability and balance due date are confirmed in writing</span></article>
+              <article><strong>Cancellation</strong><span>Send a cancellation request to Kedu in writing as soon as possible. The approved quote will state each provider’s deadline and refund/change rules before you pay. Any non-recoverable supplier cost must be itemized and disclosed; no Kedu cancellation fee is charged unless it is separately shown and accepted in the quote. A change is subject to provider availability and charges and needs your approval. Refunds depend on the supplier terms and amounts actually recovered; Kedu will not promise an unconfirmed refund.</span></article>
+              <p className={styles.paymentNote}>Do not send an M-Pesa PIN, password or one-time code to Kedu. A saved enquiry or WhatsApp draft is not a booking, quote, payment request or booking confirmation.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className={styles.enquirySection} id="safaris-enquiry" aria-labelledby="safaris-enquiry-title">
         <div className="wrap">
           <div className={styles.enquiryIntro}>
             <div><span className={styles.eyebrow}><i /> Start with a few details</span><h2 id="safaris-enquiry-title">Where would you<br />like to go?</h2></div>
-            <p>Answer only the questions that match your request. At the end, you can review a WhatsApp message before choosing to send it. This form does not book or pay for anything.</p>
+            <p>Answer only the questions that match your request. We first save the enquiry securely and show a reference; you can then open an unsent WhatsApp draft. This form does not book or pay for anything.</p>
           </div>
           <form className={styles.formCard} onSubmit={prepareWhatsApp}>
             <div className={styles.formTop}>
@@ -328,7 +402,7 @@ export default function KeduSafarisExperience() {
             </div>}
 
             {currentStage.id === 'contact' && <div className={styles.stageContent}>
-              <p className={styles.stageHelp}>Review your request summary, then prepare a WhatsApp message. It opens as a draft for you to check and send.</p>
+              <p className={styles.stageHelp}>Review your request summary. After you consent, the website saves the trip details and gives you a reference. The optional note below is included in the WhatsApp draft only and is not stored in the enquiry database.</p>
               <div className={styles.reviewSummary}>
                 <div><span>Help requested</span><strong>{serviceOptions.filter((option) => form.services.includes(option.id)).map((option) => option.label).join(' · ') || 'Select a service'}</strong></div>
                 {form.destination && <div><span>Destination</span><strong>{form.destination}</strong></div>}
@@ -340,15 +414,15 @@ export default function KeduSafarisExperience() {
                 <label>Email <span className={styles.optional}>(optional)</span><input type="email" value={form.email} onChange={(event) => setField('email', event.target.value)} autoComplete="email" placeholder="name@example.com" /></label>
                 <label className={styles.fieldWide}>A short question or note <span className={styles.optional}>(optional)</span><textarea value={form.question} onChange={(event) => setField('question', event.target.value)} rows="3" maxLength="500" placeholder="Please do not include passport numbers, document scans, passwords, health records, or payment details." /></label>
               </div>
-              <label className={styles.consentLine}><input type="checkbox" checked={form.consent} onChange={(event) => setField('consent', event.target.checked)} /> I agree to share this enquiry with Kedu Safaris on WhatsApp so the team can respond.</label>
-              <p className={styles.privacyNote}>This website prepares a WhatsApp draft; it does not create a booking or collect document scans or payment details. Your message is sent only if you choose to send it in WhatsApp.</p>
-              {whatsappHref && <div className={styles.whatsAppReady} role="status"><Check size={18} /><div><strong>Your message is ready.</strong><span>Review it in WhatsApp and send it when you’re ready. No booking has been made.</span></div><a href={whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp <ArrowUpRight size={15} /></a></div>}
+              <label className={styles.consentLine}><input type="checkbox" checked={form.consent} onChange={(event) => setField('consent', event.target.checked)} /> I agree that Kedu Safaris may store my selected travel details and email (if provided) to respond to this enquiry. The optional note is not stored; WhatsApp opens only an unsent draft for me to review and send.</label>
+              <p className={styles.privacyNote}>The customer-enquiry database stores your name, email (if provided), selected services and structured trip preferences. The free-text note is not stored; it is included only in the WhatsApp draft you choose whether to send. Do not enter passport numbers, document scans, passwords, one-time codes, payment details or health records. For help with an enquiry, contact Kedu at 0115 036 535. No WhatsApp message or booking is created automatically.</p>
+              {whatsappHref && <div className={styles.whatsAppReady} role="status"><Check size={18} /><div><strong>Enquiry saved · reference {requestReference}</strong><span>Your WhatsApp message is an unsent draft. Open, review and send it yourself; this website cannot tell whether it was sent. No booking has been made.</span></div><a href={whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp draft <ArrowUpRight size={15} /></a></div>}
             </div>}
 
             {error && <p className={styles.formError} role="alert">{error}</p>}
             <div className={styles.formControls}>
               <button className={styles.backButton} type="button" onClick={goBack} disabled={currentIndex === 0}><ArrowLeft size={16} /> Back</button>
-              {currentStage.id === 'contact' ? <button className={styles.nextButton} type="submit">Prepare WhatsApp enquiry <MessageCircle size={16} /></button> : <button className={styles.nextButton} type="button" onClick={goNext}>Continue <ArrowRight size={16} /></button>}
+              {currentStage.id === 'contact' ? (whatsappHref ? <a className={styles.nextButton} href={whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp draft <ArrowUpRight size={16} /></a> : <button className={styles.nextButton} type="submit" disabled={isSaving}>{isSaving ? 'Saving enquiry…' : 'Save & prepare WhatsApp draft'} {isSaving ? null : <MessageCircle size={16} />}</button>) : <button className={styles.nextButton} type="button" onClick={goNext}>Continue <ArrowRight size={16} /></button>}
             </div>
           </form>
         </div>
@@ -374,6 +448,7 @@ export default function KeduSafarisExperience() {
           </div>
           <div className={styles.faqList}>
             <details><summary>Does sending the form book a flight or hotel?</summary><p>No. The form prepares a WhatsApp enquiry. A service is confirmed only after you approve the provider terms and the provider confirms the booking.</p></details>
+            <details><summary>How do the 50% deposit and cancellations work?</summary><p>There is no online checkout. After you approve a written quote, Kedu may request a 50% deposit using verified payment instructions; the quote will state the balance due date and each supplier’s cancellation and refund rules. Send cancellation or change requests to Kedu in writing. Supplier deadlines and charges apply as disclosed before payment, and refunds depend on amounts actually recovered from the provider.</p></details>
             <details><summary>Can Kedu Safaris guarantee a visa or eVisa?</summary><p>No. The relevant government authority decides each application. Kedu can help with application guidance, but cannot promise approval or a processing time.</p></details>
             <details><summary>Can you help with yellow-fever certificates?</summary><p>We can help identify official requirements and point you to an authorized health provider. Vaccinations and certificates are handled by that provider.</p></details>
             <details><summary>Are travel advisories and entry rules fixed?</summary><p>No. Requirements can change. We can point you to official sources, and you should confirm current rules with the relevant authorities and carriers before departure.</p></details>

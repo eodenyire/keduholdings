@@ -5,7 +5,7 @@ import styles from './KeduWarehousesExperience.module.css';
 
 const grainTypes = ['Maize', 'Ndengu', 'Beans'];
 
-export default function KeduWarehousesExperience({ enquiryHref }) {
+export default function KeduWarehousesExperience({ enquiryHrefs }) {
   return (
     <div className={styles.warehousesPage}>
       <section className={styles.planSection} id="warehouse-plan" aria-labelledby="warehouse-plan-title">
@@ -69,11 +69,14 @@ export default function KeduWarehousesExperience({ enquiryHref }) {
         </div>
       </section>
 
-      <section className={styles.enquirySection}>
+      <section className={styles.enquirySection} id="warehouse-enquiry">
         <div className="wrap">
           <div className={styles.enquiryPanel}>
-            <div><span className={styles.eyebrow}><i /> Interested in the plan?</span><h2>Talk with Kedu about<br />warehouse development.</h2><p>For future supplier, produce-storage or partnership enquiries, contact Kedu directly. This page does not accept bookings or confirm storage availability.</p></div>
-            <a className={styles.enquiryButton} href={enquiryHref} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Enquire on WhatsApp <ArrowUpRight size={16} /></a>
+            <div><span className={styles.eyebrow}><i /> Interested in the plan?</span><h2>Talk with Kedu about<br />warehouse development.</h2><p>Choose the closest facility to open a WhatsApp draft asking for your commodity, approximate quantity and unit, preferred arrival timing, expected storage period, and current location. This is an enquiry only—not a booking; storage availability is unconfirmed.</p></div>
+            <div className={styles.enquiryActions}>
+              <a className={styles.enquiryButton} href={enquiryHrefs.cold} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> Ask about cold storage <ArrowUpRight size={16} /></a>
+              <a className={`${styles.enquiryButton} ${styles.enquiryButtonSecondary}`} href={enquiryHrefs.dry} target="_blank" rel="noopener noreferrer"><Wheat size={17} /> Ask about dry-goods storage <ArrowUpRight size={16} /></a>
+            </div>
           </div>
           <p className={styles.disclaimer}>Planning-stage information only. Capacity, operating dates, intake criteria, storage conditions, prices, certifications and availability have not been confirmed. An enquiry is not a reservation or guarantee of service.</p>
         </div>

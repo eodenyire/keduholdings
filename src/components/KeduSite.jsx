@@ -219,6 +219,11 @@ function BusinessPage({ slug }) {
   const isCatalogueDemo = isAgrovetDemo || isGeneralShopDemo || isHardwareDemo || isElectronicsDemo || isFoodsDemo || isBitesDemo || isFarmsDemo || isMillersDemo;
   const hasInteractiveDemo = isCatalogueDemo || isApartmentsDemo || isRidesDemo || isCyberDemo;
   const message = encodeURIComponent(`Hello Kedu Holdings, I’d like to enquire about ${business.name}.`);
+  const buildWarehouseEnquiryHref = (facility, commodity) => `${waLink}?text=${encodeURIComponent(`Hello Kedu Holdings. I’m making an enquiry only; this is not a booking or storage reservation.\nFacility: ${facility}\nCommodity: ${commodity}\nApproximate quantity and unit: [e.g. 500 kg / 20 crates / 10 bags]\nPreferred arrival date or window: [date]\nExpected storage period: [if known]\nCurrent commodity location: [town/area]\nPlease confirm whether Kedu is reviewing enquiries for this planned service.`)}`;
+  const warehouseEnquiryHrefs = isWarehousesExperience ? {
+    cold: buildWarehouseEnquiryHref('planned cold storage in Chala Town', '[tomatoes / another perishable — please specify]'),
+    dry: buildWarehouseEnquiryHref('planned dry-goods storage', '[maize / ndengu (green grams) / beans / other — please specify]'),
+  } : null;
   return <>
     <section className="business-detail-hero">
       <div className="business-detail-photo"><Image src={business.image} alt={business.imageAlt} fill sizes="100vw" /><span className="image-disclosure">Illustrative image</span></div>
@@ -228,7 +233,7 @@ function BusinessPage({ slug }) {
           <span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}
           <div className="detail-actions">
             {isIndustriesConcept ? <a className="button button-navy" href="#industry-vision">Explore the industry plan <ArrowUpRight size={16} /></a> : isWarehousesExperience ? <a className="button button-navy" href="#warehouse-plan">Explore planned facilities <ArrowUpRight size={16} /></a> : isBrandsExperience ? <a className="button button-navy" href="#brands-price-list">View branding &amp; price guide <ArrowUpRight size={16} /></a> : isAdvertsExperience ? <a className="button button-navy" href="#adverts-price-list">View campaign tiers <ArrowUpRight size={16} /></a> : hasInteractiveDemo ? <a className="button button-navy" href={isFoodsDemo ? '#foods-menu' : isBitesDemo ? '#bites-menu' : isCyberDemo ? '#cyber-services' : isMillersDemo ? '#millers-catalogue' : '#demo-storefront'}>{isApartmentsDemo ? 'Browse stays & rentals' : isRidesDemo ? 'Try the ride demo' : isFoodsDemo ? 'Browse the sample menu' : isBitesDemo ? 'Browse sample snacks' : isFarmsDemo ? 'Browse demo produce' : isCyberDemo ? 'View services & prices' : isMillersDemo ? 'Explore flour, oils & milling' : 'Browse the demo catalogue'} <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
-            {isIndustriesConcept ? <a className="button button-outline-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Discuss a future capability <ArrowUpRight size={16} /></a> : isLogisticsExperience ? <a className="button button-outline-navy" href="#logistics-rate-list">View vehicle rate guide <ArrowUpRight size={16} /></a> : isWarehousesExperience ? <a className="button button-outline-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Ask Kedu about the plan <ArrowUpRight size={16} /></a> : !hasInteractiveDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
+            {isIndustriesConcept ? <a className="button button-outline-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Discuss a future capability <ArrowUpRight size={16} /></a> : isLogisticsExperience ? <a className="button button-outline-navy" href="#logistics-rate-list">View vehicle rate guide <ArrowUpRight size={16} /></a> : isWarehousesExperience ? <a className="button button-outline-navy" href="#warehouse-enquiry">Choose an enquiry topic <ArrowUpRight size={16} /></a> : !hasInteractiveDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
           </div>
         </div>
       </div>
@@ -259,7 +264,7 @@ function BusinessPage({ slug }) {
     {isApartmentsDemo && <KeduApartmentsExperience />}
     {isRidesDemo && <KeduRidesExperience />}
     {isLogisticsExperience && <KeduLogisticsExperience />}
-    {isWarehousesExperience && <KeduWarehousesExperience enquiryHref={`${waLink}?text=${message}`} />}
+    {isWarehousesExperience && <KeduWarehousesExperience enquiryHrefs={warehouseEnquiryHrefs} />}
     {isCyberDemo && <KeduCyber />}
     {isIndustriesConcept && <KeduIndustries />}
     {slug === 'kedu-properties' && <KeduStorefront businessSlug={slug} businessName={business.name} />}

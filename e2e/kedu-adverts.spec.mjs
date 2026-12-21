@@ -63,6 +63,39 @@ test('supports starting an order brief and keeps the request form free of paymen
   await expect(page.getByText(/does not confirm an order, payment or booking/i)).toBeVisible();
 });
 
+test('rejects whitespace-only names and campaign briefs', async ({ page }) => {
+  await page.goto('/businesses/kedu-adverts#adverts-inquiry');
+
+  await page.getByLabel('Your name').fill('   ');
+  await page.getByLabel('Phone number').fill('0712345678');
+  await page.getByLabel('Campaign brief').fill('A valid campaign brief for testing.');
+  await page.getByRole('button', { name: 'Prepare quote request' }).click();
+  await expect(page.locator('form [role="alert"]')).toContainText('at least two non-space characters');
+  await expect(page.getByRole('link', { name: 'Review and send in WhatsApp' })).toHaveCount(0);
+
+  await page.getByLabel('Your name').fill('Amina Mwende');
+  await page.getByLabel('Campaign brief').fill('                    ');
+  await page.getByRole('button', { name: 'Prepare quote request' }).click();
+  await expect(page.locator('form [role="alert"]')).toContainText('at least 12 non-space characters');
+  await expect(page.getByRole('link', { name: 'Review and send in WhatsApp' })).toHaveCount(0);
+});
+
+test('clears an old WhatsApp draft when a portfolio idea changes the service', async ({ page }) => {
+  await page.goto('/businesses/kedu-adverts#adverts-inquiry');
+
+  await page.getByLabel('Your name').fill('Amina Mwende');
+  await page.getByLabel('Phone number').fill('0712345678');
+  await page.getByLabel('Campaign brief').fill('Please prepare a social launch campaign for Taveta.');
+  await page.getByRole('button', { name: 'Prepare quote request' }).click();
+  await expect(page.getByRole('status')).toContainText('Request prepared.');
+
+  await page.getByRole('link', { name: 'Discuss a similar idea' }).first().click();
+
+  await expect(page.getByLabel('Service or package')).toHaveValue('Local launch creative');
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Review and send in WhatsApp' })).toHaveCount(0);
+});
+
 test('keeps the Adverts experience usable on narrow mobile screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/businesses/kedu-adverts');

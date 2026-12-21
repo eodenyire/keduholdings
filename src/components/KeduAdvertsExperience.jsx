@@ -149,8 +149,27 @@ export default function KeduAdvertsExperience() {
     setValidationError('');
   }
 
+  function selectConcept(serviceName) {
+    setForm((current) => ({ ...current, service: serviceName }));
+    setDraftUrl('');
+    setValidationError('');
+  }
+
   function prepareRequest(event) {
     event.preventDefault();
+
+    const trimmedName = form.name.trim();
+    const trimmedBrief = form.brief.trim();
+    if (trimmedName.length < 2) {
+      setValidationError('Enter your name using at least two non-space characters.');
+      setDraftUrl('');
+      return;
+    }
+    if (trimmedBrief.length < 12) {
+      setValidationError('Enter a campaign brief using at least 12 non-space characters.');
+      setDraftUrl('');
+      return;
+    }
 
     if (form.requestType === 'consultation' && form.preferredDate) {
       const now = new Date();
@@ -164,7 +183,7 @@ export default function KeduAdvertsExperience() {
 
     const message = [
       `Hello Kedu Adverts, I would like to make an ${requestLabels[form.requestType].toLowerCase()}.`,
-      `Name: ${form.name.trim()}`,
+      `Name: ${trimmedName}`,
       `Business/organisation: ${form.organisation.trim() || 'Not provided'}`,
       `Phone: ${form.phone.trim()}`,
       `Request type: ${requestLabels[form.requestType]}`,
@@ -173,7 +192,7 @@ export default function KeduAdvertsExperience() {
       `Indicative budget: ${form.budget || 'To be discussed'}`,
       `Preferred date: ${form.preferredDate || 'To be agreed'}`,
       `Preferred time: ${form.preferredTime || 'No preference'}`,
-      `Brief: ${form.brief.trim()}`,
+      `Brief: ${trimmedBrief}`,
       'I understand this is a request only; price, availability and any booking are subject to confirmation by Kedu.',
     ].join('\n');
 
@@ -272,7 +291,7 @@ export default function KeduAdvertsExperience() {
                   <span className={styles.portfolioCategory}>{campaign.category}</span>
                   <h3>{campaign.title}</h3>
                   <p>{campaign.description}</p>
-                  <a href="#adverts-inquiry" onClick={() => setForm((current) => ({ ...current, service: campaign.title }))}>Discuss a similar idea <ArrowRight size={14} /></a>
+                  <a href="#adverts-inquiry" onClick={() => selectConcept(campaign.title)}>Discuss a similar idea <ArrowRight size={14} /></a>
                 </div>
               </article>
             ))}

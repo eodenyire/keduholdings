@@ -19,16 +19,19 @@ const STORES = {
     ],
   },
   'kedu-hardware': {
-    kind: 'goods',
-    eyebrow: 'DEMO PRODUCT CATALOG',
-    title: 'Browse sample hardware',
-    intro: 'Test a catalog, basket and delivery checkout. These are not Kedu products, prices or stock records.',
+    kind: 'hardware',
+    eyebrow: 'DEMO HARDWARE MATERIALS',
+    title: 'Building materials for a sample project',
+    intro: 'Browse fictional construction materials with sample specifications, units, stock and bulk price breaks. Try the basket, browser-only quote preview, demo delivery or collection, and simulated checkout.',
     action: 'Sign in to add to demo cart',
-    image: '/images/agriculture.webp',
+    image: '/images/hardware-demo-yard.webp',
     entries: [
-      { id: 'demo-cement', title: 'Demo cement bag', subtitle: '50 kg · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 850, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
-      { id: 'demo-roof-sheet', title: 'Demo roofing sheet', subtitle: '2.4 m · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 980, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
-      { id: 'demo-paint', title: 'Demo interior paint', subtitle: '20 L · sample item', location: 'Sample unit price', details: 'Fictional demo product · availability is not real', price: 3200, imageAlt: 'Illustrative sample image, not a Kedu hardware product' },
+      { id: 'demo-cement', title: 'Demo general-purpose cement', category: 'CEMENT', subtitle: 'Fictional sample bag · 50 kg', unitLabel: 'bag', details: 'Sample material listing · grade, strength, source and standards are not represented.', price: 850, stock: 120, bulkPriceTiers: [{ minQuantity: 50, unitPrice: 800 }], image: '/images/hardware-demo-cement.webp', imageAlt: 'Generated illustrative unbranded stacks of blank cement sacks' },
+      { id: 'demo-rebar-y12', title: 'Demo ribbed rebar · Y12', category: 'REINFORCING STEEL', subtitle: 'Fictional sample bar · 12 mm × 12 m', unitLabel: 'bar', details: 'Illustrative reinforcement dimensions only · grade, weight and compliance are not certified or implied.', price: 1250, stock: 180, bulkPriceTiers: [{ minQuantity: 20, unitPrice: 1180 }], image: '/images/hardware-demo-rebar.webp', imageAlt: 'Generated illustrative bundle of ribbed steel reinforcing bars' },
+      { id: 'demo-rebar-y10', title: 'Demo ribbed rebar · Y10', category: 'REINFORCING STEEL', subtitle: 'Fictional sample bar · 10 mm × 12 m', unitLabel: 'bar', details: 'Illustrative reinforcement dimensions only · grade, weight and compliance are not certified or implied.', price: 880, stock: 220, bulkPriceTiers: [{ minQuantity: 20, unitPrice: 820 }], image: '/images/hardware-demo-rebar.webp', imageAlt: 'Generated illustrative bundle of ribbed steel reinforcing bars' },
+      { id: 'demo-roofing-sheet', title: 'Demo corrugated roofing sheet', category: 'ROOFING', subtitle: 'Fictional sample sheet · 2.5 m × 0.85 m · 30 gauge', unitLabel: 'sheet', details: 'Illustrative sheet size and gauge only · coating, coverage, supplier and performance are not specified.', price: 980, stock: 90, bulkPriceTiers: [{ minQuantity: 12, unitPrice: 920 }], image: '/images/hardware-demo-roofing.webp', imageAlt: 'Generated illustrative stack of unbranded corrugated roofing sheets' },
+      { id: 'demo-concrete-block', title: 'Demo hollow concrete block', category: 'MASONRY', subtitle: 'Fictional sample block · 6 inch · sold per piece', unitLabel: 'piece', details: 'Illustrative masonry dimensions only · strength, curing and suitability are not certified or implied.', price: 110, stock: 600, bulkPriceTiers: [{ minQuantity: 50, unitPrice: 98 }], image: '/images/hardware-demo-blocks.webp', imageAlt: 'Generated illustrative hollow concrete blocks beside a blank binding-wire coil' },
+      { id: 'demo-binding-wire', title: 'Demo galvanised binding wire', category: 'MASONRY', subtitle: 'Fictional sample coil · 25 kg', unitLabel: 'coil', details: 'Illustrative wire listing only · coating, diameter and source are not certified or implied.', price: 3800, stock: 35, bulkPriceTiers: [{ minQuantity: 5, unitPrice: 3500 }], image: '/images/hardware-demo-blocks.webp', imageAlt: 'Generated illustrative unbranded coil of binding wire' },
     ],
   },
   'kedu-general-shop': {
@@ -98,11 +101,15 @@ function daysBetween(start, end) {
 
 export default function KeduStorefront({ businessSlug, businessName }) {
   const store = STORES[businessSlug];
-  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop';
+  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop' || store?.kind === 'hardware';
   const [customer, setCustomer] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [pendingLine, setPendingLine] = useState(null);
+  const [pendingQuoteEntry, setPendingQuoteEntry] = useState(null);
+  const [quoteEntry, setQuoteEntry] = useState(null);
+  const [quoteQuantity, setQuoteQuantity] = useState('1');
+  const [quoteReceipt, setQuoteReceipt] = useState(null);
   const [cart, setCart] = useState([]);
   const [checkIn, setCheckIn] = useState(() => dateOffset(1));
   const [checkOut, setCheckOut] = useState(() => dateOffset(2));
@@ -129,11 +136,13 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       })
       .catch(() => {})
       .finally(() => { if (active) setAuthChecked(true); });
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
-      if (Array.isArray(saved)) setHistory(saved.slice(0, 4));
-    } catch { /* Demo history is best-effort and local to this browser. */ }
-    return () => { active = false; };
+    const historyLoad = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
+        if (active && Array.isArray(saved)) setHistory(saved.slice(0, 4));
+      } catch { /* Demo history is best-effort and local to this browser. */ }
+    }, 0);
+    return () => { active = false; window.clearTimeout(historyLoad); };
   }, []);
 
   if (!store) return null;
@@ -163,14 +172,23 @@ export default function KeduStorefront({ businessSlug, businessName }) {
         detail: `Sample reservation deposit; sample listing price ${formatKes(entry.price)}. This does not reserve property.`,
       };
     }
-    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, maxQuantity: entry.stock || null, detail: entry.subtitle };
+    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, listPrice: entry.price, bulkPriceTiers: entry.bulkPriceTiers || [], unitLabel: entry.unitLabel || '', maxQuantity: entry.stock || null, detail: entry.subtitle };
+  }
+
+  function priceForQuantity(entry, quantity) {
+    const tier = [...(entry.bulkPriceTiers || [])].sort((a, b) => b.minQuantity - a.minQuantity).find((item) => quantity >= item.minQuantity);
+    return tier?.unitPrice ?? entry.listPrice ?? entry.price;
   }
 
   function addLine(line) {
     setCart((current) => {
       if (!isGoodsStore) return [line];
       const found = current.find((item) => item.id === line.id);
-      if (found) return current.map((item) => item.id === line.id ? { ...item, quantity: item.maxQuantity ? Math.min(item.maxQuantity, item.quantity + 1) : item.quantity + 1 } : item);
+      if (found) return current.map((item) => {
+        if (item.id !== line.id) return item;
+        const quantity = item.maxQuantity ? Math.min(item.maxQuantity, item.quantity + 1) : item.quantity + 1;
+        return { ...item, quantity, unitPrice: priceForQuantity(item, quantity) };
+      });
       return [...current, line];
     });
     setReceipt(null);
@@ -182,12 +200,42 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     const line = createCartLine(entry);
     if (!line) return;
     setError('');
+    setPendingQuoteEntry(null);
     if (!customer) {
       setPendingLine(line);
       setLoginOpen(true);
       return;
     }
     addLine(line);
+  }
+
+  function openDemoQuote(entry) {
+    setQuoteEntry(entry);
+    setQuoteQuantity(String(entry.bulkPriceTiers?.[0]?.minQuantity || 1));
+    setQuoteReceipt(null);
+    setError('');
+  }
+
+  function requestDemoQuote(entry) {
+    if (!customer) {
+      setPendingLine(null);
+      setPendingQuoteEntry(entry);
+      setLoginOpen(true);
+      return;
+    }
+    openDemoQuote(entry);
+  }
+
+  function createDemoQuote(event) {
+    event.preventDefault();
+    if (!quoteEntry || !customer) return;
+    const quantity = Math.min(10000, Math.max(1, Math.floor(Number(quoteQuantity) || 1)));
+    const unitPrice = priceForQuantity(quoteEntry, quantity);
+    const reference = `KDH-Q-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
+    setQuoteReceipt({ reference, product: quoteEntry.title, quantity, unitLabel: quoteEntry.unitLabel, unitPrice, total: unitPrice * quantity });
+    setQuoteEntry(null);
+    setQuoteQuantity('1');
+    setNotice('Fictional quote preview created in this browser only. No quote was sent and no commitment was made.');
   }
 
   async function signInDemoCustomer() {
@@ -208,7 +256,9 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       setCustomer(session.account);
       setLoginOpen(false);
       if (pendingLine) addLine(pendingLine);
+      if (pendingQuoteEntry) openDemoQuote(pendingQuoteEntry);
       setPendingLine(null);
+      setPendingQuoteEntry(null);
     } catch (loginError) {
       setError(loginError.message || 'Demo customer sign-in failed.');
     } finally {
@@ -221,6 +271,8 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     await fetch('/api/os/demo-logout', { method: 'POST' }).catch(() => {});
     setCustomer(null);
     setCart([]);
+    setQuoteEntry(null);
+    setPendingQuoteEntry(null);
     setNotice('Signed out of the customer demo account.');
   }
 
@@ -232,7 +284,8 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     setCart((current) => current.map((line) => {
       if (line.id !== lineId) return line;
       const nextQuantity = Math.max(1, line.quantity + change);
-      return { ...line, quantity: line.maxQuantity ? Math.min(line.maxQuantity, nextQuantity) : nextQuantity };
+      const quantity = line.maxQuantity ? Math.min(line.maxQuantity, nextQuantity) : nextQuantity;
+      return { ...line, quantity, unitPrice: priceForQuantity(line, quantity) };
     }));
   }
 
@@ -246,12 +299,13 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     setError('');
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     const reference = `KD-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
+    const deliveryCharge = store.kind === 'hardware' && fulfilment === 'delivery' ? 450 : 0;
     const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : store.kind === 'general-shop' ? 'General Shop order simulation' : 'hardware order simulation';
     const demoReceipt = {
       reference,
       business: businessName,
       summary: cart.map((line) => `${line.name} × ${line.quantity}`).join(', '),
-      total,
+      total: total + deliveryCharge,
       createdAt: new Date().toLocaleString('en-KE'),
       kindLabel,
     };
@@ -267,25 +321,30 @@ export default function KeduStorefront({ businessSlug, businessName }) {
   }
 
   const contactHref = `https://wa.me/${CONTACT_NUMBER}?text=${waMessage}`;
+  const quoteCount = Math.min(10000, Math.max(1, Math.floor(Number(quoteQuantity) || 1)));
+  const quoteUnitPrice = quoteEntry ? priceForQuantity(quoteEntry, quoteCount) : 0;
+  const quoteTotal = quoteUnitPrice * quoteCount;
+  const demoDeliveryCharge = store.kind === 'hardware' && fulfilment === 'delivery' ? 450 : 0;
+  const checkoutTotal = total + demoDeliveryCharge;
 
   return <section className={styles.section} id="demo-storefront" aria-labelledby="storefront-title">
     <div className={styles.wrap}>
       <div className={styles.demoBanner} role="note">
         <ShieldCheck size={18} aria-hidden="true" />
-        <div><strong>Public storefront demo — fictional data only</strong><span>Listings, photos, rates, prices and availability below are made-up examples. Browsing is public; ordering actions use a shared demo customer account. No real order, booking, reservation, M-PESA prompt or charge will be created. Do not enter real personal or delivery information.</span></div>
+        <div><strong>Public storefront demo — fictional data only</strong><span>Listings, photos, specifications, prices, stock, bulk tiers and fees are made-up examples. Browsing is public; ordering and quote-preview actions use a shared demo customer account. Nothing is sent to Kedu; no order, quote request, stock reservation, M-PESA prompt or charge will be created. Do not enter real personal or delivery information.</span></div>
       </div>
 
       <div className={styles.headingRow}>
         <div><p className={styles.eyebrow}>{store.eyebrow}</p><h2 id="storefront-title">{store.title}</h2><p className={styles.intro}>{store.intro}</p></div>
         <div className={styles.accountBox}>
           <span className={styles.accountIcon}><CircleUserRound size={18} /></span>
-          <div><strong>{customer ? 'Demo customer signed in' : 'Browse without an account'}</strong><small>{customer ? customer.email : 'Sign in only when you start an order or reservation.'}</small></div>
+          <div><strong>{customer ? 'Demo customer signed in' : 'Browse without an account'}</strong><small>{customer ? customer.email : store.kind === 'hardware' ? 'Sign in to use the demo cart or quote preview.' : 'Sign in only when you start an order or reservation.'}</small></div>
           {customer ? <button type="button" className={styles.textButton} onClick={signOutDemoCustomer}>Sign out</button> : <button type="button" className={styles.textButton} onClick={() => { setPendingLine(null); setLoginOpen(true); }}>Sign in</button>}
         </div>
       </div>
 
       {notice && <p className={styles.notice} role="status"><CheckCircle2 size={16} />{notice}</p>}
-      {error && !loginOpen && !checkoutOpen && <p className={styles.error} role="alert">{error}</p>}
+      {error && !loginOpen && !checkoutOpen && !quoteEntry && <p className={styles.error} role="alert">{error}</p>}
 
       {store.kind === 'stay' && <div className={styles.bookingBar}>
         <div className={styles.bookingField}><CalendarDays size={17} /><label>Check in<input type="date" value={checkIn} min={dateOffset(0)} onChange={(event) => setCheckIn(event.target.value)} /></label></div>
@@ -299,17 +358,21 @@ export default function KeduStorefront({ businessSlug, businessName }) {
           {store.entries.map((entry) => <article className={styles.listingCard} key={entry.id}>
             <div className={styles.visual}><Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
             <div className={styles.listingCopy}>
-              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
+              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' || store.kind === 'hardware' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
               <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
               {entry.location && <p className={styles.location}><MapPin size={14} />{entry.location}</p>}
               <p className={styles.details}>{entry.details}</p>
-              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : null}
+              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'hardware' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample {entry.unitLabel}{entry.stock === 1 ? '' : 's'} · not actual availability</p> : null}
               {entry.offerLabel && <p className={styles.offerNote}><span>DEMO OFFER</span>{entry.offerLabel} · not a real promotion</p>}
-              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
+              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'hardware' ? `Fictional price / ${entry.unitLabel}` : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
+              {store.kind === 'hardware' && <p className={styles.bulkPriceNote}>Fictional bulk tiers: {entry.bulkPriceTiers.map((tier) => `${tier.minQuantity}+ · ${formatKes(tier.unitPrice)} / ${entry.unitLabel}`).join(' · ')}</p>}
               {store.kind === 'property' && <div className={styles.depositHint}>Demo reservation deposit: {formatKes(entry.deposit)} · no legal interest is created.</div>}
-              <button type="button" className={styles.actionButton} onClick={() => requestAction(entry)} disabled={!authChecked && !customer}>
+              {store.kind === 'hardware' ? <div className={styles.hardwareActions}>
+                <button type="button" className={styles.actionButton} onClick={() => requestAction(entry)} disabled={!authChecked && !customer}>{!customer ? 'Sign in to add to demo cart' : 'Add to demo cart'} <ArrowRight size={16} /></button>
+                <button type="button" className={styles.secondaryActionButton} onClick={() => requestDemoQuote(entry)} disabled={!authChecked && !customer}>{!customer ? 'Sign in for demo quote' : 'Build a demo bulk quote'} <ArrowRight size={15} /></button>
+              </div> : <button type="button" className={styles.actionButton} onClick={() => requestAction(entry)} disabled={!authChecked && !customer}>
                 {!customer ? 'Sign in to continue' : store.kind === 'stay' ? 'Select demo stay' : store.kind === 'property' ? 'Start demo reservation' : 'Add to demo cart'} <ArrowRight size={16} />
-              </button>
+              </button>}
             </div>
           </article>)}
         </div>
@@ -317,11 +380,12 @@ export default function KeduStorefront({ businessSlug, businessName }) {
         <aside className={styles.cartPanel} aria-label="Demo cart and customer account">
           <div className={styles.cartHead}><span><ShoppingBag size={18} /> DEMO CART</span><span className={styles.cartCount}>{cart.reduce((sum, item) => sum + item.quantity, 0)}</span></div>
           {!cart.length ? <div className={styles.emptyCart}><Package size={25} /><strong>Your demo cart is empty</strong><p>Choose a fictional sample item to test the checkout.</p></div> : <>
-            <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)} × {line.quantity}</span></div><div className={styles.cartLineActions}>{isGoodsStore && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)} disabled={Boolean(line.maxQuantity && line.quantity >= line.maxQuantity)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
+            <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)}{line.unitLabel ? ` / ${line.unitLabel}` : ''} × {line.quantity}{line.bulkPriceTiers?.some((tier) => line.quantity >= tier.minQuantity) ? ' · demo bulk rate applied' : ''}</span></div><div className={styles.cartLineActions}>{isGoodsStore && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)} disabled={Boolean(line.maxQuantity && line.quantity >= line.maxQuantity)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
             <div className={styles.cartTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
+            {store.kind === 'hardware' && <p className={styles.demoDeliveryNote}>Sample delivery: KES 450 in this demo if delivery is selected at checkout; collection adds no delivery fee.</p>}
             <button type="button" className={styles.actionButton} onClick={() => { if (!customer) { setLoginOpen(true); return; } setCheckoutOpen(true); }}>Continue to demo checkout <ArrowRight size={16} /></button>
           </>}
-          <p className={styles.paymentNote}><ShieldCheck size={14} /> No M-PESA PIN, card detail or real payment is requested.</p>
+          <p className={styles.paymentNote}><ShieldCheck size={14} /> No M-PESA PIN, card detail or real payment is requested. Quote previews remain in this browser and are never sent.</p>
         </aside>
       </div>
 
@@ -349,13 +413,33 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {store.kind === 'stay' && <div className={styles.checkoutInfo}><CalendarDays size={16} /><span>Dates: {checkIn} to {checkOut} · {stayNights} night{stayNights === 1 ? '' : 's'} · {guests} guest{guests === '1' ? '' : 's'}</span></div>}
       {store.kind === 'property' && <div className={styles.checkoutInfo}><Home size={16} /><span>This is a fictional deposit simulation only. No property will be held, sold or transferred.</span></div>}
       <div className={styles.paymentSimulation}><span className={styles.demoChip}>M-PESA SIMULATION</span><p>In a future live checkout, you would review the amount and confirm through a payment provider. This demo sends no STK prompt, collects no PIN and charges nothing.</p></div>
-      <div className={styles.checkoutTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
+      {store.kind === 'hardware' && <div className={styles.deliveryCharge}><span>{fulfilment === 'delivery' ? 'Fictional sample delivery charge' : 'Demo collection charge'}</span><strong>{formatKes(demoDeliveryCharge)}</strong></div>}
+      <div className={styles.checkoutTotal}><span>Demo total · no charge</span><strong>{formatKes(checkoutTotal)}</strong></div>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button type="button" className={styles.actionButton} onClick={simulatePayment} disabled={busy}>{busy ? 'Running simulation…' : 'Simulate demo payment — no charge'} <ArrowRight size={16} /></button>
     </section></div>}
 
     {receipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="demo-receipt-title">
       <span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>SIMULATION COMPLETE · NOTHING WAS CHARGED</p><h2 id="demo-receipt-title">Demo reference created</h2><div className={styles.receiptRef}>{receipt.reference}</div><p>{receipt.summary}</p><div className={styles.checkoutTotal}><span>Simulated amount</span><strong>{formatKes(receipt.total)}</strong></div><p className={styles.receiptWarning}>This is a browser-only demo receipt. It is not an order, booking, payment confirmation, land reservation or business commitment.</p><button type="button" className={styles.actionButton} onClick={() => setReceipt(null)}>Return to demo storefront <ArrowRight size={16} /></button>
+    </section></div>}
+
+    {quoteEntry && <div className={styles.overlay} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuoteEntry(null); }}><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="demo-quote-title">
+      <button type="button" className={styles.closeButton} aria-label="Close demo quote form" onClick={() => setQuoteEntry(null)}><X size={18} /></button>
+      <span className={styles.dialogIcon}><Package size={21} /></span><p className={styles.eyebrow}>BROWSER-ONLY BULK QUOTE PREVIEW</p><h2 id="demo-quote-title">Build a sample quote</h2>
+      <p>{quoteEntry.title} · {quoteEntry.subtitle}. All rates and quantities below are fictional examples.</p>
+      <form className={styles.quoteForm} onSubmit={createDemoQuote}>
+        <label className={styles.quoteLabel}>Requested sample quantity ({quoteEntry.unitLabel}s)<input className={styles.quoteInput} type="number" min="1" max="10000" step="1" required value={quoteQuantity} onChange={(event) => setQuoteQuantity(event.target.value)} /></label>
+        <div className={styles.quoteTiers}><strong>Fictional rate breaks</strong>{quoteEntry.bulkPriceTiers.map((tier) => <span key={tier.minQuantity}>{tier.minQuantity}+ {quoteEntry.unitLabel}s · {formatKes(tier.unitPrice)} each</span>)}<span>Below a tier: {formatKes(quoteEntry.price)} per {quoteEntry.unitLabel}</span></div>
+        <div className={styles.quoteEstimate}><span>Illustrative rate for this quantity<br /><small>Not a binding offer or current market price</small></span><strong>{formatKes(quoteUnitPrice)} / {quoteEntry.unitLabel}</strong></div>
+        <div className={styles.checkoutTotal}><span>Fictional sample value</span><strong>{formatKes(quoteTotal)}</strong></div>
+        <div className={styles.dialogWarning}><ShieldCheck size={16} /><span>Creating this preview will not send a quote request, reserve stock or contact Kedu.</span></div>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        <button type="submit" className={styles.actionButton}>Create browser-only demo quote <ArrowRight size={16} /></button>
+      </form>
+    </section></div>}
+
+    {quoteReceipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="demo-quote-receipt-title">
+      <span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>DEMO QUOTE · NOT SUBMITTED</p><h2 id="demo-quote-receipt-title">Sample quote preview</h2><div className={styles.receiptRef}>{quoteReceipt.reference}</div><p>{quoteReceipt.product} · {quoteReceipt.quantity} {quoteReceipt.unitLabel}{quoteReceipt.quantity === 1 ? '' : 's'} at {formatKes(quoteReceipt.unitPrice)} each.</p><div className={styles.checkoutTotal}><span>Fictional sample value</span><strong>{formatKes(quoteReceipt.total)}</strong></div><p className={styles.receiptWarning}>This quote exists only in the current browser session. It was not sent, saved to Kedu’s systems, checked against live stock or offered as a real price.</p><button type="button" className={styles.actionButton} onClick={() => setQuoteReceipt(null)}>Return to demo catalogue <ArrowRight size={16} /></button>
     </section></div>}
   </section>;
 }

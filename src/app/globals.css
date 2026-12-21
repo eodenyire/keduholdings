@@ -37,3 +37,5 @@
 @media(max-width:760px){.connect-detail-hero{padding-bottom:48px}.connect-intro{padding:75px 0 78px}.connect-intro-grid,.connect-faq>.wrap{grid-template-columns:1fr;gap:27px}.connect-intro h2,.connect-faq-heading h2{font-size:38px}.connect-intro-copy .lead{font-size:18px}.connect-planning{padding:73px 0 78px}.connect-planning-grid{grid-template-columns:1fr;gap:10px}.connect-planning-card{min-height:unset;padding:23px 21px}.connect-planning-card h3{font-size:19px;margin:13px 0 7px}.connect-journey{padding:76px 0 80px}.connect-steps{grid-template-columns:1fr}.connect-step{min-height:unset;padding:22px 0 23px}.connect-step+.connect-step{padding-left:0;border-left:0;border-top:1px solid var(--line)}.connect-step h3{margin:15px 0 7px}.connect-faq{padding:76px 0 82px}.connect-faq>.wrap{gap:35px}.connect-faq-heading>p{max-width:460px}}
 
 .business-stage{display:inline-block;max-width:100%;margin:-1px 0 9px;padding:4px 7px;background:#f3f5f6;color:#667789;font-size:8px;line-height:1.35;font-weight:700;letter-spacing:.04em}
+
+@media(max-width:760px){.business-detail-photo .image-disclosure{top:8px;bottom:auto}}

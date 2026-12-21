@@ -270,6 +270,13 @@
   white-space: nowrap;
 }
 
+.bulkPriceNote {
+  margin: -2px 0 12px;
+  color: #76663f;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
 .listingCopy h3 {
   margin: 10px 0 3px;
   color: #142d45;
@@ -375,6 +382,37 @@
 }
 
 .actionButton:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.hardwareActions {
+  display: grid;
+  gap: 8px;
+}
+
+.secondaryActionButton {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 13px;
+  border: 1px solid #d6dce0;
+  background: #fff;
+  color: #183b5d;
+  cursor: pointer;
+  font: 700 10px Manrope, sans-serif;
+  text-align: left;
+}
+
+.secondaryActionButton:hover:not(:disabled) {
+  border-color: #9caebc;
+  background: #f8fafb;
+}
+
+.secondaryActionButton:disabled {
   cursor: wait;
   opacity: .7;
 }
@@ -507,6 +545,13 @@
 .checkoutTotal strong {
   color: #142d45;
   font: 800 18px Manrope, sans-serif;
+}
+
+.demoDeliveryNote {
+  margin: 0 0 9px;
+  color: #7b6c4e;
+  font-size: 9px;
+  line-height: 1.55;
 }
 
 .paymentNote {
@@ -728,6 +773,21 @@
   white-space: nowrap;
 }
 
+.deliveryCharge {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0 2px;
+  border-top: 1px solid #e8eaec;
+  color: #6d7880;
+  font-size: 10px;
+}
+
+.deliveryCharge strong {
+  color: #203950;
+  white-space: nowrap;
+}
+
 .fulfilment {
   display: grid;
   gap: 11px;
@@ -829,6 +889,65 @@
   background: #fffaf0;
   color: #756644 !important;
   font-size: 10px !important;
+}
+
+.quoteForm {
+  display: grid;
+  gap: 13px;
+  margin-top: 17px;
+}
+
+.quoteLabel {
+  display: grid;
+  gap: 7px;
+  color: #425668;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.quoteInput {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 11px;
+  border: 1px solid #d9dee2;
+  color: #253c51;
+  font: 12px 'DM Sans', sans-serif;
+}
+
+.quoteTiers {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: #f6f7f8;
+  color: #6e7880;
+  font-size: 10px;
+}
+
+.quoteTiers strong {
+  color: #253c51;
+}
+
+.quoteEstimate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e2e5e7;
+  color: #566674;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.quoteEstimate small {
+  color: #828b91;
+  font-size: 9px;
+}
+
+.quoteEstimate strong {
+  color: #142d45;
+  font: 700 12px Manrope, sans-serif;
+  text-align: right;
 }
 
 @media (max-width: 980px) {

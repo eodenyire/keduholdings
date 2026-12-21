@@ -3,6 +3,7 @@ import {
   ArrowRight, ArrowUpRight, Boxes, Check, Droplets, Factory, Flame,
   Hammer, Recycle, ShieldCheck, Sparkles, Zap,
 } from 'lucide-react';
+import PlasticPyrolysisCalculator from './PlasticPyrolysisCalculator';
 import styles from './KeduIndustries.module.css';
 
 const capabilities = [
@@ -201,6 +202,8 @@ export default function KeduIndustries() {
                 </article>
               ))}
             </div>
+
+            <PlasticPyrolysisCalculator />
 
             <div className={styles.specificationPanel}>
               <div className={styles.specificationCopy}>

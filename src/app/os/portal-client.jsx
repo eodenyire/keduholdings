@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Bell, Boxes, BriefcaseBusiness, Check, CheckCircle2, CircleDollarSign, ClipboardList, Clock3, FileText, Handshake, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Store, Truck, Users, X } from 'lucide-react';
 import { PORTAL_LABELS } from '../../lib/kedu-os/demo-users';
 
@@ -75,6 +76,7 @@ function Status({ children }) {
 export default function KeduOsPortalClient({ user, portal }) {
   const [data, setData] = useState(null);
   const [notice, setNotice] = useState('');
+  const router = useRouter();
   const storageKey = useMemo(() => `kedu-os-demo-${user.id}`, [user.id]);
   const [title, subtitle] = TITLES[portal] || TITLES.customer;
 
@@ -104,7 +106,7 @@ export default function KeduOsPortalClient({ user, portal }) {
 
   async function signOut() {
     await fetch('/api/os/demo-logout', { method: 'POST' }).catch(() => {});
-    window.location.assign('/os');
+    router.replace('/os');
   }
 
   function resetDemo() {

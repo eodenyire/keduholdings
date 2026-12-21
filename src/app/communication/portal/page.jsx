@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Wifi } from 'lucide-react';
 import styles from '../communication.module.css';
@@ -19,8 +19,11 @@ function normalizePhone(value) {
   return /^254[17]\d{8}$/.test(phone) ? phone : null;
 }
 
-export default function ConnectPortalPage() {
-  const [site, setSite] = useState('chala');
+export default function ConnectPortalPage({ searchParams }) {
+  const params = use(searchParams);
+  const requestedSite = Array.isArray(params?.site) ? params.site[0] : params?.site;
+  const requestedSsid = Array.isArray(params?.ssid) ? params.ssid[0] : params?.ssid;
+  const [site, setSite] = useState(() => places.some((item) => item.slug === requestedSite) ? requestedSite : 'chala');
   const [phone, setPhone] = useState('');
   const [packages, setPackages] = useState([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
@@ -29,24 +32,21 @@ export default function ConnectPortalPage() {
   const [error, setError] = useState('');
   const [payment, setPayment] = useState(null);
   const [status, setStatus] = useState(null);
-  const [ssidFromQuery, setSsidFromQuery] = useState('');
+  const ssidFromQuery = requestedSsid || '';
   const phoneValid = useMemo(() => normalizePhone(phone), [phone]);
   const place = places.find((item) => item.slug === site) || places[0];
   const available = packages.filter((item) => item.location?.slug === site);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const requested = params.get('site');
-    const candidate = places.find((item) => item.slug === requested);
-    if (candidate) setSite(candidate.slug);
-    setSsidFromQuery(params.get('ssid') || '');
+    let active = true;
     fetch('/api/connect/packages', { cache: 'no-store' })
-      .then(async (response) => {
-        const payload = await response.json();
-        setPackages(payload.packages || []);
+      .then(async (response) => ({ response, payload: await response.json() }))
+      .then(({ response, payload }) => {
+        if (active && response.ok) setPackages(payload.packages || []);
       })
-      .catch(() => setPackages([]))
-      .finally(() => setCatalogLoaded(true));
+      .catch(() => { if (active) setPackages([]); })
+      .finally(() => { if (active) setCatalogLoaded(true); });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {

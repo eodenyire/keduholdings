@@ -20,7 +20,16 @@ export default function AdminWorkspace({ locations, canManage }) {
       if (response.ok) setPackages(payload.packages || []);
     } catch { /* Keep the page available and surface the setup notice below. */ }
   }
-  useEffect(() => { loadPackages(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/communication/packages', { cache: 'no-store' })
+      .then(async (response) => ({ response, payload: await response.json() }))
+      .then(({ response, payload }) => {
+        if (active && response.ok) setPackages(payload.packages || []);
+      })
+      .catch(() => { /* Keep the page available and surface the setup notice below. */ });
+    return () => { active = false; };
+  }, []);
 
   function change(name, value) { setForm((current) => ({ ...current, [name]: value })); }
 

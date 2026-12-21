@@ -16,7 +16,7 @@ const catalogue = {
   'kedu-cyber': ['Kedu Cyber demo catalogue & print portal', 'Explore illustrative cyber-service categories and sample prices for the Taveta, Mwatate, Wundanyi and Voi target areas. Sign-in, local-only file selection and payment are simulated; no real order or charge.'],
   'kedu-technologies': ['Kedu Technologies', 'Kedu Technologies is a named portfolio line for software, enterprise systems and digital infrastructure.'],
   'kedu-communication': ['Kedu Communication', 'Learn about Kedu Communication, a named business in the Kedu Holdings portfolio.'],
-  'kedu-logistics': ['Kedu Logistics', 'Kedu Logistics is a named portfolio line for transport, distribution and delivery.'],
+  'kedu-logistics': ['Kedu Logistics | Vehicle Quotes & Transport Requests', 'Request current KES quotes for tractor with trailer, Isuzu FRR, tuk-tuk and double-cabin transport. Rates and availability require confirmation; representative vehicle images are stock photos. No online payment or confirmed booking is provided.'],
   'kedu-warehouses': ['Kedu Warehouses', 'Kedu Warehouses is a named portfolio line for storage, warehousing and distribution.'],
   'kedu-rides': ['Kedu Rides mobility concept', 'Preview the Kedu Rides local and scheduled Taita Taveta journey concept. Routes, vehicles, fares and bookings are illustrative; no live ride service or payment is active.'],
   'kedu-safaris': ['Kedu Safaris', 'Kedu Safaris is a named tourism portfolio line; itineraries and bookings should be confirmed with Kedu.'],

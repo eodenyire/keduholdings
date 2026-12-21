@@ -1,0 +1,88 @@
+.logisticsPage{color:var(--ink)}
+.intro{padding:73px 0 36px;background:#fff}
+.introKicker,.sectionEyebrow{display:flex;align-items:center;gap:9px;color:#9a7740;font-size:9px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.introKicker>span{width:22px;height:1px;background:var(--gold)}
+.introGrid{display:flex;align-items:flex-end;justify-content:space-between;gap:36px;margin-top:18px}
+.introGrid h2,.sectionHeading h2,.requestIntro h2{max-width:710px;margin:0;color:var(--navy);font:600 clamp(32px,4.1vw,48px)/1.12 var(--display);letter-spacing:-.055em}
+.introGrid p,.sectionHeading>p,.requestIntro>p{max-width:650px;margin:16px 0 0;color:var(--muted);font-size:13px;line-height:1.8}
+.phoneLink{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;border-left:1px solid var(--line);padding:4px 0 4px 19px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.phoneLink span{color:var(--navy);font:700 16px var(--display);letter-spacing:0;text-transform:none}
+.imageNote{display:flex;align-items:center;gap:8px;margin:24px 0 0;padding:11px 13px;background:#f5f6f7;color:#74818d;font-size:10px;line-height:1.55}
+.imageNote svg{flex:0 0 auto;color:#9a7740}
+.fleetSection{padding:47px 0 86px;background:#f7f8f9}
+.sectionHeading{display:flex;align-items:flex-end;justify-content:space-between;gap:35px;margin-bottom:27px}
+.sectionHeading h2{font-size:clamp(27px,3.2vw,38px);margin-top:12px}
+.sectionHeading>p{max-width:350px;margin:0}
+.vehicleGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vehicleCard{min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #e4e9ed;box-shadow:0 8px 24px rgba(16,45,80,.035)}
+.vehiclePhoto{height:174px;position:relative;overflow:hidden;background:#e2e7ea}
+.vehiclePhoto img{object-fit:cover;transition:transform .35s}
+.vehicleCard:hover .vehiclePhoto img{transform:scale(1.035)}
+.vehiclePhoto>span{position:absolute;left:10px;bottom:10px;padding:6px 8px;background:rgba(9,29,51,.78);color:#fff;font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+.vehicleBody{display:flex;flex:1;flex-direction:column;padding:18px 18px 19px}
+.vehicleCategory{color:#9a7740;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.vehicleBody h3{margin:9px 0 8px;color:var(--navy);font:700 18px/1.25 var(--display);letter-spacing:-.03em}
+.vehicleBody p{margin:0 0 17px;color:var(--muted);font-size:10px;line-height:1.7}
+.vehicleLink,.tableLink,.directWhatsApp{display:inline-flex;align-items:center;gap:7px;color:var(--navy);font-size:10px;font-weight:800}
+.vehicleLink{margin-top:auto;padding-top:12px;border-top:1px solid #edf0f2}
+.vehicleLink svg,.tableLink svg,.directWhatsApp svg{color:#a17f49}
+.rateSection{padding:90px 0;background:#fff}
+.rateSection .sectionHeading{margin-bottom:25px}
+.tableFrame{width:100%;overflow-x:auto;border:1px solid var(--line);background:#fff;outline-offset:3px}
+.rateTable{width:100%;min-width:740px;border-collapse:collapse;text-align:left}
+.rateTable thead{background:var(--navy);color:#fff}
+.rateTable th,.rateTable td{padding:15px 17px;border-bottom:1px solid #e8edf0;font-size:11px;line-height:1.5;vertical-align:middle}
+.rateTable thead th{font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+.rateTable tbody th{font-weight:500}
+.rateTable tbody tr:last-child th,.rateTable tbody tr:last-child td{border-bottom:0}
+.tableVehicle,.tableCategory,.tableSubtext{display:block}
+.tableVehicle{color:var(--navy);font-size:12px;font-weight:800}
+.tableCategory,.tableSubtext{margin-top:3px;color:#85919c;font-size:9px}
+.quoteRequired{display:inline-block;color:#916d32;font-size:11px}
+.tableLink{white-space:nowrap}
+.rateFootnote{display:flex;align-items:flex-start;gap:8px;margin:15px 0 0;color:#76838e;font-size:10px;line-height:1.65}
+.rateFootnote svg{flex:0 0 auto;margin-top:1px;color:#9a7740}
+.workflowSection{padding:86px 0;background:#f5f7f8}
+.workflowSection .sectionHeading{margin-bottom:30px}
+.workflowGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #e1e7eb;background:#fff}
+.workflowCard{min-height:230px;padding:23px 20px;border-right:1px solid #e7ecef}
+.workflowCard:last-child{border-right:0}
+.workflowTop{display:flex;align-items:center;justify-content:space-between;color:#a17f49}
+.workflowTop>span{color:#9aa6b0;font:700 10px var(--display)}
+.workflowCard h3{margin:25px 0 9px;color:var(--navy);font:700 16px/1.35 var(--display);letter-spacing:-.025em}
+.workflowCard p{margin:0;color:var(--muted);font-size:10px;line-height:1.72}
+.requestSection{padding:95px 0 105px;background:#fff}
+.requestGrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:74px;align-items:start}
+.requestIntro{position:sticky;top:25px}
+.requestIntro h2{margin-top:13px;font-size:clamp(33px,4vw,45px)}
+.requestIntro>p{margin-top:16px}
+.requestNotice{display:flex;gap:12px;margin-top:24px;padding:16px;background:#f4f6f7;color:#5f6f7c}
+.requestNotice svg{flex:0 0 auto;color:#9a7740}
+.requestNotice p{margin:0;font-size:10px;line-height:1.7}
+.requestNotice strong{color:var(--navy)}
+.directWhatsApp{margin-top:20px;border-bottom:1px solid var(--gold);padding-bottom:7px}
+.requestForm{padding:29px 30px 25px;border:1px solid var(--line);box-shadow:0 14px 42px rgba(16,45,80,.055);background:#fff}
+.formHeading{display:flex;align-items:center;gap:12px;margin-bottom:23px;padding-bottom:19px;border-bottom:1px solid #e8edf0}
+.formHeading>span{width:39px;height:39px;display:grid;place-items:center;background:#f5f1e8;color:#9a7740}
+.formHeading h3{margin:0;color:var(--navy);font:700 19px var(--display);letter-spacing:-.03em}
+.formHeading p{margin:4px 0 0;color:#87939d;font-size:9px}
+.requestForm label{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;color:#3f5263;font-size:10px;font-weight:700}
+.requestForm input:not([type=checkbox]),.requestForm select,.requestForm textarea{width:100%;min-height:42px;border:1px solid #dce3e9;border-radius:0;padding:10px 11px;background:#fff;color:var(--ink);font:400 11px 'DM Sans',Arial,sans-serif;outline:none;transition:border .2s,box-shadow .2s}
+.requestForm textarea{min-height:84px;resize:vertical;line-height:1.55}
+.requestForm input:focus,.requestForm select:focus,.requestForm textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,161,90,.14)}
+.requestForm input::placeholder,.requestForm textarea::placeholder{color:#a3adb6}
+.formTwo{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.requestForm .acknowledgement{flex-direction:row;align-items:flex-start;gap:10px;margin:17px 0;color:#687784;font-size:9px;line-height:1.65;font-weight:500}
+.acknowledgement input{width:15px;height:15px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--navy)}
+.submitButton{display:flex;width:100%;min-height:47px;align-items:center;justify-content:center;gap:10px;border:0;background:var(--navy);color:#fff;font-size:11px;font-weight:800;transition:background .2s,transform .2s}
+.submitButton:hover{background:#1c416b;transform:translateY(-1px)}
+.submitButton:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.formFinePrint{margin:12px 0 0;color:#8a97a2;font-size:8px;line-height:1.6}
+.successMessage,.errorMessage{display:flex;align-items:flex-start;gap:7px;margin:12px 0 0;font-size:10px;line-height:1.6}
+.successMessage{color:#27745d}
+.successMessage svg{flex:0 0 auto;margin-top:1px}
+.errorMessage{color:#a33b32}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1050px){.vehicleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.vehiclePhoto{height:205px}.workflowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.workflowCard:nth-child(2){border-right:0}.workflowCard:nth-child(-n+2){border-bottom:1px solid #e7ecef}.requestGrid{gap:42px}}
+@media(max-width:760px){.intro{padding:55px 0 28px}.introGrid{align-items:flex-start;flex-direction:column;gap:19px}.introGrid h2{font-size:36px}.introGrid p,.sectionHeading>p,.requestIntro>p{font-size:12px}.phoneLink{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.imageNote{align-items:flex-start}.fleetSection,.rateSection,.workflowSection,.requestSection{padding:70px 0}.sectionHeading{align-items:flex-start;flex-direction:column;gap:12px}.sectionHeading h2{font-size:31px}.vehiclePhoto{height:175px}.vehicleBody{padding:16px}.workflowCard{min-height:unset;padding:20px 17px}.workflowCard h3{margin:18px 0 8px}.requestGrid{grid-template-columns:1fr;gap:31px}.requestIntro{position:static}.requestForm{padding:23px 19px 20px}}
+@media(max-width:480px){.vehicleGrid{grid-template-columns:1fr;gap:12px}.vehiclePhoto{height:210px}.vehicleBody h3{font-size:19px}.workflowGrid{grid-template-columns:1fr}.workflowCard,.workflowCard:nth-child(2){border-right:0;border-bottom:1px solid #e7ecef}.workflowCard:last-child{border-bottom:0}.formTwo{grid-template-columns:1fr;gap:0}.requestForm{padding:20px 15px}.requestForm label{font-size:9px}.introGrid h2{font-size:33px}.sectionHeading h2{font-size:28px}}

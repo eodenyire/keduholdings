@@ -137,7 +137,7 @@ const divisionPricing = {
   '04': 'Assessments are scoped engagements; ongoing monitoring or protection is priced under a recurring agreement.',
   '05': 'Data implementation is quoted by sources and deliverables; ongoing platform management may be recurring.',
   '06': 'Site survey, equipment and installation are quoted; monitoring and support can be recurring.',
-  '07': 'Approved website packages may have fixed rates; custom sites, portals and ongoing renewals are quoted separately.',
+  '07': 'Custom sites, portals and renewals use written quotes; any fixed-price package must show its approved KES price and inclusions.',
   '08': 'Monthly or annual support plans are quoted by users, devices, locations and agreed service levels.',
   '09': 'Approved workshops or assessments may use a fixed fee; advisory and transformation work is scoped.',
   '10': 'Training is quoted by cohort or session after confirming topics, participant count, duration and format.',
@@ -188,6 +188,19 @@ const commercialOffers = [
     ],
     pricing: 'Itemised quote for equipment and agreed installation or support. Consumer electronics remain under Kedu Electronics.',
   },
+];
+
+const revenueModels = [
+  { name: 'Fixed-price projects', detail: 'Website or mobile application packages with a defined scope and displayed approved KES price.' },
+  { name: 'Custom quotations', detail: 'Enterprise platforms and integrations priced in a written proposal after discovery.' },
+  { name: 'Monthly subscriptions', detail: 'Hosting, software access and managed IT with clear limits and service terms.' },
+  { name: 'Annual subscriptions', detail: 'Software licences and support with stated renewal terms.' },
+  { name: 'Retainer contracts', detail: 'Ongoing development and technical advisory with defined capacity.' },
+  { name: 'Usage-based billing', detail: 'API, cloud and AI usage with disclosed units, rates and limits.' },
+  { name: 'Hardware margins', detail: 'Equipment itemised separately from installation and support.' },
+  { name: 'Training fees', detail: 'Corporate and individual training priced by cohort or session.' },
+  { name: 'Support contracts', detail: 'Application and infrastructure maintenance under agreed service levels.' },
+  { name: 'Implementation fees', detail: 'ERP, CRM and cloud deployment tied to agreed deliverables.' },
 ];
 
 const productOpportunities = [
@@ -273,8 +286,9 @@ export default function KeduTechnologiesExperience() {
             <div>
               <span className={styles.eyebrow}><i /> Kedu Technologies · service catalogue</span>
               <h2 id="tech-services-title">Engineering technology.<br />Enabling possibilities.</h2>
+              <a className={styles.portalPlanLink} href="#tech-client-portal">Client portal · planned <ArrowRight size={14} /></a>
             </div>
-            <p>Software, AI, data, cloud, infrastructure and digital transformation solutions for individuals, businesses and institutions. Service availability, scope, delivery plan and support terms are confirmed for each engagement.</p>
+            <p>We take on work after discovery confirms technical fit, scope and delivery capacity. Customers receive an agreed plan, pricing model, timeline and support terms before commitment.</p>
           </div>
           <div className={styles.audienceStrip}>
             <div className={styles.audienceLabel}><Building2 size={17} /><strong>Who we work with</strong></div>
@@ -315,7 +329,21 @@ export default function KeduTechnologiesExperience() {
               </article>
             ))}
           </div>
-          <p className={styles.commercialNote}>Fixed prices apply only to approved packages. Custom work uses a written quote. Subscriptions state their term and service limits. Hardware, installation and support are itemised as agreed. This page does not take payment or confirm an order.</p>
+          <div className={styles.revenueSection}>
+            <div className={styles.revenueIntro}>
+              <h3>Know the pricing model before you commit.</h3>
+              <p>Each offer must state how it is priced, what is included and what terms apply. Complex enterprise work uses a written quotation.</p>
+            </div>
+            <div className={styles.revenueGrid}>
+              {revenueModels.map(({ name, detail }) => (
+                <article className={styles.revenueCard} key={name}>
+                  <h4>{name}</h4>
+                  <p>{detail}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+          <p className={styles.commercialNote}>This page does not currently list a fixed-price package. When a package is approved, its exact KES price and inclusions must be shown before acceptance. Enterprise work uses written quotes; subscriptions state their fees, term, limits and renewals. This page does not take payment or confirm an order.</p>
           <a className={styles.brochureLink} href="/files/kedu-technologies-corporate-brochure.pdf" target="_blank" rel="noopener noreferrer"><span>Download the Kedu Technologies corporate brochure</span><ArrowUpRight size={17} /></a>
         </div>
       </section>
@@ -352,6 +380,16 @@ export default function KeduTechnologiesExperience() {
               <span>{step.number}</span><h3>{step.title}</h3><p>{step.text}</p>
             </article>)}
           </div>
+          <aside className={styles.clientPortalNotice} id="tech-client-portal" aria-labelledby="tech-client-portal-title">
+            <div>
+              <span className={styles.eyebrow}><i /> Client portal · planned</span>
+              <h3 id="tech-client-portal-title">A separate workspace for every project.</h3>
+            </div>
+            <div>
+              <p>When launched, each project workspace will give authorised participants access to milestones, documents, approvals, financial records and project communication. The client portal is a later phase and is not live yet. Enquiries are open without an account.</p>
+              <a href="#tech-contact">Submit an enquiry without an account <ArrowRight size={15} /></a>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -359,7 +397,7 @@ export default function KeduTechnologiesExperience() {
         <div className="wrap">
           <div className={styles.separationPanel}>
             <div className={styles.separationIcon}><Database size={20} /></div>
-            <div><span className={styles.eyebrow}><i /> A Kedu Holdings business</span><h2>One group. A distinct venture.</h2><p>Kedu Technologies is Kedu Holdings’ technology, software and digital solutions business and can build or operate internal Kedu platforms such as Kedu OS. Those internal tools are distinct from this public service catalogue and are not presented here as client portals. Quadritech remains a separate technology venture; it is not another name for Kedu Technologies.</p></div>
+            <div><span className={styles.eyebrow}><i /> A Kedu Holdings business</span><h2>One group. A distinct venture.</h2><p>Kedu Technologies is the technology business of Kedu Holdings and is intended to manage its own operations through Kedu OS as the internal platform is developed. Kedu OS is an internal-first roadmap, not a production system or the customer portal. Quadritech remains a separate technology venture; it is not another name for Kedu Technologies.</p></div>
           </div>
         </div>
       </section>

@@ -13,8 +13,8 @@ The portal is for Kedu Technologies customers. It is not Kedu OS, the internal E
 Visitors should be able to:
 
 - Browse all ten service divisions and their detailed service pages.
-- Browse ready-to-buy products, professional services, subscriptions and business technology procurement.
-- Review approved fixed prices, starting prices or quote-based pricing, plus package inclusions and terms.
+- Browse only products that have passed release-readiness checks, plus professional services, subscriptions and business technology procurement.
+- See the applicable revenue model before committing. Show the exact approved price and inclusions for fixed-price packages; use a written quotation for complex enterprise work.
 - Explore verified projects, industry solutions, technology capabilities, approved testimonials and company information.
 - Read public guides and documentation, check published availability, request a quote or consultation, and reach public support.
 - Submit a requirements brief without creating an account.
@@ -73,6 +73,45 @@ Kedu OS should begin as Kedu Technologies' flagship internal platform for Kedu H
 
 A proposed product may be shown in a roadmap with its status. It may be listed as available for purchase only after it is built, tested, documented, supported, priced, assigned an accountable support team and approved for customer use. Product pages must state the supported features, deployment model, service terms, limits and support path. Do not accept an order, subscription or payment for a product that has not passed these gates.
 
+## Revenue models and price transparency
+
+Kedu Technologies may use the following commercial models. Every offer must name its model, price basis, inclusions and relevant term before the customer accepts a proposal, subscription or order.
+
+| Revenue model | Example |
+| --- | --- |
+| Fixed-price projects | Website or mobile application packages with a defined scope and displayed approved price. |
+| Custom quotations | Enterprise platforms, integrations and work whose scope depends on discovery. |
+| Monthly subscriptions | Hosting, software access and managed IT. |
+| Annual subscriptions | Software licences and support agreements. |
+| Retainer contracts | Ongoing development and technical advisory capacity. |
+| Usage-based billing | API calls, cloud consumption or AI service usage. |
+| Hardware margins | Business technology procurement, with equipment and services itemised. |
+| Training fees | Corporate and individual training priced by cohort or session. |
+| Support contracts | Application and infrastructure maintenance under agreed service levels. |
+| Implementation fees | ERP, CRM and cloud deployment against stated deliverables. |
+
+Publish an exact KES amount and package inclusions whenever a fixed-price offer is listed. Do not publish placeholders or invented prices. Complex enterprise work should use a written quotation. Subscription and usage-based offers must disclose billing frequency, units, limits and renewal terms before acceptance.
+
+## Internal Kedu Technologies workspace in Kedu OS
+
+Kedu Technologies is intended to manage its own operations through Kedu OS. Kedu OS should begin as an internal Kedu Holdings platform, with the technology business among its first internal users. This is a future internal operating workspace, not a claim that the current public demo is production-ready. It is also separate from the customer portal.
+
+| Internal domain | Planned capabilities |
+| --- | --- |
+| Sales and commercial management | Leads, opportunities, enquiries, proposals, quotations, contracts, renewals, revenue pipeline and customer acquisition. |
+| Project management | Projects, deliverables, team allocation, sprints, deadlines, milestones, budgets, time tracking, change requests and quality assurance. |
+| Technical operations | Application environments, deployment pipelines, infrastructure assets, cloud costs, availability, security incidents, backup and recovery, and support tickets. |
+| Financial management | Project income, operating expenses, receivables, payables, staff and contractor costs, subscription revenue and project profitability. |
+| People management | Roles, skills, certifications, training and performance records for engineers, consultants, designers, project managers and support staff. |
+
+Enforce staff roles and least-privilege access across these domains. Keep internal financial margins, staff records, credentials, security incidents and internal notes out of customer workspaces. Any integration with existing ERP, Slack, communication or timekeeping tools requires a separate data-flow, permission and security review.
+
+## Website brand and customer portal presentation
+
+The public experience should use blue, white and deep navy, with clear service categories and separate presentations for products, projects and recurring services. It should use dedicated product and solution pages, strong enquiry and consultation actions, responsive desktop and mobile layouts, and technical articles or case studies only when their content is verified.
+
+Show a customer-portal entry point with a clear planned status until authenticated client workspaces are deployed. Do not direct customers to an internal Kedu OS login as though it were their project portal. Until then, visitors must be able to submit an enquiry without signing in. Present delivery process, project evidence and supported capabilities plainly; do not imply every listed capability or proposed product is available on demand.
+
 ## Project delivery lifecycle
 
 1. **Lead and enquiry:** the prospect describes the business problem and receives a reference.
@@ -90,7 +129,7 @@ The portal should preserve an audit trail for material changes and approvals. A 
 
 ### Phase 1 — Public enquiry capture and reference
 
-**Implemented in this release:** a validated public form, explicit consent, Supabase persistence, a generated enquiry reference and a customer confirmation. Anonymous visitors receive no direct database read or update access. A narrow database function accepts the enquiry and returns only its reference.
+**Live in production:** a validated public form, explicit consent, Supabase persistence, a generated enquiry reference and a customer confirmation. Anonymous visitors receive no direct database read or update access. A narrow database function accepts the enquiry and returns only its reference.
 
 **Interim operations:** authorised Kedu administrators can review stored leads through the Supabase project dashboard. There is no staff inbox, assignment workflow, email/Slack alert, client login or public reference lookup in Phase 1. The next phase adds a staff-facing lead queue so follow-up does not depend on manually inspecting the database.
 
@@ -109,6 +148,10 @@ Add versioned proposal review, approval evidence, contract records and project f
 ### Phase 5 — Managed services and operational integrations
 
 Add eligible hosting and domain controls, application access links, licence renewals, public service-status notices and expanded support operations. Any connection to Kedu ERP, Slack, staff timekeeping or other internal systems requires a separate data-flow and permission review. None is part of this implementation.
+
+### Phase 6 — Internal Kedu OS operating workspace
+
+Build Kedu OS for internal Kedu Holdings operations, with Kedu Technologies as an early internal user. Use the internal workspace to manage its commercial pipeline, project delivery, technical operations, finances and people records. Treat this as a separate staff system from the customer portal. Stabilise and support internal modules before considering any module for external sale under the product-release gates.
 
 ## Phase 1 data and access rules
 

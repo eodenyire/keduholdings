@@ -74,6 +74,9 @@ function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setOpen(false);
+  const isTechnologiesPage = pathname.startsWith('/businesses/kedu-technologies');
+  const portalHref = isTechnologiesPage ? '#tech-client-portal' : '/os/login';
+  const portalLabel = isTechnologiesPage ? 'Client portal · planned' : 'Portal sign in';
   return <>
     <div className="topline"><div className="wrap topline-inner"><span>ROOTED IN TAITA. BUILDING FOR WHAT’S NEXT.</span><a href={`tel:+${whatsappNumber}`}><Phone size={13} /> <span>Call Kedu</span></a></div></div>
     <header className="site-header">
@@ -84,9 +87,9 @@ function SiteHeader() {
         </Link>
         <nav className={`main-nav ${open ? 'nav-open' : ''}`} aria-label="Main navigation">
           {navItems.map(item => <Link key={item.to} href={item.to} className={(item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)) ? 'active' : ''} onClick={close}>{item.label}</Link>)}
-          <Link className="nav-mobile-cta" href="/os/login" onClick={close}>Portal sign in <ArrowUpRight size={16} /></Link>
+          <Link className="nav-mobile-cta" href={portalHref} onClick={close}>{portalLabel} <ArrowUpRight size={16} /></Link>
         </nav>
-        <Link className="button button-navy header-cta" href="/os/login">Portal sign in <ArrowUpRight size={16} /></Link>
+        <Link className="button button-navy header-cta" href={portalHref}>{portalLabel} <ArrowUpRight size={16} /></Link>
         <button className="menu-toggle" type="button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
     </header>

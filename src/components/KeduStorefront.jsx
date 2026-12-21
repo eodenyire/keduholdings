@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowRight, CalendarDays, CheckCircle2, CircleUserRound, Home, MapPin, MessageCircle, Minus, Package, Plus, ShieldCheck, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, CircleUserRound, Home, MapPin, MessageCircle, Minus, Package, Plus, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
 import styles from './KeduStorefront.module.css';
 
 const STORES = {
@@ -32,6 +32,20 @@ const STORES = {
       { id: 'demo-roofing-sheet', title: 'Demo corrugated roofing sheet', category: 'ROOFING', subtitle: 'Fictional sample sheet · 2.5 m × 0.85 m · 30 gauge', unitLabel: 'sheet', details: 'Illustrative sheet size and gauge only · coating, coverage, supplier and performance are not specified.', price: 980, stock: 90, bulkPriceTiers: [{ minQuantity: 12, unitPrice: 920 }], image: '/images/hardware-demo-roofing.webp', imageAlt: 'Generated illustrative stack of unbranded corrugated roofing sheets' },
       { id: 'demo-concrete-block', title: 'Demo hollow concrete block', category: 'MASONRY', subtitle: 'Fictional sample block · 6 inch · sold per piece', unitLabel: 'piece', details: 'Illustrative masonry dimensions only · strength, curing and suitability are not certified or implied.', price: 110, stock: 600, bulkPriceTiers: [{ minQuantity: 50, unitPrice: 98 }], image: '/images/hardware-demo-blocks.webp', imageAlt: 'Generated illustrative hollow concrete blocks beside a blank binding-wire coil' },
       { id: 'demo-binding-wire', title: 'Demo galvanised binding wire', category: 'MASONRY', subtitle: 'Fictional sample coil · 25 kg', unitLabel: 'coil', details: 'Illustrative wire listing only · coating, diameter and source are not certified or implied.', price: 3800, stock: 35, bulkPriceTiers: [{ minQuantity: 5, unitPrice: 3500 }], image: '/images/hardware-demo-blocks.webp', imageAlt: 'Generated illustrative unbranded coil of binding wire' },
+    ],
+  },
+  'kedu-electronics': {
+    kind: 'electronics',
+    eyebrow: 'DEMO ELECTRONICS CATALOGUE',
+    title: 'Consumer electronics for everyday use',
+    intro: 'Explore fictional sample devices with illustrative specifications, accessories, colour options, stock, and warranty examples. Sign in to try the browser-only cart, Kedu Logistics tracking journey, and simulated checkout.',
+    action: 'Sign in to add to demo cart',
+    image: '/images/electronics-demo-showroom.webp',
+    entries: [
+      { id: 'demo-smartphone', title: 'Demo 6.6-inch 4G smartphone', category: 'SMARTPHONES', subtitle: 'Fictional sample · 128 GB storage · 6 GB memory', brand: 'Kedu Demo Series · invented example brand', details: 'Illustrative everyday smartphone listing with a large FHD+ display, 50 MP main-camera example and USB-C charging. No real handset model is represented.', price: 18990, stock: 14, warranty: 'Illustrative 12-month sample warranty; not a Kedu commitment.', accessories: 'Demo box contents: USB-C cable, sample charger, clear case and quick-start sheet.', specifications: ['6.6-inch FHD+ display · sample specification', '4G LTE · dual SIM sample configuration', '6 GB RAM · 128 GB storage', '50 MP main camera · illustrative spec', '5,000 mAh battery · USB-C'], colours: ['Graphite', 'Glacier silver', 'Forest green'], gallery: [{ label: 'Front view', image: '/images/electronics-demo-smartphone-front.webp', colour: 'Graphite' }], image: '/images/electronics-demo-smartphone-front.webp', imageAlt: 'Generated unbranded illustrative smartphone, front view' },
+      { id: 'demo-laptop', title: 'Demo 14-inch student laptop', category: 'LAPTOPS', subtitle: 'Fictional sample · 512 GB SSD · 8 GB memory', brand: 'Kedu Demo Series · invented example brand', details: 'Illustrative compact notebook example for office work, study and browsing. Actual processor generation, battery life and software support are not specified.', price: 64900, stock: 7, warranty: 'Illustrative 12-month sample warranty; not a Kedu commitment.', accessories: 'Sample inclusions: USB-C charger and basic sleeve. Mouse and software sold separately in the fictional demo.', specifications: ['14-inch FHD display · sample specification', '8 GB memory · 512 GB NVMe SSD', 'Wi-Fi 6 · Bluetooth sample feature set', 'USB-C, 2 × USB-A, HDMI and audio port', 'Silver demo finish · no exact manufacturer model'], colours: ['Silver', 'Graphite'], gallery: [{ label: 'Open front view', image: '/images/electronics-demo-laptop-front.webp', colour: 'Silver' }], image: '/images/electronics-demo-laptop-front.webp', imageAlt: 'Generated unbranded illustrative open silver laptop' },
+      { id: 'demo-smart-tv', title: 'Demo 43-inch 4K smart television', category: 'TV & HOME ENTERTAINMENT', subtitle: 'Fictional sample · UHD display · Wi-Fi', brand: 'Kedu Demo Series · invented example brand', details: 'Illustrative slim-bezel television listing with a sample 4K panel and smart streaming functions. Apps, broadcast compatibility and refresh rate are not guaranteed.', price: 42900, stock: 5, warranty: 'Illustrative 24-month sample warranty; not a Kedu commitment.', accessories: 'Sample inclusions: remote control, two feet, power cable and setup leaflet. Wall mount is shown as an optional accessory example.', specifications: ['43-inch LED panel · 3,840 × 2,160 sample resolution', 'Sample HDR support · exact formats not verified', 'Dual-band Wi-Fi · Bluetooth sample feature', '3 × HDMI · 2 × USB · optical audio', 'Approximate demo dimensions: 96 × 56 cm without feet'], colours: ['Black bezel'], gallery: [{ label: 'Front view', image: '/images/electronics-demo-tv-front.webp', colour: 'Black bezel' }], image: '/images/electronics-demo-tv-front.webp', imageAlt: 'Generated unbranded illustrative 43-inch television, front view' },
+      { id: 'demo-earbuds', title: 'Demo true-wireless earbuds', category: 'AUDIO', subtitle: 'Fictional sample · Bluetooth · charging case', brand: 'Kedu Demo Series · invented example brand', details: 'Illustrative pocket-sized wireless audio product with a compact case and touch controls. Battery duration and microphone performance are sample claims only.', price: 4850, stock: 22, warranty: 'Illustrative 6-month sample warranty; not a Kedu commitment.', accessories: 'Sample inclusions: charging case, USB-C cable and three sizes of silicone ear tips.', specifications: ['Bluetooth 5.3 sample specification', 'Up to 5 hours playback per charge · illustrative', 'USB-C case · sample total 24-hour listening claim', 'Touch controls · call microphone example', 'White sample finish · water-resistance rating not stated'], colours: ['White', 'Graphite'], gallery: [{ label: 'Front view', image: '/images/electronics-demo-earbuds-front.webp', colour: 'White' }], image: '/images/electronics-demo-earbuds-front.webp', imageAlt: 'Generated unbranded illustrative white wireless earbuds and open charging case' },
     ],
   },
   'kedu-general-shop': {
@@ -101,7 +115,7 @@ function daysBetween(start, end) {
 
 export default function KeduStorefront({ businessSlug, businessName }) {
   const store = STORES[businessSlug];
-  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop' || store?.kind === 'hardware';
+  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop' || store?.kind === 'hardware' || store?.kind === 'electronics';
   const [customer, setCustomer] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -122,6 +136,9 @@ export default function KeduStorefront({ businessSlug, businessName }) {
   const [notice, setNotice] = useState('');
   const [receipt, setReceipt] = useState(null);
   const [history, setHistory] = useState([]);
+  const [selectedColours, setSelectedColours] = useState({});
+  const [trackingOrder, setTrackingOrder] = useState(null);
+  const [trackingInput, setTrackingInput] = useState('');
 
   const total = useMemo(() => cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0), [cart]);
   const stayNights = daysBetween(checkIn, checkOut);
@@ -172,7 +189,8 @@ export default function KeduStorefront({ businessSlug, businessName }) {
         detail: `Sample reservation deposit; sample listing price ${formatKes(entry.price)}. This does not reserve property.`,
       };
     }
-    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, listPrice: entry.price, bulkPriceTiers: entry.bulkPriceTiers || [], unitLabel: entry.unitLabel || '', maxQuantity: entry.stock || null, detail: entry.subtitle };
+    const colour = selectedColours[entry.id] || entry.colours?.[0];
+    return { id: entry.id, itemId: entry.id, name: entry.title, quantity: 1, unitPrice: entry.price, listPrice: entry.price, bulkPriceTiers: entry.bulkPriceTiers || [], unitLabel: entry.unitLabel || '', maxQuantity: entry.stock || null, detail: [entry.subtitle, colour && `demo colour: ${colour}`].filter(Boolean).join(' · ') };
   }
 
   function priceForQuantity(entry, quantity) {
@@ -289,6 +307,29 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     }));
   }
 
+  function lookupDemoTracking(event) {
+    event.preventDefault();
+    const query = trackingInput.trim().toUpperCase();
+    const match = history.find((item) => item.trackingNumber?.toUpperCase() === query || item.reference?.toUpperCase() === query);
+    if (!match) {
+      setTrackingOrder(null);
+      setError('No matching Electronics demo reference was found in this browser. Complete a sample checkout first, or use its saved tracking code.');
+      return;
+    }
+    setTrackingOrder(match);
+    setError('');
+    setNotice('Showing a fictional Kedu Logistics tracking journey stored in this browser only.');
+  }
+
+  function advanceDemoTracking() {
+    if (!trackingOrder || trackingOrder.trackingStep >= 4) return;
+    const updatedOrder = { ...trackingOrder, trackingStep: trackingOrder.trackingStep + 1 };
+    const updatedHistory = history.map((item) => item.reference === updatedOrder.reference ? updatedOrder : item);
+    setTrackingOrder(updatedOrder);
+    setHistory(updatedHistory);
+    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory)); } catch { /* Demo progress remains available in memory. */ }
+  }
+
   async function simulatePayment(event) {
     event.preventDefault();
     if (!cart.length || (isGoodsStore && fulfilment === 'delivery' && !demoAddress.trim())) {
@@ -299,10 +340,11 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     setError('');
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     const reference = `KD-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
-    const deliveryCharge = store.kind === 'hardware' && fulfilment === 'delivery' ? 450 : 0;
-    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : store.kind === 'general-shop' ? 'General Shop order simulation' : 'hardware order simulation';
+    const deliveryCharge = fulfilment === 'delivery' ? store.kind === 'hardware' ? 450 : store.kind === 'electronics' ? 350 : 0 : 0;
+    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : store.kind === 'general-shop' ? 'General Shop order simulation' : store.kind === 'electronics' ? 'Electronics order simulation' : 'hardware order simulation';
     const demoReceipt = {
       reference,
+      ...(store.kind === 'electronics' ? { trackingNumber: `KD-LOG-DEMO-${Date.now().toString(36).slice(-5).toUpperCase()}`, trackingStep: 0 } : {}),
       business: businessName,
       summary: cart.map((line) => `${line.name} × ${line.quantity}`).join(', '),
       total: total + deliveryCharge,
@@ -312,11 +354,12 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     const updatedHistory = [demoReceipt, ...history].slice(0, 4);
     setHistory(updatedHistory);
     try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory)); } catch { /* Demo history remains in memory for this view. */ }
+    if (store.kind === 'electronics') setTrackingOrder(demoReceipt);
     setReceipt(demoReceipt);
     setCart([]);
     setDemoAddress('');
     setCheckoutOpen(false);
-    setNotice('Simulation finished. No order, booking or payment was created.');
+    setNotice(store.kind === 'electronics' ? 'Checkout simulation finished. A fictional Kedu Logistics tracking journey is ready; no real order, delivery or payment was created.' : 'Simulation finished. No order, booking or payment was created.');
     setBusy(false);
   }
 
@@ -324,7 +367,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
   const quoteCount = Math.min(10000, Math.max(1, Math.floor(Number(quoteQuantity) || 1)));
   const quoteUnitPrice = quoteEntry ? priceForQuantity(quoteEntry, quoteCount) : 0;
   const quoteTotal = quoteUnitPrice * quoteCount;
-  const demoDeliveryCharge = store.kind === 'hardware' && fulfilment === 'delivery' ? 450 : 0;
+  const demoDeliveryCharge = fulfilment === 'delivery' ? store.kind === 'hardware' ? 450 : store.kind === 'electronics' ? 350 : 0 : 0;
   const checkoutTotal = total + demoDeliveryCharge;
 
   return <section className={styles.section} id="demo-storefront" aria-labelledby="storefront-title">
@@ -346,6 +389,8 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {notice && <p className={styles.notice} role="status"><CheckCircle2 size={16} />{notice}</p>}
       {error && !loginOpen && !checkoutOpen && !quoteEntry && <p className={styles.error} role="alert">{error}</p>}
 
+      {store.kind === 'electronics' && <div className={styles.electronicsIntroNote}><strong>Illustrative product data</strong><span>Fictional specifications, sample KES prices, example colours and warranty/accessory notes are for prototype testing only. Each product has one generated representative image: the colour swatch changes the sample order description, not the photo, and alternate angle/colour photos are not available in this demo.</span><a href="#electronics-order-tracking">Track a demo order <ArrowRight size={14} /></a></div>}
+
       {store.kind === 'stay' && <div className={styles.bookingBar}>
         <div className={styles.bookingField}><CalendarDays size={17} /><label>Check in<input type="date" value={checkIn} min={dateOffset(0)} onChange={(event) => setCheckIn(event.target.value)} /></label></div>
         <div className={styles.bookingField}><CalendarDays size={17} /><label>Check out<input type="date" value={checkOut} min={checkIn || dateOffset(0)} onChange={(event) => setCheckOut(event.target.value)} /></label></div>
@@ -356,13 +401,30 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       <div className={styles.storeGrid}>
         <div className={styles.listingGrid}>
           {store.entries.map((entry) => <article className={styles.listingCard} key={entry.id}>
-            <div className={styles.visual}><Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
+            <div className={`${styles.visual} ${store.kind === 'electronics' ? styles.visualElectronics : ''}`}><Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
             <div className={styles.listingCopy}>
-              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' || store.kind === 'hardware' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
+              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' || store.kind === 'hardware' || store.kind === 'electronics' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
               <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
+              {store.kind === 'electronics' && <p className={styles.brandNote}>Sample brand: {entry.brand}</p>}
               {entry.location && <p className={styles.location}><MapPin size={14} />{entry.location}</p>}
               <p className={styles.details}>{entry.details}</p>
-              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'hardware' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample {entry.unitLabel}{entry.stock === 1 ? '' : 's'} · not actual availability</p> : null}
+              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'hardware' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample {entry.unitLabel}{entry.stock === 1 ? '' : 's'} · not actual availability</p> : store.kind === 'electronics' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : null}
+              {store.kind === 'electronics' && <>
+                <div className={styles.colourPicker}>
+                  <span>Sample colour options</span>
+                  <div>{entry.colours.map((colour) => <button
+                    key={colour}
+                    type="button"
+                    className={`${styles.colourSwatch} ${((selectedColours[entry.id] || entry.colours[0]) === colour) ? styles.colourSwatchSelected : ''}`}
+                    style={{ backgroundColor: colour.toLowerCase().includes('green') ? '#496f58' : colour.toLowerCase().includes('silver') ? '#c3cbd0' : colour.toLowerCase().includes('graphite') || colour.toLowerCase().includes('black') ? '#343d46' : '#f5f5f2' }}
+                    aria-label={`Choose sample ${colour} colour`}
+                    aria-pressed={(selectedColours[entry.id] || entry.colours[0]) === colour}
+                    onClick={() => setSelectedColours((current) => ({ ...current, [entry.id]: colour }))}
+                  />)}</div>
+                  <small>{selectedColours[entry.id] || entry.colours[0]} · swatches are illustrative; the representative product photo does not change.</small>
+                </div>
+                <details className={styles.electronicsCardDetails}><summary>Specifications, accessories & warranty</summary><p className={styles.specLabel}>ILLUSTRATIVE SPECIFICATIONS</p><ul className={styles.specList}>{entry.specifications.map((specification) => <li key={specification}>{specification}</li>)}</ul><p><strong>Sample accessories:</strong> {entry.accessories}</p><p><strong>Sample warranty:</strong> {entry.warranty}</p><p className={styles.imageAngleNote}>One representative generated product image is shown; additional angle and product-photo colour variants are not available in this demo.</p></details>
+              </>}
               {entry.offerLabel && <p className={styles.offerNote}><span>DEMO OFFER</span>{entry.offerLabel} · not a real promotion</p>}
               <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'hardware' ? `Fictional price / ${entry.unitLabel}` : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
               {store.kind === 'hardware' && <p className={styles.bulkPriceNote}>Fictional bulk tiers: {entry.bulkPriceTiers.map((tier) => `${tier.minQuantity}+ · ${formatKes(tier.unitPrice)} / ${entry.unitLabel}`).join(' · ')}</p>}
@@ -382,7 +444,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
           {!cart.length ? <div className={styles.emptyCart}><Package size={25} /><strong>Your demo cart is empty</strong><p>Choose a fictional sample item to test the checkout.</p></div> : <>
             <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)}{line.unitLabel ? ` / ${line.unitLabel}` : ''} × {line.quantity}{line.bulkPriceTiers?.some((tier) => line.quantity >= tier.minQuantity) ? ' · demo bulk rate applied' : ''}</span></div><div className={styles.cartLineActions}>{isGoodsStore && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)} disabled={Boolean(line.maxQuantity && line.quantity >= line.maxQuantity)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
             <div className={styles.cartTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
-            {store.kind === 'hardware' && <p className={styles.demoDeliveryNote}>Sample delivery: KES 450 in this demo if delivery is selected at checkout; collection adds no delivery fee.</p>}
+            {(store.kind === 'hardware' || store.kind === 'electronics') && <p className={styles.demoDeliveryNote}>Sample delivery: {formatKes(store.kind === 'hardware' ? 450 : 350)} in this demo if delivery is selected at checkout; collection adds no delivery fee.</p>}
             <button type="button" className={styles.actionButton} onClick={() => { if (!customer) { setLoginOpen(true); return; } setCheckoutOpen(true); }}>Continue to demo checkout <ArrowRight size={16} /></button>
           </>}
           <p className={styles.paymentNote}><ShieldCheck size={14} /> No M-PESA PIN, card detail or real payment is requested. Quote previews remain in this browser and are never sent.</p>
@@ -392,7 +454,9 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {store.kind === 'stay' && <div className={styles.contactStrip}><div><strong>Need to speak to someone?</strong><span>Real caretaker contacts are not published in this demo. Contact the Kedu team instead.</span></div><a href={contactHref} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Contact Kedu</a></div>}
       {store.kind === 'property' && <p className={styles.legalNote}><Home size={15} /> This demo is not a real offer to sell land or property. No listing, deposit or payment creates a reservation, purchase agreement or ownership interest.</p>}
 
-      {history.length > 0 && <div className={styles.history}><div><p className={styles.eyebrow}>THIS BROWSER ONLY</p><h3>Recent demo activity</h3></div><div className={styles.historyList}>{history.map((item) => <div key={item.reference}><span>{item.business}</span><strong>{formatKes(item.total)}</strong><small>{item.reference} · {item.createdAt}</small></div>)}</div></div>}
+      {store.kind === 'electronics' && <section className={styles.trackingPanel} id="electronics-order-tracking" aria-labelledby="tracking-title"><div className={styles.trackingHeading}><div><p className={styles.eyebrow}>KEDU LOGISTICS · DEMO ONLY</p><h3 id="tracking-title">Follow a sample order journey.</h3><p>Tracking is a browser-only simulation. It does not connect to Kedu Logistics, a driver, live location or a real order.</p></div><span className={styles.trackingBadge}><Truck size={16} /> SIMULATED TRACKING</span></div><form className={styles.trackingSearch} onSubmit={lookupDemoTracking}><label htmlFor="tracking-reference">Demo order or tracking reference</label><div><input id="tracking-reference" value={trackingInput} onChange={(event) => setTrackingInput(event.target.value)} placeholder="KD-DEMO-… or KD-LOG-DEMO-…" autoComplete="off" /><button type="submit" className={styles.secondaryActionButton}>Find demo order <ArrowRight size={15} /></button></div></form>{trackingOrder && <div className={styles.trackingResult}><div className={styles.trackingReferences}><div><small>DEMO ORDER REFERENCE</small><strong>{trackingOrder.reference}</strong></div><div><small>KEDU LOGISTICS SAMPLE CODE</small><strong>{trackingOrder.trackingNumber}</strong></div></div><p className={styles.trackingStatus}><strong>Current sample status:</strong> {['Demo order received', 'Packing at Kedu Electronics', 'Handed to Kedu Logistics', 'On the way · sample Taveta route', 'Delivered · demo journey complete'][trackingOrder.trackingStep || 0]}</p><ol className={styles.trackingTimeline}>{['Demo order received', 'Being packed · sample fulfilment', 'Handed to Kedu Logistics', 'On the way · sample Taveta route', 'Delivered · demo journey complete'].map((stage, index) => <li key={stage} className={index < (trackingOrder.trackingStep || 0) ? styles.trackingStepDone : index === (trackingOrder.trackingStep || 0) ? styles.trackingStepCurrent : ''}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{stage}</strong><small>{index === (trackingOrder.trackingStep || 0) ? 'Current simulated step' : index < (trackingOrder.trackingStep || 0) ? 'Complete · demo event only' : 'Next sample milestone · not a live ETA'}</small></div></li>)}</ol><div className={styles.trackingControls}><span>No driver, route or delivery event is contacted.</span><button type="button" className={styles.actionButton} onClick={advanceDemoTracking} disabled={(trackingOrder.trackingStep || 0) >= 4}>{(trackingOrder.trackingStep || 0) >= 4 ? 'Demo journey complete' : 'Advance sample tracking'} <ArrowRight size={15} /></button></div></div>}</section>}
+
+      {history.length > 0 && <div className={styles.history}><div><p className={styles.eyebrow}>THIS BROWSER ONLY</p><h3>Recent demo activity</h3></div><div className={styles.historyList}>{history.map((item) => <div key={item.reference}><span>{item.business}</span><strong>{formatKes(item.total)}</strong><small>{item.reference} · {item.createdAt}</small>{item.trackingNumber && <button type="button" className={styles.historyTrackButton} onClick={() => { setTrackingOrder(item); setTrackingInput(item.trackingNumber); }}>Open demo tracking · {item.trackingNumber}</button>}</div>)}</div></div>}
     </div>
 
     {loginOpen && <div className={styles.overlay} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLoginOpen(false); }}><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="customer-login-title">
@@ -413,7 +477,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {store.kind === 'stay' && <div className={styles.checkoutInfo}><CalendarDays size={16} /><span>Dates: {checkIn} to {checkOut} · {stayNights} night{stayNights === 1 ? '' : 's'} · {guests} guest{guests === '1' ? '' : 's'}</span></div>}
       {store.kind === 'property' && <div className={styles.checkoutInfo}><Home size={16} /><span>This is a fictional deposit simulation only. No property will be held, sold or transferred.</span></div>}
       <div className={styles.paymentSimulation}><span className={styles.demoChip}>M-PESA SIMULATION</span><p>In a future live checkout, you would review the amount and confirm through a payment provider. This demo sends no STK prompt, collects no PIN and charges nothing.</p></div>
-      {store.kind === 'hardware' && <div className={styles.deliveryCharge}><span>{fulfilment === 'delivery' ? 'Fictional sample delivery charge' : 'Demo collection charge'}</span><strong>{formatKes(demoDeliveryCharge)}</strong></div>}
+      {(store.kind === 'hardware' || store.kind === 'electronics') && <div className={styles.deliveryCharge}><span>{fulfilment === 'delivery' ? 'Fictional sample delivery charge' : 'Demo collection charge'}</span><strong>{formatKes(demoDeliveryCharge)}</strong></div>}
       <div className={styles.checkoutTotal}><span>Demo total · no charge</span><strong>{formatKes(checkoutTotal)}</strong></div>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button type="button" className={styles.actionButton} onClick={simulatePayment} disabled={busy}>{busy ? 'Running simulation…' : 'Simulate demo payment — no charge'} <ArrowRight size={16} /></button>

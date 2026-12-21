@@ -1,0 +1,254 @@
+.overview {
+  padding: 62px 0 24px;
+  background: #fff;
+  color: #142d45;
+}
+
+.wrap {
+  width: min(1220px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.overviewHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 21px;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: #927a48;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.overviewHeading h2 {
+  margin: 0;
+  color: #142d45;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.overviewHeading p:not(.eyebrow) {
+  max-width: 660px;
+  margin: 9px 0 0;
+  color: #6d7882;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.skipLink {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid #dce1e5;
+  color: #183b5d;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mediaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(285px, .75fr);
+  gap: 14px;
+}
+
+.showroomFigure {
+  position: relative;
+  min-height: 340px;
+  margin: 0;
+  overflow: hidden;
+  background: #e8e7e3;
+}
+
+.showroomFigure img {
+  object-fit: cover;
+}
+
+.showroomFigure figcaption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 7px 9px;
+  background: rgba(17, 42, 66, .86);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.videoCard {
+  display: flex;
+  flex-direction: column;
+  padding: 21px;
+  border: 1px solid #e3e6e8;
+  background: #f7f8f8;
+}
+
+.videoEyebrow {
+  margin: 0 0 9px;
+  color: #927a48;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.videoCard h3 {
+  margin: 0;
+  color: #142d45;
+  font-family: Manrope, sans-serif;
+  font-size: 21px;
+  letter-spacing: -.03em;
+}
+
+.videoCard > p:not(.videoEyebrow) {
+  margin: 8px 0 14px;
+  color: #727d85;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.videoCard video {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  background: #132b43;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.videoCard > small {
+  margin-top: 8px;
+  color: #858d93;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.marketPanel {
+  display: grid;
+  grid-template-columns: minmax(190px, .7fr) minmax(0, 1.7fr);
+  gap: 22px;
+  margin-top: 20px;
+  padding: 21px;
+  border: 1px solid #e3e6e8;
+  background: #fff;
+}
+
+.marketIntro h3 {
+  margin: 0;
+  color: #142d45;
+  font-family: Manrope, sans-serif;
+  font-size: 17px;
+}
+
+.marketIntro > p:last-child {
+  margin: 8px 0 0;
+  color: #727d85;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.marketList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.marketItem {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid #eaedef;
+  background: #fafbfb;
+  color: inherit;
+  text-decoration: none;
+}
+
+.marketItem > span:first-child {
+  color: #977d43;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.marketItem strong {
+  color: #263f56;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.marketItem small {
+  color: #7c858c;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.marketLink {
+  margin-top: auto;
+  color: #1d4f72;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.marketNote {
+  grid-column: 2;
+  margin: -12px 0 0;
+  color: #818990;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .marketPanel {
+    grid-template-columns: 1fr;
+  }
+  .marketNote {
+    grid-column: 1;
+    margin: -10px 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .overview {
+    padding: 48px 0 16px;
+  }
+  .wrap {
+    width: min(100% - 30px, 600px);
+  }
+  .overviewHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .mediaGrid {
+    grid-template-columns: 1fr;
+  }
+  .showroomFigure {
+    min-height: 250px;
+  }
+  .videoCard {
+    padding: 17px;
+  }
+  .marketList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .marketList {
+    grid-template-columns: 1fr;
+  }
+}

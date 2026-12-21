@@ -223,6 +223,16 @@
   object-fit: cover;
 }
 
+.visualElectronics {
+  height: 228px;
+  background: #f4f5f5;
+}
+
+.visualElectronics img {
+  object-fit: contain;
+  padding: 5px;
+}
+
 .visual > span {
   position: absolute;
   right: 10px;
@@ -950,6 +960,343 @@
   text-align: right;
 }
 
+.electronicsIntroNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #ead8aa;
+  background: #fffaf0;
+  color: #756644;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.electronicsIntroNote strong {
+  color: #55482d;
+  white-space: nowrap;
+}
+
+.electronicsIntroNote a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #19456a;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brandNote {
+  margin: 8px 0 0;
+  color: #806d46;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.colourPicker {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid #e9ecee;
+  background: #fafbfb;
+  color: #334c61;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.colourPicker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.colourSwatch {
+  width: 23px;
+  height: 23px;
+  border: 1px solid #bbc3c8;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.colourSwatchSelected {
+  outline: 2px solid #173e5e;
+  outline-offset: 2px;
+}
+
+.colourPicker small {
+  color: #808991;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.electronicsCardDetails {
+  margin: 10px 0 13px;
+  border-top: 1px solid #e9ecee;
+  border-bottom: 1px solid #e9ecee;
+  color: #63717b;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.electronicsCardDetails summary {
+  padding: 10px 0;
+  color: #25435c;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.electronicsCardDetails p {
+  margin: 7px 0;
+}
+
+.electronicsCardDetails strong {
+  color: #344c60;
+}
+
+.specLabel {
+  color: #927a48;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.specList {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding-left: 16px;
+}
+
+.imageAngleNote {
+  padding: 8px;
+  background: #f5f6f7;
+  color: #727c84;
+  font-size: 8px;
+}
+
+.trackingPanel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #dfe5e9;
+  background: #fff;
+}
+
+.trackingHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.trackingHeading h3 {
+  margin: 0;
+  color: #183149;
+  font-family: Manrope, sans-serif;
+  font-size: 20px;
+  letter-spacing: -.03em;
+}
+
+.trackingHeading > div > p:last-child {
+  max-width: 690px;
+  margin: 7px 0 0;
+  color: #77818a;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.trackingBadge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  background: #f3f5f6;
+  color: #566a78;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.trackingSearch {
+  display: grid;
+  gap: 7px;
+  margin: 15px 0 0;
+}
+
+.trackingSearch > label {
+  color: #41586b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.trackingSearch > div {
+  display: flex;
+  gap: 8px;
+}
+
+.trackingSearch input {
+  flex: 1;
+  min-width: 0;
+  min-height: 41px;
+  padding: 0 11px;
+  border: 1px solid #d9dee2;
+  color: #253c51;
+  font: 11px 'DM Sans', sans-serif;
+}
+
+.trackingSearch .secondaryActionButton {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.trackingResult {
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid #e1e6e8;
+  background: #fafbfb;
+}
+
+.trackingReferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+}
+
+.trackingReferences > div {
+  display: grid;
+  gap: 4px;
+}
+
+.trackingReferences small {
+  color: #8a7852;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.trackingReferences strong {
+  color: #173750;
+  font: 700 12px Manrope, sans-serif;
+}
+
+.trackingStatus {
+  margin: 13px 0;
+  padding: 10px;
+  background: #eef4f6;
+  color: #536876;
+  font-size: 10px;
+}
+
+.trackingStatus strong {
+  color: #1a415f;
+}
+
+.trackingTimeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trackingTimeline li {
+  min-width: 0;
+  padding: 10px;
+  border-top: 3px solid #dce1e4;
+  background: #fff;
+}
+
+.trackingTimeline li > span {
+  display: inline-grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf0f1;
+  color: #6e7d86;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.trackingTimeline li > div {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.trackingTimeline li strong {
+  color: #596b78;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.trackingTimeline li small {
+  color: #8b949a;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.trackingTimeline .trackingStepDone {
+  border-top-color: #61906c;
+}
+
+.trackingTimeline .trackingStepDone > span {
+  background: #e3f0e6;
+  color: #3f754c;
+}
+
+.trackingTimeline .trackingStepCurrent {
+  border-top-color: #b28e46;
+  background: #fffcf4;
+}
+
+.trackingTimeline .trackingStepCurrent > span {
+  background: #f3e8cb;
+  color: #856c37;
+}
+
+.trackingTimeline .trackingStepCurrent strong {
+  color: #344c60;
+}
+
+.trackingControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.trackingControls > span {
+  color: #838c92;
+  font-size: 9px;
+}
+
+.trackingControls .actionButton {
+  width: auto;
+  min-width: 220px;
+}
+
+.historyTrackButton {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1c4a6d;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: left;
+}
+
 @media (max-width: 980px) {
   .storeGrid {
     grid-template-columns: minmax(0, 1fr) 275px;
@@ -1007,6 +1354,9 @@
   .visual {
     height: 200px;
   }
+  .visualElectronics {
+    height: 245px;
+  }
   .history {
     grid-template-columns: 1fr;
   }
@@ -1016,6 +1366,32 @@
   }
   .dialog {
     padding: 25px 19px;
+  }
+  .electronicsIntroNote {
+    grid-template-columns: 1fr;
+  }
+  .trackingHeading {
+    flex-direction: column;
+  }
+  .trackingSearch > div,
+  .trackingControls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .trackingSearch .secondaryActionButton,
+  .trackingControls .actionButton {
+    width: 100%;
+  }
+  .trackingTimeline {
+    grid-template-columns: 1fr;
+  }
+  .trackingTimeline li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .trackingTimeline li > div {
+    margin-top: 1px;
   }
 }
 

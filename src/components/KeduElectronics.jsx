@@ -1,138 +1,65 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowUpRight, CheckCircle2, MessageCircle, ShieldCheck } from 'lucide-react';
-import styles from './KeduBusinessInquiry.module.css';
+import Image from 'next/image';
+import KeduStorefront from './KeduStorefront';
+import styles from './KeduElectronics.module.css';
 
-const WHATSAPP_NUMBER = '254115036535';
-
-const EMPTY_REQUEST = {
-  intent: 'quotation',
-  item: '',
-  brandModel: '',
-  requirements: '',
-  quantity: '1',
-  accessories: '',
-  warrantyQuestion: '',
-  deliveryArea: '',
-};
+const marketExamples = [
+  { category: 'Smartphones', product: 'Jx Note 12 · 6.6″ · 4/64 GB', retailer: 'Jumia Kenya', price: 'KSh 18,240', url: 'https://www.jumia.co.ke/jx-share-this-product-note-12-smartphone-6.6-display-4gb-ram-64gb-storage-dual-sim-android-13-329127873.html' },
+  { category: 'Laptops', product: 'HP OMEN 17 · i7 · RTX 4060', retailer: 'Computers Kenya', price: 'KSh 165,000 sale', url: 'https://computerskenya.com/product/hp-omen-17-gaming-laptop-core-i7/' },
+  { category: 'Smart TVs', product: 'LG QNED70 4K · 55-inch option', retailer: 'NextBuy Kenya', price: 'KSh 73,500', url: 'https://nextbuy.co.ke/product/lg-qned-ai-qned70-4k-smart-tv/' },
+  { category: 'Audio', product: 'Soundcore P25i wireless earbuds', retailer: 'Earpods Kenya', price: 'KSh 2,400', url: 'https://earpodskenya.co.ke/?p=11' },
+  { category: 'Home appliances', product: 'Hisense 2-in-1 blender', retailer: 'Denfa Tech Electronics', price: 'KSh 3,495', url: 'https://denfatechelectronics.com/product/2in1-hisense-blender/' },
+  { category: 'Power banks', product: 'Belkin 20K USB-C PD 30W', retailer: 'Almiria Techstore Kenya', price: 'KSh 11,800 · tax excluded', url: 'https://www.almiriatechstore.co.ke/belkin-20k-power-bank/' },
+];
 
 export default function KeduElectronics() {
-  const [request, setRequest] = useState(EMPTY_REQUEST);
-  const [draftUrl, setDraftUrl] = useState('');
-  const [error, setError] = useState('');
-
-  function updateField(event) {
-    const { name, value } = event.target;
-    setRequest((current) => ({ ...current, [name]: value }));
-    setDraftUrl('');
-    setError('');
-  }
-
-  function createDraft(event) {
-    event.preventDefault();
-    const quantity = Number(request.quantity);
-    if (!request.item.trim()) {
-      setError('Describe the product you are asking about.');
-      return;
-    }
-    if (!Number.isInteger(quantity) || quantity < 1) {
-      setError('Enter a whole-number quantity of at least 1.');
-      return;
-    }
-
-    const intentLabel = request.intent === 'quotation' ? 'request a quotation' : 'make a product enquiry';
-    const lines = [
-      `Hello Kedu Electronics, I would like to ${intentLabel}.`,
-      `Product requested: ${request.item.trim()}`,
-      `Brand/model (if known): ${request.brandModel.trim() || 'Please advise'}`,
-      `Requirements/specifications: ${request.requirements.trim() || 'Please discuss'}`,
-      `Quantity: ${quantity}`,
-      `Accessories: ${request.accessories.trim() || 'Not specified'}`,
-      `Warranty question: ${request.warrantyQuestion.trim() || 'None specified'}`,
-      `Preferred town/collection area: ${request.deliveryArea.trim() || 'To be discussed'}`,
-      '',
-      'This is an enquiry only, not an order. Please confirm actual product availability, price, warranty and delivery or collection terms.',
-    ];
-    setDraftUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`);
-    setError('');
-  }
-
-  return <section className={styles.section} aria-labelledby="electronics-title">
-    <div className={styles.wrap}>
-      <div className={styles.statusBanner} role="note">
-        <ShieldCheck size={19} aria-hidden="true" />
-        <div>
-          <strong>Enquiry-only · catalogue not yet verified</strong>
-          <span>Product models, brands, specifications, warranties, accessories, stock, prices and delivery terms are not published here. No product is currently offered for online purchase through this page.</span>
-        </div>
-      </div>
-
-      <div className={styles.introGrid}>
-        <div>
-          <p className={styles.eyebrow}>KEDU ELECTRONICS</p>
-          <h2 id="electronics-title">Tell us what you need.</h2>
-          <p className={styles.intro}>Send a product question or quote request to the Kedu team. Share a model or requirements if you know them; if not, ask for guidance.</p>
-          <div className={styles.readiness}>
-            <span className={styles.readinessIcon}><CheckCircle2 size={17} /></span>
-            <div><strong>What happens next</strong><p>The team can confirm the actual item, current price, stock, warranty and fulfilment options directly with you.</p></div>
+  return <>
+    <section className={styles.overview} aria-labelledby="electronics-overview-title">
+      <div className={styles.wrap}>
+        <div className={styles.overviewHeading}>
+          <div>
+            <p className={styles.eyebrow}>ELECTRONICS · FICTIONAL STORE DEMO</p>
+            <h2 id="electronics-overview-title">Explore a sample electronics shop.</h2>
+            <p>Browse illustrative phones, computing, home entertainment and accessories. These generated visuals and sample listings are not verified Kedu products or live stock.</p>
           </div>
-          <p className={styles.transactionNote}>Cart, checkout, online payment and order tracking will remain disabled until Kedu has verified catalogue and fulfilment details and connected the live order systems.</p>
+          <a className={styles.skipLink} href="#electronics-catalogue">Browse sample products <span aria-hidden="true">↓</span></a>
         </div>
 
-        <form className={styles.form} onSubmit={createDraft}>
-          <div className={styles.formHead}>
-            <span className={styles.formIcon}><MessageCircle size={19} /></span>
-            <div><p className={styles.eyebrow}>START AN ENQUIRY</p><h3>Product or quotation request</h3></div>
+        <div className={styles.mediaGrid}>
+          <figure className={styles.showroomFigure}>
+            <Image src="/images/electronics-demo-showroom.webp" alt="Generated illustrative neighbourhood electronics showroom with an unbranded television, laptop and smartphone" fill priority sizes="(max-width: 760px) 100vw, 60vw" />
+            <figcaption>GENERATED SHOWROOM VISUAL · NO REAL KEDU BRANCH IS SHOWN</figcaption>
+          </figure>
+          <div className={styles.videoCard}>
+            <p className={styles.videoEyebrow}>A SHORT SHOP OVERVIEW</p>
+            <h3>See the demo journey.</h3>
+            <p>A brief illustrative overview of a fictional consumer-electronics shop. It does not depict a real Kedu location or products.</p>
+            <video controls muted playsInline preload="metadata" poster="/images/electronics-demo-showroom.webp" aria-label="Eleven-second illustrative overview video showing a fictional electronics shop and sample device categories">
+              <source src="/videos/kedu-electronics-demo-overview.mp4" type="video/mp4" />
+              Your browser does not support this video format.
+            </video>
+            <small>ILLUSTRATIVE PRODUCT-SHOWCASE VIDEO · MUTED BY DEFAULT</small>
           </div>
+        </div>
 
-          <label className={styles.field}>I want to
-            <select name="intent" value={request.intent} onChange={updateField}>
-              <option value="quotation">Request a quotation</option>
-              <option value="enquiry">Ask a product question</option>
-            </select>
-          </label>
-
-          <label className={styles.field}>What product are you looking for? <span>Required</span>
-            <input name="item" value={request.item} onChange={updateField} maxLength={120} required placeholder="Describe the item you need" />
-          </label>
-
-          <div className={styles.fieldRow}>
-            <label className={styles.field}>Brand or model, if known
-              <input name="brandModel" value={request.brandModel} onChange={updateField} maxLength={100} placeholder="Optional" />
-            </label>
-            <label className={styles.field}>Quantity
-              <input name="quantity" type="number" min="1" step="1" value={request.quantity} onChange={updateField} required />
-            </label>
+        <div className={styles.marketPanel}>
+          <div className={styles.marketIntro}>
+            <p className={styles.eyebrow}>KENYAN ONLINE RETAIL CONTEXT</p>
+            <h3>What local electronics shops list</h3>
+            <p>Independent Kenyan retailer listings can help shape a realistic demo assortment. They are market references only—not Kedu prices, stock, warranty promises or endorsements. Third-party offers may change.</p>
           </div>
-
-          <label className={styles.field}>Specifications or requirements
-            <textarea name="requirements" value={request.requirements} onChange={updateField} maxLength={500} rows={3} placeholder="Optional details to help the team understand your request" />
-          </label>
-
-          <div className={styles.fieldRow}>
-            <label className={styles.field}>Accessories or compatibility question
-              <input name="accessories" value={request.accessories} onChange={updateField} maxLength={180} placeholder="Optional" />
-            </label>
-            <label className={styles.field}>Warranty question
-              <input name="warrantyQuestion" value={request.warrantyQuestion} onChange={updateField} maxLength={180} placeholder="Optional" />
-            </label>
+          <div className={styles.marketList}>
+            {marketExamples.map((item) => <a href={item.url} target="_blank" rel="noreferrer" className={styles.marketItem} key={item.category}>
+              <span>{item.category}</span><strong>{item.product}</strong><small>{item.retailer} · listed {item.price}</small><span className={styles.marketLink}>View retailer page ↗</span>
+            </a>)}
           </div>
-
-          <label className={styles.field}>Preferred town or collection area
-            <input name="deliveryArea" value={request.deliveryArea} onChange={updateField} maxLength={100} placeholder="Town/area only · optional" />
-          </label>
-
-          {error && <p className={styles.error} role="alert">{error}</p>}
-          <button className={styles.submitButton} type="submit">Prepare WhatsApp enquiry <ArrowUpRight size={16} /></button>
-          <p className={styles.privacyNote}>Your entries are used only to prepare a message in your browser. WhatsApp opens with a draft for you to review; nothing is sent until you press Send there. Do not include payment details or a full street address.</p>
-
-          {draftUrl && <div className={styles.draftReady} role="status">
-            <CheckCircle2 size={17} />
-            <div><strong>Your enquiry draft is ready</strong><span>Review the details in WhatsApp and send them to Kedu when ready.</span><a href={draftUrl} target="_blank" rel="noreferrer">Review draft in WhatsApp <ArrowUpRight size={14} /></a></div>
-          </div>}
-        </form>
+          <p className={styles.marketNote}>Retail listings checked 21 Dec 2026; products, prices and stock may change, and some listings have caveats (the power-bank price excludes tax). These independent shops are not identified as Kedu suppliers. The demo catalogue below uses separately invented sample prices.</p>
+        </div>
       </div>
+    </section>
+    <div id="electronics-catalogue">
+      <KeduStorefront businessSlug="kedu-electronics" businessName="Kedu Electronics" />
     </div>
-  </section>;
+  </>;
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, CalendarDays, CheckCircle2, CircleUserRound, Home, MapPin, MessageCircle, Minus, Package, Plus, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
 import styles from './KeduStorefront.module.css';
+import KeduElectronicsProductVisual, { ELECTRONICS_PHOTO_COLOURS, ELECTRONICS_VIEW_OPTIONS } from './KeduElectronicsProductVisual';
 
 const STORES = {
   'kedu-apartments': {
@@ -137,6 +138,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
   const [receipt, setReceipt] = useState(null);
   const [history, setHistory] = useState([]);
   const [selectedColours, setSelectedColours] = useState({});
+  const [selectedViews, setSelectedViews] = useState({});
   const [trackingOrder, setTrackingOrder] = useState(null);
   const [trackingInput, setTrackingInput] = useState('');
 
@@ -389,7 +391,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {notice && <p className={styles.notice} role="status"><CheckCircle2 size={16} />{notice}</p>}
       {error && !loginOpen && !checkoutOpen && !quoteEntry && <p className={styles.error} role="alert">{error}</p>}
 
-      {store.kind === 'electronics' && <div className={styles.electronicsIntroNote}><strong>Illustrative product data</strong><span>Fictional specifications, sample KES prices, example colours and warranty/accessory notes are for prototype testing only. Each product has one generated representative image: the colour swatch changes the sample order description, not the photo, and alternate angle/colour photos are not available in this demo.</span><a href="#electronics-order-tracking">Track a demo order <ArrowRight size={14} /></a></div>}
+      {store.kind === 'electronics' && <div className={styles.electronicsIntroNote}><strong>Illustrative product data</strong><span>Fictional specifications, sample KES prices, colours and warranty examples are for prototype testing. Choose a representative photo or switch between product angles; sample finishes recolour the illustrative vector renders, not the original photo.</span><a href="#electronics-order-tracking">Track a demo order <ArrowRight size={14} /></a></div>}
 
       {store.kind === 'stay' && <div className={styles.bookingBar}>
         <div className={styles.bookingField}><CalendarDays size={17} /><label>Check in<input type="date" value={checkIn} min={dateOffset(0)} onChange={(event) => setCheckIn(event.target.value)} /></label></div>
@@ -400,8 +402,19 @@ export default function KeduStorefront({ businessSlug, businessName }) {
 
       <div className={styles.storeGrid}>
         <div className={styles.listingGrid}>
-          {store.entries.map((entry) => <article className={styles.listingCard} key={entry.id}>
-            <div className={`${styles.visual} ${store.kind === 'electronics' ? styles.visualElectronics : ''}`}><Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" /><span>ILLUSTRATIVE DEMO VISUAL</span></div>
+          {store.entries.map((entry) => {
+            const viewOptions = ELECTRONICS_VIEW_OPTIONS[entry.id] || [];
+            const selectedView = selectedViews[entry.id] || 'photo';
+            const selectedColour = selectedColours[entry.id] || entry.colours?.[0];
+            const viewLabel = viewOptions.find((option) => option.id === selectedView)?.label || 'Photo';
+            const firstIllustratedView = viewOptions.find((option) => option.id !== 'photo')?.id || 'front';
+            return <article className={styles.listingCard} key={entry.id}>
+            <div className={`${styles.visual} ${store.kind === 'electronics' ? styles.visualElectronics : ''}`}>
+              {store.kind === 'electronics' && selectedView !== 'photo'
+                ? <KeduElectronicsProductVisual productId={entry.id} title={entry.title} colour={selectedColour} view={selectedView} />
+                : <Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" />}
+              <span>{store.kind === 'electronics' ? selectedView === 'photo' ? 'REPRESENTATIVE PHOTO' : `${viewLabel.toUpperCase()} · VECTOR VIEW` : 'ILLUSTRATIVE DEMO VISUAL'}</span>
+            </div>
             <div className={styles.listingCopy}>
               <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' || store.kind === 'hardware' || store.kind === 'electronics' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
               <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
@@ -410,20 +423,39 @@ export default function KeduStorefront({ businessSlug, businessName }) {
               <p className={styles.details}>{entry.details}</p>
               {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'hardware' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample {entry.unitLabel}{entry.stock === 1 ? '' : 's'} · not actual availability</p> : store.kind === 'electronics' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : null}
               {store.kind === 'electronics' && <>
+                <div className={styles.anglePicker}>
+                  <span>Sample product views</span>
+                  <div role="group" aria-label={`Sample product views for ${entry.title}`}>
+                    {viewOptions.map((option) => <button
+                      key={option.id}
+                      type="button"
+                      className={`${styles.angleButton} ${selectedView === option.id ? styles.angleButtonSelected : ''}`}
+                      aria-label={`Show ${option.label.toLowerCase()} view for ${entry.title}`}
+                      aria-pressed={selectedView === option.id}
+                      onClick={() => setSelectedViews((current) => ({ ...current, [entry.id]: option.id }))}
+                    >{option.label}</button>)}
+                  </div>
+                  <small>{selectedView === 'photo' ? `One representative generated image · ${ELECTRONICS_PHOTO_COLOURS[entry.id]} sample finish.` : `${selectedColour} finish · schematic vector render, not a product photograph.`}</small>
+                </div>
                 <div className={styles.colourPicker}>
                   <span>Sample colour options</span>
                   <div>{entry.colours.map((colour) => <button
                     key={colour}
                     type="button"
-                    className={`${styles.colourSwatch} ${((selectedColours[entry.id] || entry.colours[0]) === colour) ? styles.colourSwatchSelected : ''}`}
+                    className={`${styles.colourSwatch} ${selectedColour === colour ? styles.colourSwatchSelected : ''}`}
                     style={{ backgroundColor: colour.toLowerCase().includes('green') ? '#496f58' : colour.toLowerCase().includes('silver') ? '#c3cbd0' : colour.toLowerCase().includes('graphite') || colour.toLowerCase().includes('black') ? '#343d46' : '#f5f5f2' }}
                     aria-label={`Choose sample ${colour} colour`}
-                    aria-pressed={(selectedColours[entry.id] || entry.colours[0]) === colour}
-                    onClick={() => setSelectedColours((current) => ({ ...current, [entry.id]: colour }))}
+                    aria-pressed={selectedColour === colour}
+                    onClick={() => {
+                      setSelectedColours((current) => ({ ...current, [entry.id]: colour }));
+                      if (selectedView === 'photo' && colour !== ELECTRONICS_PHOTO_COLOURS[entry.id]) {
+                        setSelectedViews((current) => ({ ...current, [entry.id]: firstIllustratedView }));
+                      }
+                    }}
                   />)}</div>
-                  <small>{selectedColours[entry.id] || entry.colours[0]} · swatches are illustrative; the representative product photo does not change.</small>
+                  <small>{selectedColour} finish · changing colour updates the illustrative renders and sample order description. The Photo view stays in its representative sample finish.</small>
                 </div>
-                <details className={styles.electronicsCardDetails}><summary>Specifications, accessories & warranty</summary><p className={styles.specLabel}>ILLUSTRATIVE SPECIFICATIONS</p><ul className={styles.specList}>{entry.specifications.map((specification) => <li key={specification}>{specification}</li>)}</ul><p><strong>Sample accessories:</strong> {entry.accessories}</p><p><strong>Sample warranty:</strong> {entry.warranty}</p><p className={styles.imageAngleNote}>One representative generated product image is shown; additional angle and product-photo colour variants are not available in this demo.</p></details>
+                <details className={styles.electronicsCardDetails}><summary>Specifications, accessories & warranty</summary><p className={styles.specLabel}>ILLUSTRATIVE SPECIFICATIONS</p><ul className={styles.specList}>{entry.specifications.map((specification) => <li key={specification}>{specification}</li>)}</ul><p><strong>Sample accessories:</strong> {entry.accessories}</p><p><strong>Sample warranty:</strong> {entry.warranty}</p><p className={styles.imageAngleNote}>Angle and colour options are schematic vector illustrations for this fictional demo, not photographs of verified products. Photo shows one representative generated image in the listed sample finish.</p></details>
               </>}
               {entry.offerLabel && <p className={styles.offerNote}><span>DEMO OFFER</span>{entry.offerLabel} · not a real promotion</p>}
               <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'hardware' ? `Fictional price / ${entry.unitLabel}` : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
@@ -436,7 +468,8 @@ export default function KeduStorefront({ businessSlug, businessName }) {
                 {!customer ? 'Sign in to continue' : store.kind === 'stay' ? 'Select demo stay' : store.kind === 'property' ? 'Start demo reservation' : 'Add to demo cart'} <ArrowRight size={16} />
               </button>}
             </div>
-          </article>)}
+          </article>;
+          })}
         </div>
 
         <aside className={styles.cartPanel} aria-label="Demo cart and customer account">

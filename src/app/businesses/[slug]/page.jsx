@@ -13,7 +13,7 @@ const catalogue = {
   'kedu-farms': ['Kedu Farms demo produce catalogue', 'Browse fictional sample produce and try a sign-in-gated, no-charge order simulation. Ask Kedu Farms separately to confirm actual crops, harvest availability, prices and supply terms.'],
   'kedu-foods': ['Kedu Foods demo menu', 'Explore a fictional full-meal menu and a delivery-led preparation-kitchen concept. Sample prices, checkout, delivery fees and Kedu Logistics tracking are simulations only; no real order or charge.'],
   'kedu-bites': ['Kedu Bites snack demo menu', 'Explore fictional groundnuts, doughnuts, chips, meat choma, kebabs, smokies and samosas with sample group rates. Delivery, Kedu Logistics tracking, sign-in and no-charge checkout are simulations only; no real order or charge.'],
-  'kedu-cyber': ['Kedu Cyber', 'Contact Kedu for current information about Kedu Cyber services in Taveta town.'],
+  'kedu-cyber': ['Kedu Cyber demo catalogue & print portal', 'Explore illustrative cyber-service categories and sample prices for the Taveta, Mwatate, Wundanyi and Voi target areas. Sign-in, local-only file selection and payment are simulated; no real order or charge.'],
   'kedu-technologies': ['Kedu Technologies', 'Kedu Technologies is a named portfolio line for software, enterprise systems and digital infrastructure.'],
   'kedu-communication': ['Kedu Communication', 'Learn about Kedu Communication, a named business in the Kedu Holdings portfolio.'],
   'kedu-logistics': ['Kedu Logistics', 'Kedu Logistics is a named portfolio line for transport, distribution and delivery.'],

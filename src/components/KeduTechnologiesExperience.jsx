@@ -191,35 +191,63 @@ const commercialOffers = [
 ];
 
 const deliverySteps = [
-  { number: '01', title: 'Understand the need', text: 'Clarify the users, business goal, existing environment, constraints and desired outcome.' },
-  { number: '02', title: 'Define the scope', text: 'Agree the solution approach, deliverables, responsibilities, timeline and support expectations in writing.' },
-  { number: '03', title: 'Build and integrate', text: 'Develop, configure or connect the agreed solution, with testing and progress reviews suited to the engagement.' },
-  { number: '04', title: 'Deploy and support', text: 'Plan release, handover and any ongoing maintenance or managed support as part of the approved scope.' },
+  { number: '01', title: 'Lead and enquiry', text: 'Describe the business problem and receive a reference for the submitted enquiry.' },
+  { number: '02', title: 'Discovery and assessment', text: 'Clarify users, systems, constraints, risks and technical requirements.' },
+  { number: '03', title: 'Proposal and quotation', text: 'Review the agreed scope, deliverables, pricing, timeline, assumptions and support terms.' },
+  { number: '04', title: 'Contract and initial payment', text: 'Confirm the agreement and any deposit directly with Kedu before work begins.' },
+  { number: '05', title: 'Project execution', text: 'Build and test against the approved plan, with progress reviews and documented decisions.' },
+  { number: '06', title: 'Customer review and acceptance', text: 'Review demonstrations, request agreed changes and record acceptance.' },
+  { number: '07', title: 'Deployment and handover', text: 'Plan release, training, documentation and secure credential transfer.' },
+  { number: '08', title: 'Ongoing support', text: 'Agree maintenance, monitoring, renewals and service levels for continuing support.' },
 ];
 
 export default function KeduTechnologiesExperience() {
   const [formFeedback, setFormFeedback] = useState('');
+  const [requestReference, setRequestReference] = useState('');
+  const [feedbackIsError, setFeedbackIsError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleConsultationSubmit = (event) => {
+  const handleConsultationSubmit = async (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const rows = [
-      ['Name', data.get('name')],
-      ['Organisation', data.get('organisation')],
-      ['Mobile / WhatsApp', data.get('phone')],
-      ['Email', data.get('email')],
-      ['Request type', data.get('requestType')],
-      ['Service division', data.get('division')],
-      ['Preferred consultation window', data.get('preferredWindow')],
-      ['Request details', data.get('details')],
-    ].filter(([, value]) => String(value || '').trim());
-    const message = [
-      'Hello Kedu Technologies. I would like to make a service enquiry and request a consultation.',
-      ...rows.map(([label, value]) => `${label}: ${String(value).trim()}`),
-      'Please confirm availability and next steps. I understand this request is not a confirmed appointment or service order.',
-    ].join('\n');
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-    setFormFeedback('A WhatsApp draft is ready. Review it and tap Send. Kedu will confirm consultation availability separately.');
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const payload = {
+      name: data.get('name'),
+      organisation: data.get('organisation'),
+      phone: data.get('phone'),
+      email: data.get('email'),
+      requestType: data.get('requestType'),
+      division: data.get('division'),
+      preferredWindow: data.get('preferredWindow'),
+      details: data.get('details'),
+      consent: data.get('consent') === 'on',
+      website: data.get('website'),
+    };
+
+    setIsSubmitting(true);
+    setFormFeedback('');
+    setRequestReference('');
+    setFeedbackIsError(false);
+    try {
+      const response = await fetch('/api/technologies/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'We could not save your enquiry. Please try again.');
+      if (!/^KT-[A-F0-9]{8}$/.test(result.requestReference || '')) {
+        throw new Error('We could not confirm a saved reference. Please contact Kedu Technologies before resubmitting.');
+      }
+      setRequestReference(result.requestReference);
+      setFormFeedback('Your enquiry has been received. Kedu Technologies will review it and follow up using the contact details you provided. Keep this reference when contacting the team.');
+      form.reset();
+    } catch (error) {
+      setFeedbackIsError(true);
+      setFormFeedback(error instanceof Error ? error.message : 'We could not save your enquiry. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -282,7 +310,7 @@ export default function KeduTechnologiesExperience() {
           <div className={styles.deliveryIntro}>
             <span className={styles.eyebrow}><i /> From brief to ongoing support</span>
             <h2 id="tech-delivery-title">A clear path from idea<br />to supported solution.</h2>
-            <p>Projects are scoped before work begins. The proposal confirms deliverables, responsibilities, schedule, acceptance and any post-launch support.</p>
+            <p>Custom projects move through agreed discovery, proposal, delivery and handover stages. Enquiries receive a reference; proposals, agreements, payments and ongoing support are confirmed directly with Kedu.</p>
           </div>
           <div className={styles.steps}>
             {deliverySteps.map((step) => <article className={styles.step} key={step.number}>
@@ -307,8 +335,8 @@ export default function KeduTechnologiesExperience() {
             <div className={styles.contactCopy}>
               <span className={styles.eyebrow}><i /> Project enquiries &amp; consultation requests</span>
               <h2 id="tech-contact-title">Tell us what you<br />need technology to do.</h2>
-              <p>Choose a service division and share a short brief. The form prepares a WhatsApp message so you can review and send it to Kedu Technologies.</p>
-              <small>This is a consultation request, not an appointment booking. Kedu confirms availability and next steps after receiving your message. Do not include passwords, access keys or other sensitive security information.</small>
+              <p>Choose a service division and share a short brief. Submit it without creating an account and receive an enquiry reference for follow-up.</p>
+              <small>Your contact details are used to review and respond to this enquiry. Do not include passwords, access keys or sensitive security information.</small>
             </div>
             <div className={styles.contactRight}>
               <form className={styles.consultationForm} onSubmit={handleConsultationSubmit}>
@@ -322,9 +350,13 @@ export default function KeduTechnologiesExperience() {
                   <label className={styles.formField}>Preferred consultation date or time <span>(optional)</span><input name="preferredWindow" type="text" maxLength={100} placeholder="e.g. weekday morning" /></label>
                   <label className={`${styles.formField} ${styles.formFieldWide}`}>Briefly describe your request<textarea name="details" required rows={4} maxLength={1200} placeholder="Your goal, key requirements and any relevant timing." /></label>
                 </div>
-                <label className={styles.formConsent}><input type="checkbox" required /> I agree to open WhatsApp with these details prefilled. I will review the draft and send it myself.</label>
-                <button className={styles.formSubmit} type="submit">Prepare consultation request <ArrowUpRight size={17} /></button>
-                <p className={styles.formFeedback} role="status" aria-live="polite">{formFeedback}</p>
+                <div className={styles.formHoneypot} aria-hidden="true"><label>Leave this field blank<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
+                <label className={styles.formConsent}><input name="consent" type="checkbox" required /> I agree that Kedu Technologies may use these contact and project details to review and respond to my enquiry.</label>
+                <button className={styles.formSubmit} type="submit" disabled={isSubmitting}>{isSubmitting ? 'Submitting enquiry…' : 'Submit enquiry and get a reference'} <ArrowUpRight size={17} /></button>
+                <div className={`${styles.formFeedback} ${feedbackIsError ? styles.formFeedbackError : ''}`} role={feedbackIsError ? 'alert' : 'status'} aria-live={feedbackIsError ? 'assertive' : 'polite'}>
+                  {formFeedback}
+                  {requestReference && <strong>Enquiry reference: <span>{requestReference}</span></strong>}
+                </div>
               </form>
               <div className={styles.contactActions}>
                 <a href={makeEnquiryHref('support or maintenance for an existing project')} target="_blank" rel="noopener noreferrer"><span><LifeBuoy size={18} /> Existing project support</span><ArrowUpRight size={17} /></a>

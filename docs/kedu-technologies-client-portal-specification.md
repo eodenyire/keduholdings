@@ -1,0 +1,94 @@
+# Kedu Technologies Client Portal: product specification
+
+**Status:** Phase 1 public enquiry intake is being implemented. Authenticated client and staff workspaces are later phases, not live features.
+
+## Product goal
+
+Give prospects a clear way to explore Kedu Technologies, describe a project without creating an account, and receive a trackable enquiry reference. After a Kedu team member qualifies the lead, an invited client should be able to manage the resulting engagement in a secure portal.
+
+The portal is for Kedu Technologies customers. It is not Kedu OS, the internal ERP, staff Slack, staff timekeeping, or a Quadritech product. No internal-system connection is assumed.
+
+## Public experience without sign-in
+
+Visitors should be able to:
+
+- Browse all ten service divisions and their detailed service pages.
+- Browse ready-to-buy products, professional services, subscriptions and business technology procurement.
+- Review approved fixed prices, starting prices or quote-based pricing, plus package inclusions and terms.
+- Explore verified projects, industry solutions, technology capabilities, approved testimonials and company information.
+- Read public guides and documentation, check published availability, request a quote or consultation, and reach public support.
+- Submit a requirements brief without creating an account.
+
+The public enquiry form records contact details, organisation, enquiry type, service division, preferred time and a short brief after consent. It returns a `KT-XXXXXXXX` reference. The reference confirms receipt only. It is not a quotation, appointment, order, payment, support ticket or status-access credential.
+
+## Authenticated client portal
+
+Client access should be invitation-based until identity and organisation ownership are verified. A client dashboard should contain:
+
+- **Engagements:** active and completed projects, assigned contacts and current status.
+- **Requirements:** project briefs, technical requirements, change requests and supporting files.
+- **Proposals and agreements:** versioned proposals, approval history and executed contracts.
+- **Delivery:** milestones, sprint summaries, demonstrations, approvals and acceptance records.
+- **Project files:** approved deliverables, handover documents and project-specific technical documentation.
+- **Support:** authenticated tickets, priority, status, assigned team and conversation history.
+- **Billing:** invoices, deposits, balances, receipts, subscription renewals and payment history.
+- **Managed services:** eligible hosting, domain, application and licence information.
+- **Security:** account access, MFA, active sessions and organisation membership.
+
+Portal records must be scoped to an organisation and its authorised members. A client must never gain access to another organisation's projects, files, invoices or support conversations.
+
+## Project delivery lifecycle
+
+1. **Lead and enquiry:** the prospect describes the business problem and receives a reference.
+2. **Discovery and assessment:** Kedu clarifies users, systems, constraints, risks and requirements.
+3. **Proposal and quotation:** Kedu issues a versioned proposal with scope, deliverables, price, schedule, assumptions and support terms.
+4. **Contract and initial payment:** the authorised parties accept the agreement and any agreed deposit is recorded.
+5. **Project execution:** Kedu records tasks, sprint plans, tests, decisions and progress reports.
+6. **Customer review and acceptance:** the customer reviews demonstrations, submits changes and records approval or rejection.
+7. **Deployment and handover:** the project records release, training, documentation and credential transfer through an approved secure channel.
+8. **Ongoing support:** maintenance, monitoring, renewals and agreed service levels are tracked.
+
+The portal should preserve an audit trail for material changes and approvals. A customer action must show who acted, what changed and when.
+
+## Phased implementation
+
+### Phase 1 — Public enquiry capture and reference
+
+**Implemented in this release:** a validated public form, explicit consent, Supabase persistence, a generated enquiry reference and a customer confirmation. Anonymous visitors receive no direct database read or update access. A narrow database function accepts the enquiry and returns only its reference.
+
+**Interim operations:** authorised Kedu administrators can review stored leads through the Supabase project dashboard. There is no staff inbox, assignment workflow, email/Slack alert, client login or public reference lookup in Phase 1. The next phase adds a staff-facing lead queue so follow-up does not depend on manually inspecting the database.
+
+### Phase 2 — Staff lead workspace
+
+Add real staff authentication, a restricted enquiry queue, assignment, internal notes, status changes, contact history and a follow-up due date. Add notifications only after the team channel and recipients are approved. Store staff identities separately from client identities and do not use the public Kedu OS demo accounts.
+
+### Phase 3 — Client identity and project workspace
+
+Add invited client accounts, organisation membership, MFA, project dashboards, requirements, milestones, document access, customer approvals and authenticated support tickets. Use row-level access checks on every server request. Do not reveal records through a reference-only lookup.
+
+### Phase 4 — Proposals, agreements and billing
+
+Add versioned proposal review, approval evidence, contract records, invoices, deposits, balances, receipts and recurring-service renewals. Payment processing requires an approved provider, verified merchant details, callback validation, idempotency, reconciliation and user-approved commercial terms. No payment gateway or e-signature is active as part of Phase 1.
+
+### Phase 5 — Managed services and operational integrations
+
+Add eligible hosting and domain controls, application access links, licence renewals, public service-status notices and expanded support operations. Any connection to Kedu ERP, Slack, staff timekeeping or other internal systems requires a separate data-flow and permission review. None is part of this implementation.
+
+## Phase 1 data and access rules
+
+The enquiry record contains only the information needed to respond: name, organisation, phone, optional email, request type, service division, preferred consultation window, brief, consent version, status, source, reference and timestamps. The form tells customers not to submit passwords, access keys or sensitive security data.
+
+The public role can submit only through the restricted RPC. It cannot select, update or delete enquiry rows. The returned reference is not proof of identity and cannot be used to view the enquiry. A staff workspace with authenticated role checks is required before staff can manage lead status from the website.
+
+A public-facing privacy notice and a Kedu-approved retention period should be defined before intake volume increases. Phase 1 includes request-size limits and a hidden honeypot. A durable rate limit or CAPTCHA should be added before broad paid promotion.
+
+## Phase 1 acceptance criteria
+
+- A valid enquiry can be submitted without an account and is saved once.
+- The customer sees a unique `KT-XXXXXXXX` reference and a clear receipt message.
+- The API response contains the reference only, not the stored contact or project data.
+- Invalid fields, missing consent and oversized requests are rejected with a useful message.
+- Missing database configuration or storage errors return an error and do not claim the enquiry was saved.
+- Anonymous clients cannot read or modify stored enquiries through Supabase REST or the public API.
+- No proposal, contract, invoice, payment, appointment, project or support ticket is automatically created.
+- The public page remains separate from Kedu's internal ERP, staff communications and timekeeping.

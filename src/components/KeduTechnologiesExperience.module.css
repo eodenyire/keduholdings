@@ -1,0 +1,53 @@
+.catalogue{padding:94px 0 102px;background:#fff}
+.catalogueIntro{display:grid;grid-template-columns:1fr .8fr;gap:70px;align-items:end;margin-bottom:34px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#987640;text-transform:uppercase;font-size:9px;line-height:1.4;font-weight:800;letter-spacing:.18em}
+.eyebrow i{display:inline-block;width:22px;height:1px;background:#c5a15a}
+.catalogueIntro h2,.deliveryIntro h2,.separationPanel h2,.contactCopy h2{color:#102d50;font:600 clamp(34px,4.2vw,50px)/1.12 var(--display);letter-spacing:-.05em;margin:17px 0 0}
+.catalogueIntro>p,.deliveryIntro>p{font-size:13px;line-height:1.85;color:#667789;margin:0;max-width:540px}
+.audienceStrip{display:grid;grid-template-columns:auto 1fr;gap:14px 28px;align-items:center;padding:17px 20px;margin-bottom:18px;border:1px solid #e4e9ed;background:#f7f9fa}
+.audienceLabel{display:flex;align-items:center;gap:9px;color:#102d50;font-size:11px}
+.audienceLabel svg{color:#987640}
+.audiences{display:flex;flex-wrap:wrap;gap:8px}
+.audiences span{padding:7px 10px;background:#fff;border:1px solid #e7ecef;color:#526475;font-size:9px;font-weight:700}
+.audienceStrip>p{grid-column:2;margin:0;color:#7b8791;font-size:10px;line-height:1.6}
+.serviceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.serviceCard{display:flex;flex-direction:column;min-height:440px;padding:25px 26px 22px;border:1px solid #e4e9ed;background:#fff;box-shadow:0 9px 25px rgba(16,45,80,.035)}
+.cardTop{display:flex;align-items:center;justify-content:space-between}
+.cardIcon{display:grid;place-items:center;width:42px;height:42px;background:#f5f1e8;color:#987640}
+.cardNumber{font:700 10px var(--display);letter-spacing:.12em;color:#9caab7}
+.serviceCard h3{max-width:450px;margin:20px 0 8px;color:#102d50;font:700 21px/1.25 var(--display);letter-spacing:-.04em}
+.serviceSummary{margin:0 0 15px;color:#667789;font-size:11px;line-height:1.75}
+.serviceCard ul{display:grid;gap:8px;list-style:none;margin:0 0 20px;padding:0}
+.serviceCard li{position:relative;padding-left:17px;color:#526475;font-size:10px;line-height:1.65}
+.serviceCard li:before{content:'';position:absolute;left:0;top:.65em;width:5px;height:5px;background:#c5a15a}
+.outcome{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding:13px 14px;background:#f6f8f9;border-left:2px solid #c5a15a}
+.outcome span{color:#987640;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.14em}
+.outcome strong{color:#30485e;font-size:10px;line-height:1.6}
+.delivery{padding:91px 0 100px;background:#f5f7f8}
+.deliveryIntro{display:grid;grid-template-columns:1fr .78fr;gap:20px 70px;align-items:end;margin-bottom:33px}
+.deliveryIntro .eyebrow{grid-column:1/-1}
+.deliveryIntro h2{margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #dce3e8;border-bottom:1px solid #dce3e8}
+.step{min-height:216px;padding:23px 22px 25px 0}
+.step+.step{padding-left:22px;border-left:1px solid #dce3e8}
+.step>span{display:grid;place-items:center;width:31px;height:31px;background:#fff;color:#987640;font:700 9px var(--display)}
+.step h3{margin:17px 0 8px;color:#102d50;font:700 15px/1.4 var(--display)}
+.step p{margin:0;color:#667789;font-size:10px;line-height:1.75}
+.separation{padding:68px 0;background:#fff}
+.separationPanel{display:grid;grid-template-columns:48px 1fr;gap:18px;align-items:start;padding:27px 30px;background:#f7f8f9;border:1px solid #e4e9ed}
+.separationIcon{display:grid;place-items:center;width:42px;height:42px;background:#102d50;color:#dfc88f}
+.separationPanel h2{font-size:29px;margin:12px 0 8px}
+.separationPanel p{max-width:850px;margin:0;color:#667789;font-size:12px;line-height:1.8}
+.contact{padding:74px 0 96px;background:#f5f7f8}
+.contactPanel{display:grid;grid-template-columns:1fr .9fr;gap:55px;padding:36px;background:#0a2039;color:#fff}
+.contactCopy h2{color:#fff;margin:15px 0 13px}
+.contactCopy>p{max-width:520px;margin:0 0 14px;color:rgba(255,255,255,.72);font-size:11px;line-height:1.8}
+.contactCopy>small{display:block;max-width:520px;color:rgba(255,255,255,.48);font-size:9px;line-height:1.65}
+.contactActions{display:flex;flex-direction:column;gap:8px;align-self:center}
+.contactActions>a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:51px;padding:0 15px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:700;transition:background .2s,border-color .2s}
+.contactActions>a:hover{background:rgba(255,255,255,.13);border-color:rgba(223,200,143,.65)}
+.contactActions>a span{display:flex;align-items:center;gap:10px}
+.contactActions>a span svg,.contactActions>a>svg{color:#dfc88f}
+.contactActions>p{margin:4px 0 0;color:rgba(255,255,255,.48);font-size:9px;line-height:1.6}
+@media(max-width:900px){.catalogueIntro,.deliveryIntro{grid-template-columns:1fr;gap:18px}.deliveryIntro .eyebrow{grid-column:auto}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(3){border-left:0;border-top:1px solid #dce3e8;padding-left:0}.step:nth-child(4){border-top:1px solid #dce3e8}.contactPanel{grid-template-columns:1fr;gap:25px}}
+@media(max-width:760px){.catalogue{padding:72px 0 78px}.catalogueIntro{gap:15px;margin-bottom:25px}.catalogueIntro h2,.deliveryIntro h2,.contactCopy h2{font-size:37px}.catalogueIntro>p,.deliveryIntro>p{font-size:12px}.audienceStrip{grid-template-columns:1fr;gap:11px;padding:15px}.audienceStrip>p{grid-column:auto}.serviceGrid{grid-template-columns:1fr;gap:10px}.serviceCard{min-height:0;padding:21px 19px}.serviceCard h3{font-size:19px;margin-top:16px}.delivery{padding:73px 0 78px}.deliveryIntro{gap:16px;margin-bottom:25px}.steps{grid-template-columns:1fr}.step,.step+.step{min-height:0;padding:20px 0 22px;border-left:0}.step+.step{border-top:1px solid #dce3e8}.step h3{margin:13px 0 6px}.separation{padding:49px 0}.separationPanel{grid-template-columns:37px 1fr;gap:13px;padding:21px 18px}.separationIcon{width:36px;height:36px}.separationPanel h2{font-size:24px}.separationPanel p{font-size:11px}.contact{padding:54px 0 72px}.contactPanel{padding:24px 19px;gap:22px}.contactCopy>p{font-size:11px}}

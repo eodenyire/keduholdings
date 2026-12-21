@@ -17,6 +17,7 @@ import KeduBitesExperience from './KeduBites';
 import KeduCyber from './KeduCyber';
 import KeduIndustries from './KeduIndustries';
 import KeduMillers from './KeduMillers';
+import KeduBrands from './KeduBrands';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Compass, Factory, Flower2, Globe2,
   Leaf, Menu, MapPin, MessageCircle, Monitor, Phone,
@@ -44,7 +45,7 @@ const businesses = [
   { slug: 'kedu-technologies', name: 'Kedu Technologies', division: 'Technology & communications', icon: Monitor, summary: 'Software, enterprise systems, digital infrastructure and technology services.', detail: 'Kedu Technologies is a named technology portfolio line. Product scope, services and operating status are not confirmed here; contact Kedu Holdings for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Technology', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-communication', name: 'Kedu Communication', division: 'Technology & communications', icon: MessageCircle, summary: 'Telecommunications and internet connectivity within the wider group.', detail: 'Kedu Communication is part of the group’s technology and communications portfolio. Service details can be confirmed by contacting Kedu Holdings.', image: '/images/hero-taveta.webp', imageAlt: 'East African landscape at sunrise', label: 'Communications' },
   { slug: 'kwetu-connect', name: 'Kwetu Connect', division: 'Technology & communications', icon: Wifi, summary: 'A community internet product in planning, with a measured Taveta pilot under consideration.', detail: 'Kwetu Connect is Kedu Communication’s proposed community-connectivity product. It is in planning; any pilot location, approvals, packages, pricing and start date will be shared only after the required service, network and upstream checks are complete.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape in the Taveta region', label: 'Product brand', href: '/connect' },
-  { slug: 'kedu-brands', name: 'Kedu Brands', division: 'Media & branding', icon: Sparkles, summary: 'Branding, corporate identity, merchandise and brand development.', detail: 'Kedu Brands is part of the group’s media and branding portfolio. For service, partnership or brand enquiries, contact Kedu Holdings.', image: '/images/hero-taveta.webp', imageAlt: 'Soft natural colors over the Taveta landscape', label: 'Brands' },
+  { slug: 'kedu-brands', name: 'Kedu Brands', division: 'Media & branding', icon: Sparkles, summary: 'Branding for team uniforms, promotional merchandise, business print, signage and vehicle graphics.', detail: 'Kedu Brands is ready to discuss branding jobs, with shops and equipment available as shared by Kedu. Browse service options, an illustrative Kenyan price guide and sample visual concepts, then prepare a quote request. Final Kedu pricing, materials and production timing are confirmed per job.', image: '/images/kedu-cyber-printing-stock.jpg', imageAlt: 'Illustrative stock photograph of print production; not Kedu Brands equipment, staff or premises', label: 'Branding', stage: 'Branding enquiries open · final quote required' },
   { slug: 'kedu-adverts', name: 'Kedu Adverts', division: 'Media & branding', icon: Globe2, summary: 'Advertising, digital campaigns, signage and media placements.', detail: 'Kedu Adverts is a named business in the portfolio. Contact the team to discuss current services and potential opportunities.', image: '/images/hero-taveta.webp', imageAlt: 'An expansive landscape in the Taveta region', label: 'Advertising' },
   { slug: 'kedu-logistics', name: 'Kedu Logistics', division: 'Logistics & mobility', icon: Truck, summary: 'Transport, distribution and delivery within the broader group portfolio.', detail: 'Kedu Logistics is a named portfolio line. Fleet, routes, service availability and operating status are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative transport route in the region', label: 'Logistics', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-warehouses', name: 'Kedu Warehouses', division: 'Logistics & mobility', icon: Warehouse, summary: 'Storage, warehousing and distribution infrastructure.', detail: 'Kedu Warehouses is a named portfolio line. Facility locations, capacity and availability are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Warehousing', stage: 'Portfolio details to be confirmed' },
@@ -207,6 +208,7 @@ function BusinessPage({ slug }) {
   const isFarmsDemo = slug === 'kedu-farms';
   const isMillersDemo = slug === 'kedu-millers';
   const isCyberDemo = slug === 'kedu-cyber';
+  const isBrandsExperience = slug === 'kedu-brands';
   const isIndustriesConcept = slug === 'kedu-industries';
   const isCatalogueDemo = isAgrovetDemo || isGeneralShopDemo || isHardwareDemo || isElectronicsDemo || isFoodsDemo || isBitesDemo || isFarmsDemo || isMillersDemo;
   const hasInteractiveDemo = isCatalogueDemo || isApartmentsDemo || isRidesDemo || isCyberDemo;
@@ -219,7 +221,7 @@ function BusinessPage({ slug }) {
         <div className="detail-panel">
           <span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}
           <div className="detail-actions">
-            {isIndustriesConcept ? <a className="button button-navy" href="#industry-vision">Explore the industry plan <ArrowUpRight size={16} /></a> : hasInteractiveDemo ? <a className="button button-navy" href={isFoodsDemo ? '#foods-menu' : isBitesDemo ? '#bites-menu' : isCyberDemo ? '#cyber-services' : isMillersDemo ? '#millers-catalogue' : '#demo-storefront'}>{isApartmentsDemo ? 'Browse stays & rentals' : isRidesDemo ? 'Try the ride demo' : isFoodsDemo ? 'Browse the sample menu' : isBitesDemo ? 'Browse sample snacks' : isFarmsDemo ? 'Browse demo produce' : isCyberDemo ? 'View services & prices' : isMillersDemo ? 'Explore flour, oils & milling' : 'Browse the demo catalogue'} <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
+            {isIndustriesConcept ? <a className="button button-navy" href="#industry-vision">Explore the industry plan <ArrowUpRight size={16} /></a> : isBrandsExperience ? <a className="button button-navy" href="#brands-price-list">View branding &amp; price guide <ArrowUpRight size={16} /></a> : hasInteractiveDemo ? <a className="button button-navy" href={isFoodsDemo ? '#foods-menu' : isBitesDemo ? '#bites-menu' : isCyberDemo ? '#cyber-services' : isMillersDemo ? '#millers-catalogue' : '#demo-storefront'}>{isApartmentsDemo ? 'Browse stays & rentals' : isRidesDemo ? 'Try the ride demo' : isFoodsDemo ? 'Browse the sample menu' : isBitesDemo ? 'Browse sample snacks' : isFarmsDemo ? 'Browse demo produce' : isCyberDemo ? 'View services & prices' : isMillersDemo ? 'Explore flour, oils & milling' : 'Browse the demo catalogue'} <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
             {isIndustriesConcept ? <a className="button button-outline-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Discuss a future capability <ArrowUpRight size={16} /></a> : !hasInteractiveDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
           </div>
         </div>
@@ -238,6 +240,7 @@ function BusinessPage({ slug }) {
         </div>
       </div>
     </section>
+    {isBrandsExperience && <KeduBrands />}
     {slug === 'kedu-electronics' && <KeduElectronics />}
     {isFoodsDemo && <KeduFoodsExperience />}
     {isBitesDemo && <KeduBitesExperience />}

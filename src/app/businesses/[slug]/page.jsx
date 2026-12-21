@@ -23,7 +23,7 @@ const catalogue = {
   'kedu-industries': ['Kedu Industries | future manufacturing concepts', 'Explore planning-stage concepts for construction inputs, workshop fabrication, cleaning products and resource recovery. No live production, products, prices or orders are confirmed.'],
   'kedu-energy': ['Kedu Energy | planned within Kedu Industries', 'Kedu Energy is a future division planned within Kedu Industries. Alternative fuels and resource-recovery ideas are concepts only; no current services or products are confirmed.'],
   'kedu-fashions': ['Kedu Fashions', 'Learn about Kedu Fashions, a fashion business in the Kedu Holdings portfolio.'],
-  'kedu-brands': ['Kedu Brands', 'Learn about Kedu Brands, a named business in the Kedu Holdings portfolio.'],
+  'kedu-brands': ['Kedu Brands | Branding, Print & Merchandise', 'Explore Kedu Brands services for uniforms, promotional merchandise, print, signage and vehicle graphics. View indicative Kenyan market references and request a tailored Kedu quote.'],
   'kedu-adverts': ['Kedu Adverts', 'Learn about Kedu Adverts, a named business in the Kedu Holdings portfolio.'],
   'kedu-millers': ['Kedu Millers flour & oilseed-processing concept', 'Explore illustrative Kedu Millers concepts for maize flour, multigrain porridge blends, sunflower and groundnut oil, customer-specified milling, sample wholesale pricing and simulated no-charge ordering. No plant or products are confirmed live.'],
 };

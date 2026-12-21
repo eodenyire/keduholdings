@@ -10,6 +10,7 @@ import KeduFarms from './KeduFarms';
 import KeduAgrovet from './KeduAgrovet';
 import KeduGeneralShop from './KeduGeneralShop';
 import KeduHardware from './KeduHardware';
+import KeduApartmentsExperience from './KeduApartmentsExperience';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Compass, Factory, Flower2, Globe2,
   Leaf, Menu, MapPin, MessageCircle, Monitor, Phone,
@@ -21,7 +22,7 @@ const whatsappNumber = '254115036535';
 const waLink = `https://wa.me/${whatsappNumber}`;
 
 const businesses = [
-  { slug: 'kedu-apartments', name: 'Kedu Apartments', division: 'Properties & hospitality', icon: Building2, summary: 'A growing property portfolio, including two apartment properties.', detail: 'Explore Kedu’s apartment portfolio and make a rental enquiry. Availability, amenities and rental terms are confirmed directly by the team.', image: '/images/hero-taveta.webp', imageAlt: 'Warm morning over a green East African landscape', label: 'Property' },
+  { slug: 'kedu-apartments', name: 'Kedu Apartments', division: 'Properties & hospitality', icon: Building2, summary: 'Browse six furnished apartments, about 10 Chala rooms, 18 Taveta bedsitters, 10 Half London rooms and illustrative short stays across six named towns.', detail: 'Explore the owner-provided rental counts and two monthly rents, view schematic inside/outside galleries, and preview monthly-rent or short-stay totals. Exact unit addresses, photographs, live availability and unprovided rates are not verified. Sign-in, booking and M-PESA are demo simulations only.', image: '/images/hero-taveta.webp', imageAlt: 'Warm morning over a green East African landscape', label: 'Property', stage: 'Illustrative listings · simulated booking only' },
   { slug: 'kedu-properties', name: 'Kedu Properties', division: 'Properties & hospitality', icon: Building2, summary: 'Property ownership, rental and real-estate development within the wider portfolio.', detail: 'Kedu Properties is identified as the group’s broader property line. Specific assets, services and operating status are confirmed directly; availability and rental terms are not published here.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Property', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-general-shop', name: 'Kedu General Shop', division: 'Retail & trade', icon: Store, summary: 'Browse a fictional catalogue of groceries and household essentials, with a sample offer and simulated order journey.', detail: 'An illustrative demo storefront with fictional pantry staples, cooking and household listings, sample pack sizes, prices, stock counts and one sample offer.', image: '/images/general-shop-demo-store.webp', imageAlt: 'Generated illustrative interior of a fictional neighbourhood general shop', label: 'Retail', stage: 'Demo catalogue · fictional sample data' },
   { slug: 'kedu-hardware', name: 'Kedu Hardware', division: 'Retail & trade', icon: Building2, summary: 'Browse a fictional building-materials catalogue with cement, reinforcing bars, roofing and masonry supplies.', detail: 'An illustrative demo catalogue with fictional product descriptions, sample dimensions and units, prices, stock counts and bulk price tiers. Try the sign-in-gated cart, delivery or collection, and a simulated quote preview.', image: '/images/hardware-demo-yard.webp', imageAlt: 'Generated illustrative building-materials yard with blank cement sacks and bundles of steel reinforcing bars', label: 'Trade', stage: 'Demo catalogue · fictional sample data' },
@@ -193,7 +194,9 @@ function BusinessPage({ slug }) {
   const isGeneralShopDemo = slug === 'kedu-general-shop';
   const isHardwareDemo = slug === 'kedu-hardware';
   const isElectronicsDemo = slug === 'kedu-electronics';
+  const isApartmentsDemo = slug === 'kedu-apartments';
   const isCatalogueDemo = isAgrovetDemo || isGeneralShopDemo || isHardwareDemo || isElectronicsDemo;
+  const hasInteractiveDemo = isCatalogueDemo || isApartmentsDemo;
   const message = encodeURIComponent(`Hello Kedu Holdings, I’d like to enquire about ${business.name}.`);
   return <>
     <section className="business-detail-hero">
@@ -203,8 +206,8 @@ function BusinessPage({ slug }) {
         <div className="detail-panel">
           <span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}
           <div className="detail-actions">
-            {isCatalogueDemo ? <a className="button button-navy" href="#demo-storefront">Browse the demo catalogue <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
-            {!isCatalogueDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
+            {hasInteractiveDemo ? <a className="button button-navy" href="#demo-storefront">{isApartmentsDemo ? 'Browse stays & rentals' : 'Browse the demo catalogue'} <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
+            {!hasInteractiveDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
           </div>
         </div>
       </div>
@@ -216,9 +219,9 @@ function BusinessPage({ slug }) {
           <p className="lead">{business.detail}</p>
           <div className="detail-meta">
             <span><Icon size={17} /> {business.division}</span>
-            <span><MapPin size={17} /> {isCatalogueDemo ? 'Fictional demo storefront · no live branch or inventory' : 'Contact Kedu to confirm location details'}</span>
+            <span><MapPin size={17} /> {isApartmentsDemo ? 'Taveta rental locations supplied by Kedu · confirm exact address and availability' : isCatalogueDemo ? 'Fictional demo storefront · no live branch or inventory' : 'Contact Kedu to confirm location details'}</span>
           </div>
-          <p className="small-note">{isElectronicsDemo ? 'All products, brands, specifications, colours, accessories, warranties, prices and stock are fictional. Checkout, payment and Kedu Logistics tracking are browser-only simulations; no real order, delivery, stock reservation or charge is created.' : isAgrovetDemo ? 'Every product, image, pack size, price and stock count is illustrative. No real product is sold, no stock is reserved, and checkout is simulated.' : isGeneralShopDemo ? 'All product listings, pack sizes, prices, stock counts, images and offers are fictional. No real product is sold, no stock is reserved, and no order or payment is created.' : isHardwareDemo ? 'All materials, dimensions, specifications, units, prices, bulk tiers and stock figures are fictional. No real product is sold or reserved; quotes and checkout are browser-only simulations.' : 'Information on products, opening hours, current availability and specific service terms is provided by the business directly.'}</p>
+          <p className="small-note">{isApartmentsDemo ? 'The supplied Taveta counts and KSh 5,500 / KSh 1,200 monthly rents are owner-provided. Other rates, all six-city nightly rates, photos, availability, exact unit details, sign-in, bookings and M-PESA are explicitly illustrative or simulated; nothing is reserved or charged.' : isElectronicsDemo ? 'All products, brands, specifications, colours, accessories, warranties, prices and stock are fictional. Checkout, payment and Kedu Logistics tracking are browser-only simulations; no real order, delivery, stock reservation or charge is created.' : isAgrovetDemo ? 'Every product, image, pack size, price and stock count is illustrative. No real product is sold, no stock is reserved, and checkout is simulated.' : isGeneralShopDemo ? 'All product listings, pack sizes, prices, stock counts, images and offers are fictional. No real product is sold, no stock is reserved, and no order or payment is created.' : isHardwareDemo ? 'All materials, dimensions, specifications, units, prices, bulk tiers and stock figures are fictional. No real product is sold or reserved; quotes and checkout are browser-only simulations.' : 'Information on products, opening hours, current availability and specific service terms is provided by the business directly.'}</p>
         </div>
       </div>
     </section>
@@ -227,7 +230,8 @@ function BusinessPage({ slug }) {
     {isAgrovetDemo && <KeduAgrovet />}
     {isGeneralShopDemo && <KeduGeneralShop />}
     {isHardwareDemo && <KeduHardware />}
-    {['kedu-apartments', 'kedu-properties'].includes(slug) && <KeduStorefront businessSlug={slug} businessName={business.name} />}
+    {isApartmentsDemo && <KeduApartmentsExperience />}
+    {slug === 'kedu-properties' && <KeduStorefront businessSlug={slug} businessName={business.name} />}
     <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
   </>;
 }

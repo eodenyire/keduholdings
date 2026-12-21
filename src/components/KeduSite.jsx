@@ -11,6 +11,7 @@ import KeduAgrovet from './KeduAgrovet';
 import KeduGeneralShop from './KeduGeneralShop';
 import KeduHardware from './KeduHardware';
 import KeduApartmentsExperience from './KeduApartmentsExperience';
+import KeduRidesExperience from './KeduRidesExperience';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Check, Compass, Factory, Flower2, Globe2,
   Leaf, Menu, MapPin, MessageCircle, Monitor, Phone,
@@ -42,7 +43,7 @@ const businesses = [
   { slug: 'kedu-adverts', name: 'Kedu Adverts', division: 'Media & branding', icon: Globe2, summary: 'Advertising, digital campaigns, signage and media placements.', detail: 'Kedu Adverts is a named business in the portfolio. Contact the team to discuss current services and potential opportunities.', image: '/images/hero-taveta.webp', imageAlt: 'An expansive landscape in the Taveta region', label: 'Advertising' },
   { slug: 'kedu-logistics', name: 'Kedu Logistics', division: 'Logistics & mobility', icon: Truck, summary: 'Transport, distribution and delivery within the broader group portfolio.', detail: 'Kedu Logistics is a named portfolio line. Fleet, routes, service availability and operating status are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative transport route in the region', label: 'Logistics', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-warehouses', name: 'Kedu Warehouses', division: 'Logistics & mobility', icon: Warehouse, summary: 'Storage, warehousing and distribution infrastructure.', detail: 'Kedu Warehouses is a named portfolio line. Facility locations, capacity and availability are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Warehousing', stage: 'Portfolio details to be confirmed' },
-  { slug: 'kedu-rides', name: 'Kedu Rides', division: 'Logistics & mobility', icon: Truck, summary: 'A mobility and transport line, with delivery opportunities under consideration.', detail: 'Kedu Rides is a named portfolio line. Routes, vehicles, booking and delivery availability are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative transport route in the region', label: 'Mobility', stage: 'Portfolio details to be confirmed' },
+  { slug: 'kedu-rides', name: 'Kedu Rides', division: 'Logistics & mobility', icon: Truck, summary: 'A Taita Taveta-first mobility concept for landmark-based local pickups and scheduled town-to-town journeys.', detail: 'Explore a customer ride simulator and connected operations preview. Routes, vehicles, fares, drivers, ETAs and availability are sample data only; Kedu Rides is not accepting live ride requests.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta; no Kedu fleet is represented', label: 'Mobility', stage: 'Planning concept · no live rides or dispatch' },
   { slug: 'kedu-safaris', name: 'Kedu Safaris', division: 'Tourism', icon: Compass, summary: 'Tourism, travel and safari experiences.', detail: 'Kedu Safaris is listed as a tourism portfolio line. Destinations, itineraries, bookings and operating status are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape in the Taveta region', label: 'Tourism', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-industries', name: 'Kedu Industries', division: 'Industry & energy', icon: Factory, summary: 'An industrial production line that may include soaps, detergents and cleaning products.', detail: 'Kedu Industries is a named portfolio line. Product range, manufacturing capacity and operating status are not confirmed on this website; contact Kedu for current information.', image: '/images/agriculture.webp', imageAlt: 'Illustrative raw materials and production landscape', label: 'Industry', stage: 'Portfolio details to be confirmed' },
   { slug: 'kedu-energy', name: 'Kedu Energy', division: 'Industry & energy', icon: Zap, summary: 'Energy-related retail and other energy opportunities in the wider portfolio.', detail: 'Kedu Energy is a named portfolio line. Fuel, gas or other energy services, approvals and operating status are not confirmed on this website; contact Kedu for current information.', image: '/images/hero-taveta.webp', imageAlt: 'Illustrative landscape near Taveta', label: 'Energy', stage: 'Portfolio details to be confirmed' },
@@ -195,8 +196,9 @@ function BusinessPage({ slug }) {
   const isHardwareDemo = slug === 'kedu-hardware';
   const isElectronicsDemo = slug === 'kedu-electronics';
   const isApartmentsDemo = slug === 'kedu-apartments';
+  const isRidesDemo = slug === 'kedu-rides';
   const isCatalogueDemo = isAgrovetDemo || isGeneralShopDemo || isHardwareDemo || isElectronicsDemo;
-  const hasInteractiveDemo = isCatalogueDemo || isApartmentsDemo;
+  const hasInteractiveDemo = isCatalogueDemo || isApartmentsDemo || isRidesDemo;
   const message = encodeURIComponent(`Hello Kedu Holdings, I’d like to enquire about ${business.name}.`);
   return <>
     <section className="business-detail-hero">
@@ -206,7 +208,7 @@ function BusinessPage({ slug }) {
         <div className="detail-panel">
           <span className="detail-icon"><Icon size={24} /></span><Eyebrow>{business.division}</Eyebrow><h1>{business.name}</h1><p className="lead">{business.summary}</p>{business.stage && <div className="business-stage">{business.stage}</div>}
           <div className="detail-actions">
-            {hasInteractiveDemo ? <a className="button button-navy" href="#demo-storefront">{isApartmentsDemo ? 'Browse stays & rentals' : 'Browse the demo catalogue'} <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
+            {hasInteractiveDemo ? <a className="button button-navy" href="#demo-storefront">{isApartmentsDemo ? 'Browse stays & rentals' : isRidesDemo ? 'Try the ride demo' : 'Browse the demo catalogue'} <ArrowUpRight size={16} /></a> : <a className="button button-navy" href={`${waLink}?text=${message}`} target="_blank" rel="noreferrer">Enquire about this business <ArrowUpRight size={16} /></a>}
             {!hasInteractiveDemo && <a className="button button-outline-navy" href={`tel:+${whatsappNumber}`}><Phone size={15} /> Call Kedu</a>}
           </div>
         </div>
@@ -221,7 +223,7 @@ function BusinessPage({ slug }) {
             <span><Icon size={17} /> {business.division}</span>
             <span><MapPin size={17} /> {isApartmentsDemo ? 'Taveta rental locations supplied by Kedu · confirm exact address and availability' : isCatalogueDemo ? 'Fictional demo storefront · no live branch or inventory' : 'Contact Kedu to confirm location details'}</span>
           </div>
-          <p className="small-note">{isApartmentsDemo ? 'The supplied Taveta counts and KSh 5,500 / KSh 1,200 monthly rents are owner-provided. Other rates, all six-city nightly rates, photos, availability, exact unit details, sign-in, bookings and M-PESA are explicitly illustrative or simulated; nothing is reserved or charged.' : isElectronicsDemo ? 'All products, brands, specifications, colours, accessories, warranties, prices and stock are fictional. Checkout, payment and Kedu Logistics tracking are browser-only simulations; no real order, delivery, stock reservation or charge is created.' : isAgrovetDemo ? 'Every product, image, pack size, price and stock count is illustrative. No real product is sold, no stock is reserved, and checkout is simulated.' : isGeneralShopDemo ? 'All product listings, pack sizes, prices, stock counts, images and offers are fictional. No real product is sold, no stock is reserved, and no order or payment is created.' : isHardwareDemo ? 'All materials, dimensions, specifications, units, prices, bulk tiers and stock figures are fictional. No real product is sold or reserved; quotes and checkout are browser-only simulations.' : 'Information on products, opening hours, current availability and specific service terms is provided by the business directly.'}</p>
+          <p className="small-note">{isApartmentsDemo ? 'The supplied Taveta counts and KSh 5,500 / KSh 1,200 monthly rents are owner-provided. Other rates, all six-city nightly rates, photos, availability, exact unit details, sign-in, bookings and M-PESA are explicitly illustrative or simulated; nothing is reserved or charged.' : isElectronicsDemo ? 'All products, brands, specifications, colours, accessories, warranties, prices and stock are fictional. Checkout, payment and Kedu Logistics tracking are browser-only simulations; no real order, delivery, stock reservation or charge is created.' : isAgrovetDemo ? 'Every product, image, pack size, price and stock count is illustrative. No real product is sold, no stock is reserved, and checkout is simulated.' : isGeneralShopDemo ? 'All product listings, pack sizes, prices, stock counts, images and offers are fictional. No real product is sold, no stock is reserved, and no order or payment is created.' : isHardwareDemo ? 'All materials, dimensions, specifications, units, prices, bulk tiers and stock figures are fictional. No real product is sold or reserved; quotes and checkout are browser-only simulations.' : isRidesDemo ? 'Routes, ride types, fares, availability, drivers and ETAs are illustrative. Sign-in, dispatch and any M-PESA reference are simulations; no driver is contacted, vehicle is tracked, trip is booked or money is charged. Verify applicable requirements with NTSA and county authorities before any launch.' : 'Information on products, opening hours, current availability and specific service terms is provided by the business directly.'}</p>
         </div>
       </div>
     </section>
@@ -231,6 +233,7 @@ function BusinessPage({ slug }) {
     {isGeneralShopDemo && <KeduGeneralShop />}
     {isHardwareDemo && <KeduHardware />}
     {isApartmentsDemo && <KeduApartmentsExperience />}
+    {isRidesDemo && <KeduRidesExperience />}
     {slug === 'kedu-properties' && <KeduStorefront businessSlug={slug} businessName={business.name} />}
     <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
   </>;

@@ -18,7 +18,7 @@ const catalogue = {
   'kedu-communication': ['Kedu Communication', 'Learn about Kedu Communication, a named business in the Kedu Holdings portfolio.'],
   'kedu-logistics': ['Kedu Logistics', 'Kedu Logistics is a named portfolio line for transport, distribution and delivery.'],
   'kedu-warehouses': ['Kedu Warehouses', 'Kedu Warehouses is a named portfolio line for storage, warehousing and distribution.'],
-  'kedu-rides': ['Kedu Rides', 'Kedu Rides is a named mobility and transport portfolio line; current availability should be confirmed with Kedu.'],
+  'kedu-rides': ['Kedu Rides mobility concept', 'Preview the Kedu Rides local and scheduled Taita Taveta journey concept. Routes, vehicles, fares and bookings are illustrative; no live ride service or payment is active.'],
   'kedu-safaris': ['Kedu Safaris', 'Kedu Safaris is a named tourism portfolio line; itineraries and bookings should be confirmed with Kedu.'],
   'kedu-industries': ['Kedu Industries', 'Kedu Industries is a named portfolio line; current products and operating status should be confirmed with Kedu.'],
   'kedu-energy': ['Kedu Energy', 'Kedu Energy is a named portfolio line; current services and operating status should be confirmed with Kedu.'],

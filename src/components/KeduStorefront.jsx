@@ -98,6 +98,27 @@ const STORES = {
       { id: 'demo-bites-mixed-box', title: 'Demo mixed snack box', category: 'GROUP SUPPLY', subtitle: 'Fictional sample box · 10 assorted bites', unitLabel: 'box', details: 'Illustrative group-supply example only. Contents, serving count, allergen information and availability are not verified.', price: 850, biteArt: 'mix', bulkPriceTiers: [{ minQuantity: 5, unitPrice: 790 }] },
     ],
   },
+  'kedu-farms': {
+    kind: 'farms',
+    eyebrow: 'KEDU FARMS · FICTIONAL PRODUCE DEMO',
+    title: 'Browse sample farm produce',
+    intro: 'Try browsing and ordering from this entirely fictional produce catalogue. The listings, quantities, prices, stock and sample fulfilment options are invented for the demo and do not describe what the three Kedu farms currently grow or have available.',
+    action: 'Sign in to add to demo cart',
+    image: '/images/farms-demo-market.webp',
+    entries: [
+      { id: 'demo-farm-tomatoes', title: 'Demo tomatoes', category: 'FRUITING VEGETABLES', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Variety, grade, harvest date, origin and availability are not verified.', price: 95, stock: 40, image: '/images/farms-demo-tomatoes.webp', imageAlt: 'Representative Pexels stock photo of tomatoes and peppers; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-onions', title: 'Demo onions', category: 'BULB VEGETABLES', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Variety, size, grade, harvest date and availability are not verified.', price: 110, stock: 35, image: '/images/farms-demo-assorted.webp', imageAlt: 'Representative Unsplash stock photo of assorted vegetables; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-green-pepper', title: 'Demo green pepper', category: 'FRUITING VEGETABLES', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Variety, grade, harvest date, origin and availability are not verified.', price: 170, stock: 24, image: '/images/farms-demo-tomatoes.webp', imageAlt: 'Representative Pexels stock photo of tomatoes and peppers; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-maize', title: 'Demo maize grain', category: 'GRAINS', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Grain type, moisture, grade, origin and availability are not verified.', price: 85, stock: 50, image: '/images/farms-demo-market.webp', imageAlt: 'Representative Pexels stock photo of a vegetable market; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-beans', title: 'Demo dry beans', category: 'PULSES', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Bean variety, grade, origin, pack size and availability are not verified.', price: 190, stock: 32, image: '/images/farms-demo-assorted.webp', imageAlt: 'Representative Unsplash stock photo of assorted vegetables; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-spinach', title: 'Demo spinach', category: 'LEAFY GREENS', subtitle: 'Fictional sample bunch · 1 bunch', unitLabel: 'bunch', details: 'Illustrative catalogue entry only. Bunch size, growing method, harvest date and availability are not verified.', price: 60, stock: 30, image: '/images/farms-demo-market.webp', imageAlt: 'Representative Pexels stock photo of a vegetable market; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-carrots', title: 'Demo carrots', category: 'ROOT VEGETABLES', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Variety, grade, size, harvest date and availability are not verified.', price: 105, stock: 28, image: '/images/farms-demo-assorted.webp', imageAlt: 'Representative Unsplash stock photo of assorted vegetables; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-garlic', title: 'Demo garlic', category: 'BULB VEGETABLES', subtitle: 'Fictional sample unit · 500 g', unitLabel: 'pack', details: 'Illustrative catalogue entry only. Variety, grade, pack size and availability are not verified.', price: 180, stock: 20, image: '/images/farms-demo-assorted.webp', imageAlt: 'Representative Unsplash stock photo of assorted vegetables; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-groundnuts', title: 'Demo groundnuts', category: 'PULSES & NUTS', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Whether in-shell or shelled, grade, origin and availability are not verified.', price: 280, stock: 18, image: '/images/farms-demo-market.webp', imageAlt: 'Representative Pexels stock photo of a vegetable market; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-potatoes', title: 'Demo potatoes', category: 'ROOT VEGETABLES', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Variety, grade, size, harvest date and availability are not verified.', price: 90, stock: 45, image: '/images/farms-demo-assorted.webp', imageAlt: 'Representative Unsplash stock photo of assorted vegetables; not Kedu produce or a photo of this sample listing.' },
+      { id: 'demo-farm-bananas', title: 'Demo bananas', category: 'FRUIT', subtitle: 'Fictional sample unit · 1 kg', unitLabel: 'kg', details: 'Illustrative catalogue entry only. Variety, ripeness, origin, bunch size and availability are not verified.', price: 120, stock: 26, image: '/images/farms-demo-market.webp', imageAlt: 'Representative Pexels stock photo of a vegetable market; not Kedu produce or a photo of this sample listing.' },
+    ],
+  },
   'kedu-agrovet': {
     kind: 'agrovet',
     eyebrow: 'DEMO AGROVET CATALOGUE',
@@ -142,7 +163,7 @@ function pluralizeUnit(unit, quantity) {
 
 function getDemoDeliveryCharge(kind, currentFulfilment) {
   if (currentFulfilment !== 'delivery') return 0;
-  return kind === 'hardware' ? 450 : kind === 'electronics' ? 350 : kind === 'food' || kind === 'bites' ? 100 : 0;
+  return kind === 'hardware' ? 450 : kind === 'electronics' ? 350 : kind === 'food' || kind === 'bites' ? 100 : kind === 'farms' ? 180 : 0;
 }
 
 function dateOffset(days) {
@@ -161,7 +182,7 @@ function daysBetween(start, end) {
 
 export default function KeduStorefront({ businessSlug, businessName }) {
   const store = STORES[businessSlug];
-  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop' || store?.kind === 'hardware' || store?.kind === 'electronics' || store?.kind === 'food' || store?.kind === 'bites';
+  const isGoodsStore = store?.kind === 'goods' || store?.kind === 'agrovet' || store?.kind === 'general-shop' || store?.kind === 'hardware' || store?.kind === 'electronics' || store?.kind === 'food' || store?.kind === 'bites' || store?.kind === 'farms';
   const [customer, setCustomer] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -394,7 +415,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     const reference = `KD-DEMO-${Date.now().toString(36).slice(-6).toUpperCase()}`;
     const deliveryCharge = getDemoDeliveryCharge(store.kind, fulfilment);
-    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : store.kind === 'general-shop' ? 'General Shop order simulation' : store.kind === 'electronics' ? 'Electronics order simulation' : store.kind === 'food' ? 'Kedu Foods meal-order simulation' : store.kind === 'bites' ? 'Kedu Bites snack-supply simulation' : 'hardware order simulation';
+    const kindLabel = store.kind === 'stay' ? 'stay booking simulation' : store.kind === 'property' ? 'property-interest simulation' : store.kind === 'agrovet' ? 'Agrovet order simulation' : store.kind === 'general-shop' ? 'General Shop order simulation' : store.kind === 'electronics' ? 'Electronics order simulation' : store.kind === 'food' ? 'Kedu Foods meal-order simulation' : store.kind === 'bites' ? 'Kedu Bites snack-supply simulation' : store.kind === 'farms' ? 'Kedu Farms produce-order simulation' : 'hardware order simulation';
     const demoReceipt = {
       reference,
       ...(store.kind === 'electronics' || ((store.kind === 'food' || store.kind === 'bites') && fulfilment === 'delivery') ? { trackingNumber: `KD-LOG-DEMO-${Date.now().toString(36).slice(-5).toUpperCase()}`, trackingStep: 0 } : {}),
@@ -429,7 +450,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
     <div className={styles.wrap}>
       <div className={styles.demoBanner} role="note">
         <ShieldCheck size={18} aria-hidden="true" />
-        <div><strong>Public storefront demo — fictional data only</strong><span>Listings, photos, specifications, prices, stock, bulk tiers and fees are made-up examples. Browsing is public; ordering and quote-preview actions use a shared demo customer account. Nothing is sent to Kedu; no order, quote request, stock reservation, M-PESA prompt or charge will be created. Do not enter real personal or delivery information.</span></div>
+        <div><strong>Public storefront demo — fictional data only</strong><span>{store.kind === 'farms' ? 'Produce names, photos, units, prices, sample stock and fulfilment details are invented. Browsing is public; ordering requires the shared demo customer account. Nothing is sent to Kedu; no real order, stock reservation, M-PESA prompt or charge will be created. Do not enter real personal or delivery information.' : 'Listings, photos, specifications, prices, stock, bulk tiers and fees are made-up examples. Browsing is public; ordering and quote-preview actions use a shared demo customer account. Nothing is sent to Kedu; no order, quote request, stock reservation, M-PESA prompt or charge will be created. Do not enter real personal or delivery information.'}</span></div>
       </div>
 
       <div className={styles.headingRow}>
@@ -447,6 +468,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {store.kind === 'electronics' && <div className={styles.electronicsIntroNote}><strong>Illustrative product data</strong><span>Fictional specifications, sample KES prices, colours and warranty examples are for prototype testing. Choose a representative photo or switch between product angles; sample finishes recolour the illustrative vector renders, not the original photo.</span><a href="#electronics-order-tracking">Track a demo order <ArrowRight size={14} /></a></div>}
       {store.kind === 'food' && <div className={styles.electronicsIntroNote}><strong>Fictional full-meal menu</strong><span>Sample dishes, prices, portions and KES 100 delivery charge are invented for this prototype. Tracking demonstrates Kedu Foods preparation followed by a Kedu Logistics handoff.</span><a href="#foods-order-tracking">Track a demo delivery <ArrowRight size={14} /></a></div>}
       {store.kind === 'bites' && <div className={styles.electronicsIntroNote}><strong>Fictional snack menu & supply examples</strong><span>Sample snack prices, bulk tiers and the KES 100 delivery charge are invented for this prototype. A delivery checkout creates only a browser-local Kedu Bites → Kedu Logistics demonstration.</span><a href="#bites-order-tracking">Track a demo delivery <ArrowRight size={14} /></a></div>}
+      {store.kind === 'farms' && <div className={styles.electronicsIntroNote}><strong>Illustrative produce catalogue</strong><span>Every crop, unit, price, stock count, image and sample delivery option is fictional. This catalogue does not confirm that any of the three farms grow or have these products. Use the availability enquiry below for real supply questions.</span><a href="#farms-enquiry">Ask about real availability <ArrowRight size={14} /></a></div>}
 
       {store.kind === 'stay' && <div className={styles.bookingBar}>
         <div className={styles.bookingField}><CalendarDays size={17} /><label>Check in<input type="date" value={checkIn} min={dateOffset(0)} onChange={(event) => setCheckIn(event.target.value)} /></label></div>
@@ -463,6 +485,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
             const selectedColour = selectedColours[entry.id] || entry.colours?.[0];
             const viewLabel = viewOptions.find((option) => option.id === selectedView)?.label || 'Photo';
             const firstIllustratedView = viewOptions.find((option) => option.id !== 'photo')?.id || 'front';
+            const stockUnit = entry.unitLabel === 'kg' ? 'kg' : pluralizeUnit(entry.unitLabel || 'unit', entry.stock);
             return <article className={styles.listingCard} key={entry.id}>
             <div className={`${styles.visual} ${store.kind === 'electronics' ? styles.visualElectronics : ''} ${store.kind === 'food' && !entry.image ? styles.foodVisual : ''} ${store.kind === 'bites' ? styles.biteVisual : ''}`} data-meal={store.kind === 'food' ? entry.mealArt || 'stew' : undefined} data-bite={store.kind === 'bites' ? entry.biteArt : undefined}>
               {store.kind === 'food' && !entry.image
@@ -472,15 +495,15 @@ export default function KeduStorefront({ businessSlug, businessName }) {
                   : store.kind === 'electronics' && selectedView !== 'photo'
                   ? <KeduElectronicsProductVisual productId={entry.id} title={entry.title} colour={selectedColour} view={selectedView} />
                   : <Image src={entry.image || store.image} alt={entry.imageAlt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 32vw" />}
-              <span>{store.kind === 'food' ? entry.image ? 'UNSPLASH STOCK PHOTO · NOT KEDU FOOD' : 'STYLISED MENU ART · FICTIONAL' : store.kind === 'bites' ? 'STYLISED SNACK ART · FICTIONAL' : store.kind === 'electronics' ? selectedView === 'photo' ? 'REPRESENTATIVE PHOTO' : `${viewLabel.toUpperCase()} · VECTOR VIEW` : 'ILLUSTRATIVE DEMO VISUAL'}</span>
+              <span>{store.kind === 'food' ? entry.image ? 'UNSPLASH STOCK PHOTO · NOT KEDU FOOD' : 'STYLISED MENU ART · FICTIONAL' : store.kind === 'bites' ? 'STYLISED SNACK ART · FICTIONAL' : store.kind === 'farms' ? 'REPRESENTATIVE STOCK PHOTO · NOT KEDU FARMS' : store.kind === 'electronics' ? selectedView === 'photo' ? 'REPRESENTATIVE PHOTO' : `${viewLabel.toUpperCase()} · VECTOR VIEW` : 'ILLUSTRATIVE DEMO VISUAL'}</span>
             </div>
             <div className={styles.listingCopy}>
-              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' || store.kind === 'hardware' || store.kind === 'electronics' || store.kind === 'food' || store.kind === 'bites' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
+              <span className={styles.demoChip}>{store.kind === 'agrovet' || store.kind === 'general-shop' || store.kind === 'hardware' || store.kind === 'electronics' || store.kind === 'food' || store.kind === 'bites' || store.kind === 'farms' ? `${entry.category} · DEMO ONLY` : 'SAMPLE LISTING · NOT REAL'}</span>
               <h3>{entry.title}</h3><p className={styles.subtitle}>{entry.subtitle}</p>
               {store.kind === 'electronics' && <p className={styles.brandNote}>Sample brand: {entry.brand}</p>}
               {entry.location && <p className={styles.location}><MapPin size={14} />{entry.location}</p>}
               <p className={styles.details}>{entry.details}</p>
-              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'hardware' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample {entry.unitLabel}{entry.stock === 1 ? '' : 's'} · not actual availability</p> : store.kind === 'electronics' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : null}
+              {store.kind === 'agrovet' || store.kind === 'general-shop' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'hardware' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample {entry.unitLabel}{entry.stock === 1 ? '' : 's'} · not actual availability</p> : store.kind === 'electronics' ? <p className={styles.stockNote}>Demo stock: {entry.stock} fictional sample units · not actual availability</p> : store.kind === 'farms' ? <p className={styles.stockNote}>Demo quantity: {entry.stock} fictional sample {stockUnit} · not actual availability</p> : null}
               {store.kind === 'electronics' && <>
                 <div className={styles.anglePicker}>
                   <span>Sample product views</span>
@@ -517,7 +540,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
                 <details className={styles.electronicsCardDetails}><summary>Specifications, accessories & warranty</summary><p className={styles.specLabel}>ILLUSTRATIVE SPECIFICATIONS</p><ul className={styles.specList}>{entry.specifications.map((specification) => <li key={specification}>{specification}</li>)}</ul><p><strong>Sample accessories:</strong> {entry.accessories}</p><p><strong>Sample warranty:</strong> {entry.warranty}</p><p className={styles.imageAngleNote}>Angle and colour options are schematic vector illustrations for this fictional demo, not photographs of verified products. Photo shows one representative generated image in the listed sample finish.</p></details>
               </>}
               {entry.offerLabel && <p className={styles.offerNote}><span>DEMO OFFER</span>{entry.offerLabel} · not a real promotion</p>}
-              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'hardware' ? `Fictional price / ${entry.unitLabel}` : store.kind === 'food' ? 'Fictional sample meal' : store.kind === 'bites' ? `Fictional price / ${entry.unitLabel}` : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
+              <div className={styles.priceRow}><span>{store.kind === 'stay' ? 'Sample rate' : store.kind === 'hardware' || store.kind === 'bites' || store.kind === 'farms' ? `Fictional price / ${entry.unitLabel}` : store.kind === 'food' ? 'Fictional sample meal' : isGoodsStore ? 'Sample price' : 'Sample asking price'}</span><div className={styles.priceValues}>{entry.originalPrice && <s>{formatKes(entry.originalPrice)}</s>}<strong>{formatKes(entry.price)}{store.kind === 'stay' ? <small> / night</small> : null}</strong></div></div>
               {store.kind === 'hardware' && <p className={styles.bulkPriceNote}>Fictional bulk tiers: {entry.bulkPriceTiers.map((tier) => `${tier.minQuantity}+ · ${formatKes(tier.unitPrice)} / ${entry.unitLabel}`).join(' · ')}</p>}
               {store.kind === 'bites' && <p className={styles.bulkPriceNote}>Fictional group rate: {entry.bulkPriceTiers.map((tier) => `${tier.minQuantity}+ ${pluralizeUnit(entry.unitLabel, tier.minQuantity)} · ${formatKes(tier.unitPrice)} each`).join(' · ')}. Adjust quantities in the demo cart.</p>}
               {store.kind === 'property' && <div className={styles.depositHint}>Demo reservation deposit: {formatKes(entry.deposit)} · no legal interest is created.</div>}
@@ -537,10 +560,10 @@ export default function KeduStorefront({ businessSlug, businessName }) {
           {!cart.length ? <div className={styles.emptyCart}><Package size={25} /><strong>Your demo cart is empty</strong><p>Choose a fictional sample item to test the checkout.</p></div> : <>
             <div className={styles.cartLines}>{cart.map((line) => <div className={styles.cartLine} key={line.id}><div><strong>{line.name}</strong><small>{line.detail}</small><span>{formatKes(line.unitPrice)}{line.unitLabel ? ` / ${line.unitLabel}` : ''} × {line.quantity}{line.bulkPriceTiers?.some((tier) => line.quantity >= tier.minQuantity) ? ' · demo bulk rate applied' : ''}</span></div><div className={styles.cartLineActions}>{isGoodsStore && <><button type="button" aria-label={`Decrease ${line.name} quantity`} onClick={() => changeQuantity(line.id, -1)}><Minus size={13} /></button><button type="button" aria-label={`Increase ${line.name} quantity`} onClick={() => changeQuantity(line.id, 1)} disabled={Boolean(line.maxQuantity && line.quantity >= line.maxQuantity)}><Plus size={13} /></button></>}<button type="button" aria-label={`Remove ${line.name}`} onClick={() => removeLine(line.id)}><X size={14} /></button></div></div>)}</div>
             <div className={styles.cartTotal}><span>Demo total</span><strong>{formatKes(total)}</strong></div>
-            {(store.kind === 'hardware' || store.kind === 'electronics' || store.kind === 'food' || store.kind === 'bites') && <p className={styles.demoDeliveryNote}>Sample delivery: {formatKes(getDemoDeliveryCharge(store.kind, 'delivery'))} in this demo if delivery is selected at checkout; no live delivery rate or availability is represented.</p>}
+            {(store.kind === 'hardware' || store.kind === 'electronics' || store.kind === 'food' || store.kind === 'bites' || store.kind === 'farms') && <p className={styles.demoDeliveryNote}>Sample delivery: {formatKes(getDemoDeliveryCharge(store.kind, 'delivery'))} in this demo if delivery is selected at checkout; no live delivery rate or availability is represented.</p>}
             <button type="button" className={styles.actionButton} onClick={() => { if (!customer) { setLoginOpen(true); return; } setCheckoutOpen(true); }}>Continue to demo checkout <ArrowRight size={16} /></button>
           </>}
-          <p className={styles.paymentNote}><ShieldCheck size={14} /> No M-PESA PIN, card detail or real payment is requested. Quote previews remain in this browser and are never sent.</p>
+          <p className={styles.paymentNote}><ShieldCheck size={14} /> {store.kind === 'farms' ? 'No M-PESA PIN, card detail or real payment is requested. Any sample checkout and receipt stay in this browser only; no order or charge is created.' : 'No M-PESA PIN, card detail or real payment is requested. Quote previews remain in this browser and are never sent.'}</p>
         </aside>
       </div>
 
@@ -572,7 +595,7 @@ export default function KeduStorefront({ businessSlug, businessName }) {
       {store.kind === 'stay' && <div className={styles.checkoutInfo}><CalendarDays size={16} /><span>Dates: {checkIn} to {checkOut} · {stayNights} night{stayNights === 1 ? '' : 's'} · {guests} guest{guests === '1' ? '' : 's'}</span></div>}
       {store.kind === 'property' && <div className={styles.checkoutInfo}><Home size={16} /><span>This is a fictional deposit simulation only. No property will be held, sold or transferred.</span></div>}
       <div className={styles.paymentSimulation}><span className={styles.demoChip}>M-PESA SIMULATION</span><p>In a future live checkout, you would review the amount and confirm through a payment provider. This demo sends no STK prompt, collects no PIN and charges nothing.</p></div>
-      {(store.kind === 'hardware' || store.kind === 'electronics' || store.kind === 'food' || store.kind === 'bites') && <div className={styles.deliveryCharge}><span>{fulfilment === 'delivery' ? 'Fictional sample delivery charge' : 'Demo collection charge'}</span><strong>{formatKes(demoDeliveryCharge)}</strong></div>}
+      {(store.kind === 'hardware' || store.kind === 'electronics' || store.kind === 'food' || store.kind === 'bites' || store.kind === 'farms') && <div className={styles.deliveryCharge}><span>{fulfilment === 'delivery' ? 'Fictional sample delivery charge' : 'Demo collection charge'}</span><strong>{formatKes(demoDeliveryCharge)}</strong></div>}
       <div className={styles.checkoutTotal}><span>Demo total · no charge</span><strong>{formatKes(checkoutTotal)}</strong></div>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button type="button" className={styles.actionButton} onClick={simulatePayment} disabled={busy}>{busy ? 'Running simulation…' : 'Simulate demo payment — no charge'} <ArrowRight size={16} /></button>

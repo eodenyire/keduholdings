@@ -10,7 +10,7 @@ const catalogue = {
   'kedu-agrovet': ['Kedu Agrovet demo storefront', 'Explore fictional sample agricultural-input listings and try a simulated cart and checkout. Products, prices and stock are demonstration data only; no real orders or charges.'],
   'kedu-electronics': ['Kedu Electronics', 'Kedu Electronics is enquiry-only while its product catalogue and operating details are being confirmed with Kedu.'],
   'swahili-threads': ['Swahili Threads', 'Discover Swahili Threads and contact Kedu for current collection and outlet details.'],
-  'kedu-farms': ['Kedu Farms', 'Kedu Farms is enquiry-only while farm profiles, crops, harvest availability and fulfilment details are confirmed.'],
+  'kedu-farms': ['Kedu Farms demo produce catalogue', 'Browse fictional sample produce and try a sign-in-gated, no-charge order simulation. Ask Kedu Farms separately to confirm actual crops, harvest availability, prices and supply terms.'],
   'kedu-foods': ['Kedu Foods demo menu', 'Explore a fictional full-meal menu and a delivery-led preparation-kitchen concept. Sample prices, checkout, delivery fees and Kedu Logistics tracking are simulations only; no real order or charge.'],
   'kedu-bites': ['Kedu Bites snack demo menu', 'Explore fictional groundnuts, doughnuts, chips, meat choma, kebabs, smokies and samosas with sample group rates. Delivery, Kedu Logistics tracking, sign-in and no-charge checkout are simulations only; no real order or charge.'],
   'kedu-cyber': ['Kedu Cyber', 'Contact Kedu for current information about Kedu Cyber services in Taveta town.'],

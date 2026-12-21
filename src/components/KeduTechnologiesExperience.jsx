@@ -2,7 +2,7 @@
 
 import {
   ArrowRight, ArrowUpRight, Bot, Building2, CloudCog, Code2, Database,
-  GraduationCap, LifeBuoy, ShieldCheck, Workflow,
+  LifeBuoy, Phone, ShieldCheck, Workflow,
 } from 'lucide-react';
 import styles from './KeduTechnologiesExperience.module.css';
 
@@ -114,7 +114,7 @@ export default function KeduTechnologiesExperience() {
         <div className="wrap">
           <div className={styles.separationPanel}>
             <div className={styles.separationIcon}><Database size={20} /></div>
-            <div><span className={styles.eyebrow}><i /> A Kedu Holdings business</span><h2>One group. A distinct venture.</h2><p>Kedu Technologies is Kedu Holdings’ technology, software and digital solutions business. Quadritech remains a separate technology venture; it is not another name for Kedu Technologies.</p></div>
+            <div><span className={styles.eyebrow}><i /> A Kedu Holdings business</span><h2>One group. A distinct venture.</h2><p>Kedu Technologies is Kedu Holdings’ technology, software and digital solutions business and can build or operate internal Kedu platforms such as Kedu OS. Those internal tools are distinct from this public service catalogue and are not presented here as client portals. Quadritech remains a separate technology venture; it is not another name for Kedu Technologies.</p></div>
           </div>
         </div>
       </section>
@@ -131,7 +131,7 @@ export default function KeduTechnologiesExperience() {
             <div className={styles.contactActions}>
               <a href={makeEnquiryHref('a new technology project')} target="_blank" rel="noopener noreferrer"><span><Workflow size={18} /> New project enquiry</span><ArrowUpRight size={17} /></a>
               <a href={makeEnquiryHref('support or maintenance for an existing project')} target="_blank" rel="noopener noreferrer"><span><LifeBuoy size={18} /> Existing project support</span><ArrowUpRight size={17} /></a>
-              <a href="tel:+254115036535"><span><GraduationCap size={18} /> Call Kedu Holdings</span><ArrowRight size={17} /></a>
+              <a href="tel:+254115036535"><span><Phone size={18} /> Call Kedu Holdings</span><ArrowRight size={17} /></a>
               <p>Service availability, response times, pricing and support levels are confirmed directly for each request.</p>
             </div>
           </div>

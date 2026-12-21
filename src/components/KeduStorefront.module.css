@@ -223,6 +223,40 @@
   object-fit: cover;
 }
 
+.foodVisual {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 48% 42%, #f8edcf, #dcc49b 59%, #b79567);
+}
+
+.foodVisual[data-meal='stew'] { background: radial-gradient(circle at 48% 42%, #f5e5c4, #d6b58a 59%, #a97751); }
+.foodVisual[data-meal='chicken'] { background: radial-gradient(circle at 48% 42%, #f5e9d0, #d8c39d 59%, #9caa86); }
+.foodVisual[data-meal='greens'] { background: radial-gradient(circle at 48% 42%, #f5efdc, #c3c7a0 59%, #899b78); }
+.foodVisual[data-meal='family'] { background: radial-gradient(circle at 48% 42%, #f7e9cc, #d2b184 59%, #a87e52); }
+
+.foodPlate {
+  position: relative;
+  display: block;
+  width: 154px;
+  max-width: 58%;
+  aspect-ratio: 1;
+  border: 9px solid #fffdf6;
+  border-radius: 50%;
+  background: radial-gradient(circle at 48% 44%, #f4efdf 0 66%, #e3dbc7 67% 100%);
+  box-shadow: 0 11px 24px rgba(45, 45, 33, .21), inset 0 0 0 2px rgba(152, 140, 110, .22);
+}
+
+.foodPlate > span { position: absolute; display: block; }
+.foodCarbs { top: 18%; left: 19%; width: 47%; height: 64%; border-radius: 48% 52% 43% 57%; background: repeating-radial-gradient(ellipse at 40% 45%, #f3db9c 0 5px, #e8ca82 6px 9px); box-shadow: inset -3px -5px 8px rgba(153, 115, 49, .2); }
+.foodProtein { top: 24%; right: 14%; width: 37%; height: 34%; border-radius: 48% 45% 52% 38%; background: radial-gradient(ellipse at 34% 30%, #bd7950 0 14%, #8f4e32 52%, #643a2a 100%); transform: rotate(-12deg); box-shadow: 0 3px 5px rgba(70, 41, 25, .23); }
+.foodGreens { right: 17%; bottom: 17%; width: 34%; height: 23%; border-radius: 55% 45% 52% 48%; background: radial-gradient(ellipse at 20% 60%, #7e9852 0 15%, transparent 16%), radial-gradient(ellipse at 58% 38%, #4f7d4e 0 24%, transparent 26%), radial-gradient(ellipse at 75% 70%, #89a35c 0 20%, #648349 58%, transparent 60%); }
+.foodVeg { top: 16%; right: 24%; width: 11px; height: 11px; border-radius: 50%; background: #c94e3f; box-shadow: 13px 6px 0 -2px #86a85e, -6px 15px 0 -3px #d7b05e; }
+.foodVisual[data-meal='stew'] .foodProtein { background: radial-gradient(ellipse at 34% 30%, #d49a65 0 14%, #a9623e 52%, #75442e 100%); }
+.foodVisual[data-meal='chicken'] .foodProtein { background: radial-gradient(ellipse at 34% 30%, #e4c28a 0 14%, #b8864f 52%, #825837 100%); }
+.foodVisual[data-meal='greens'] .foodProtein { display: none; }
+.foodVisual[data-meal='greens'] .foodGreens { right: 15%; bottom: 24%; width: 44%; height: 39%; }
+.foodVisual[data-meal='family'] .foodPlate { transform: scale(1.06); }
+
 .visualElectronics {
   height: 228px;
   background: #f4f5f5;

@@ -25,7 +25,7 @@ const catalogue = {
   'kedu-fashions': ['Kedu Fashions', 'Learn about Kedu Fashions, a fashion business in the Kedu Holdings portfolio.'],
   'kedu-brands': ['Kedu Brands', 'Learn about Kedu Brands, a named business in the Kedu Holdings portfolio.'],
   'kedu-adverts': ['Kedu Adverts', 'Learn about Kedu Adverts, a named business in the Kedu Holdings portfolio.'],
-  'kedu-millers': ['Kedu Millers', 'Learn about Kedu Millers and contact Kedu for current business enquiries.'],
+  'kedu-millers': ['Kedu Millers flour & oilseed-processing concept', 'Explore illustrative Kedu Millers concepts for maize flour, multigrain porridge blends, sunflower and groundnut oil, customer-specified milling, sample wholesale pricing and simulated no-charge ordering. No plant or products are confirmed live.'],
 };
 
 export function generateStaticParams() {

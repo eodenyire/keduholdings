@@ -6,13 +6,16 @@ import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, CreditC
 import styles from './demo-hotspot.module.css';
 
 const networks = [
-  { site: 'Chala', town: 'Chala, Taveta', ssid: 'Chala Connect' },
   { site: 'Taveta', town: 'Taveta Town', ssid: 'Taveta Connect' },
+  { site: 'Wundanyi', town: 'Wundanyi', ssid: 'Wundanyi Connect' },
+  { site: 'Voi', town: 'Voi', ssid: 'Voi Connect' },
+  { site: 'Mwatate', town: 'Mwatate', ssid: 'Mwatate Connect' },
 ];
 
 const offers = [
-  { id: 'hour', name: 'Demo Hour Pass', detail: '1 hour · sample offer', price: 20 },
-  { id: 'day', name: 'Demo Day Pass', detail: '24 hours · sample offer', price: 50 },
+  { id: '30-minutes', name: '30-minute pass', detail: '30 minutes · 10 Mbps · demo offer', price: 10 },
+  { id: 'full-day', name: 'Full-day pass', detail: '24 hours · 10 Mbps · demo offer', price: 40 },
+  { id: 'monthly', name: 'Monthly pass', detail: '30 days · 10 Mbps · demo offer', price: 700 },
 ];
 
 function normalizePhone(value) {

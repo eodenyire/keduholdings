@@ -2,8 +2,8 @@
 
 import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Wifi } from 'lucide-react';
-import styles from '../communication.module.css';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Smartphone, Wifi } from 'lucide-react';
+import styles from './portal.module.css';
 
 const places = [
   { slug: 'chala', name: 'Chala', ssid: 'Chala Connect' },
@@ -13,112 +13,322 @@ const places = [
   { slug: 'mwatate', name: 'Mwatate', ssid: 'Mwatate Connect' },
 ];
 
+const towns = ['Taveta', 'Wundanyi', 'Voi', 'Mwatate'];
+const previewOffers = [
+  { name: '30-minute pass', duration: '30 minutes', price: 10 },
+  { name: 'Full-day pass', duration: '24 hours', price: 40 },
+  { name: 'Monthly pass', duration: '30 days', price: 700 },
+];
+const terminalStatuses = ['active', 'failed', 'cancelled', 'review_required'];
+const pendingPaymentKey = 'kedu-connect-pending-payment';
+const pendingPaymentTtl = 24 * 60 * 60 * 1000;
+
 function normalizePhone(value) {
   const digits = value.replace(/\D/g, '');
   const phone = digits.startsWith('0') ? `254${digits.slice(1)}` : digits.startsWith('254') ? digits : '';
   return /^254[17]\d{8}$/.test(phone) ? phone : null;
 }
 
+function packageLocation(item) {
+  return Array.isArray(item?.location) ? item.location[0] : item?.location;
+}
+
+function formatCurrency(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? `KSh ${amount.toLocaleString('en-KE')}` : 'Price shown at checkout';
+}
+
+function formatDuration(item) {
+  const duration = Number(item.duration_minutes);
+  if (duration >= 43200) return '1 month';
+  if (duration >= 1440) return `${Math.round(duration / 1440)} ${Math.round(duration / 1440) === 1 ? 'day' : 'days'}`;
+  if (duration > 0) return `${duration} minutes`;
+  if (item.data_limit_mb) return `${Number(item.data_limit_mb).toLocaleString('en-KE')} MB`;
+  return item.service_type || 'Internet access';
+}
+
+function formatSpeed(item) {
+  const down = Number(item.download_mbps);
+  const up = Number(item.upload_mbps);
+  if (down > 0 && up > 0 && down !== up) return `${down} Mbps down · ${up} Mbps up`;
+  if (down > 0) return `${down} Mbps`;
+  return 'Speed set by this package';
+}
+
+function createIdempotencyKey() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function maskPhone(value) {
+  const phone = normalizePhone(value);
+  return phone ? `+${phone.slice(0, 3)} ••• ••• ${phone.slice(-3)}` : '';
+}
+
 export default function ConnectPortalPage({ searchParams }) {
   const params = use(searchParams);
   const requestedSite = Array.isArray(params?.site) ? params.site[0] : params?.site;
   const requestedSsid = Array.isArray(params?.ssid) ? params.ssid[0] : params?.ssid;
-  const [site, setSite] = useState(() => places.some((item) => item.slug === requestedSite) ? requestedSite : 'chala');
+  const initialSite = places.some((item) => item.slug === requestedSite) ? requestedSite : 'chala';
+  const [site, setSite] = useState(initialSite);
   const [phone, setPhone] = useState('');
   const [packages, setPackages] = useState([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogConfigured, setCatalogConfigured] = useState(false);
+  const [catalogMessage, setCatalogMessage] = useState('');
+  const [catalogError, setCatalogError] = useState(false);
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [payment, setPayment] = useState(null);
   const [status, setStatus] = useState(null);
-  const ssidFromQuery = requestedSsid || '';
   const phoneValid = useMemo(() => normalizePhone(phone), [phone]);
   const place = places.find((item) => item.slug === site) || places[0];
-  const available = packages.filter((item) => item.location?.slug === site);
+  const available = packages.filter((item) => packageLocation(item)?.slug === site);
+  const live = catalogConfigured && available.length > 0;
+  const terminal = terminalStatuses.includes(status?.status);
+  const siteMismatch = Boolean(requestedSite === site && requestedSsid && requestedSsid.trim() !== place.ssid);
+  const stage = !status ? 0 : status.status === 'active' ? 4 : status.status === 'paid_awaiting_network' ? 3 : 2;
 
   useEffect(() => {
     let active = true;
     fetch('/api/connect/packages', { cache: 'no-store' })
-      .then(async (response) => ({ response, payload: await response.json() }))
-      .then(({ response, payload }) => {
-        if (active && response.ok) setPackages(payload.packages || []);
+      .then(async (response) => {
+        let payload = {};
+        try { payload = await response.json(); } catch { /* Handle a non-JSON availability response below. */ }
+        return { response, payload };
       })
-      .catch(() => { if (active) setPackages([]); })
+      .then(({ response, payload }) => {
+        if (!active) return;
+        setPackages(Array.isArray(payload.packages) ? payload.packages : []);
+        setCatalogConfigured(response.ok && payload.configured === true);
+        setCatalogMessage(payload.message || '');
+        setCatalogError(!response.ok && response.status !== 503);
+      })
+      .catch(() => {
+        if (!active) return;
+        setPackages([]);
+        setCatalogConfigured(false);
+        setCatalogError(true);
+        setCatalogMessage('We could not check package availability just now.');
+      })
       .finally(() => { if (active) setCatalogLoaded(true); });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (!payment?.paymentId || !payment?.pollToken || ['active', 'failed', 'cancelled', 'review_required'].includes(status?.status)) return undefined;
+    let restoreTimer;
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(pendingPaymentKey) || 'null');
+      const isFresh = saved && Date.now() - Number(saved.savedAt) < pendingPaymentTtl;
+      if (isFresh && saved.payment?.paymentId && saved.payment?.pollToken) {
+        restoreTimer = window.setTimeout(() => {
+          setPayment(saved.payment);
+          setStatus(saved.status || { status: 'stk_pending', message: 'Checking the latest M-PESA request status.' });
+        }, 0);
+      } else if (saved) {
+        window.sessionStorage.removeItem(pendingPaymentKey);
+      }
+    } catch {
+      try { window.sessionStorage.removeItem(pendingPaymentKey); } catch { /* Storage may be unavailable. */ }
+    }
+    return () => { if (restoreTimer !== undefined) window.clearTimeout(restoreTimer); };
+  }, []);
+
+  useEffect(() => {
+    if (!payment?.paymentId || !payment?.pollToken) return;
+    try {
+      if (terminal) {
+        window.sessionStorage.removeItem(pendingPaymentKey);
+      } else {
+        window.sessionStorage.setItem(pendingPaymentKey, JSON.stringify({ payment, status, savedAt: Date.now() }));
+      }
+    } catch { /* Payment polling still works for the current page if session storage is unavailable. */ }
+  }, [payment, status, terminal]);
+
+  useEffect(() => {
+    if (!payment?.paymentId || !payment?.pollToken || terminal) return undefined;
     let stopped = false;
+    let inFlight = false;
     const poll = async () => {
+      if (stopped || inFlight) return;
+      inFlight = true;
       try {
         const response = await fetch(`/api/connect/status/${payment.paymentId}?token=${encodeURIComponent(payment.pollToken)}`, { cache: 'no-store' });
         const payload = await response.json();
-        if (!stopped && response.ok) setStatus(payload);
-      } catch { /* Keep the pending state; the customer can retry the status check. */ }
+        if (!stopped && response.ok && payload?.status) setStatus(payload);
+      } catch { /* Keep the pending state; polling retries automatically. */ }
+      finally { inFlight = false; }
     };
     poll();
     const timer = window.setInterval(poll, 3000);
     return () => { stopped = true; window.clearInterval(timer); };
-  }, [payment, status?.status]);
+  }, [payment, status?.status, terminal]);
+
+  function clearCheckout() {
+    try { window.sessionStorage.removeItem(pendingPaymentKey); } catch { /* Storage may be unavailable. */ }
+    setPayment(null);
+    setStatus(null);
+    setSelected('');
+    setError('');
+  }
 
   async function beginPayment(event) {
     event.preventDefault();
     setError('');
+    if (!live || siteMismatch) return setError('Online checkout is not available for this portal selection.');
     if (!phoneValid) return setError('Enter a valid Kenyan mobile number, such as 0712 345 678.');
-    if (!selected) return setError('Select an available package first.');
+    const packageInfo = available.find((item) => item.id === selected);
+    const locationInfo = packageLocation(packageInfo);
+    if (!packageInfo || !locationInfo?.id) return setError('Select a package currently listed for this location.');
+
     setBusy(true);
+    let response;
     try {
-      const response = await fetch('/api/connect/checkout', {
+      response = await fetch('/api/connect/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: phoneValid, packageId: selected, locationId: available.find((item) => item.id === selected)?.location?.id, idempotencyKey: crypto.randomUUID() }),
+        body: JSON.stringify({ phone: phoneValid, packageId: packageInfo.id, locationId: locationInfo.id, idempotencyKey: createIdempotencyKey() }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || 'Payment could not be started.');
-      setPayment(payload);
-      setStatus({ status: 'stk_pending', message: payload.message });
-    } catch (requestError) {
-      setError(requestError.message || 'Payment could not be started.');
-    } finally {
+    } catch {
+      setStatus({ status: 'review_required', message: 'We could not confirm whether the M-PESA request reached your phone. Do not try paying again yet. Check for a prompt, then call Kedu Connect support for help.' });
       setBusy(false);
+      return;
     }
+
+    let payload = {};
+    try { payload = await response.json(); } catch { /* A missing response body is treated as ambiguous below. */ }
+    if (response.status === 409 || (response.ok && (!payload.paymentId || !payload.pollToken))) {
+      setStatus({ status: 'review_required', message: 'We could not safely confirm this payment request. Do not submit another payment; check your phone and contact support.' });
+      setBusy(false);
+      return;
+    }
+    if (!response.ok) {
+      setError(payload.error || 'Payment could not be started. No package was activated.');
+      setBusy(false);
+      return;
+    }
+
+    setPayment(payload);
+    setStatus({ status: 'stk_pending', message: payload.message || 'Check your phone and approve the M-PESA request there.' });
+    setBusy(false);
   }
 
-  const live = available.length > 0;
-  const terminal = ['active', 'failed', 'cancelled', 'review_required'].includes(status?.status);
+  return <main className={styles.page}>
+    <header className={styles.header}>
+      <div className={styles.headerInner}>
+        <Link href="/businesses/kedu-connect" className={styles.brand} aria-label="Kedu Connect home"><span className={styles.brandMark}>K</span><span>KEDU <b>CONNECT</b></span></Link>
+        <Link href="/businesses/kedu-connect" className={styles.backLink}><ArrowLeft size={15} /> Kedu Connect</Link>
+        <div className={styles.secureLabel}><ShieldCheck size={16} /><span>M-PESA PIN stays on your phone</span></div>
+      </div>
+    </header>
 
-  return <main className={styles.portalPage}>
-    <header className={styles.portalHeader}><Link href="/businesses/kedu-connect" className={styles.portalBack}><ArrowLeft size={16} /> Kedu Connect</Link><span className={styles.secureMark}><ShieldCheck size={15} /> Secure payment flow</span></header>
-    <section className={styles.portalCard}>
-      <div className={styles.portalBrand}><span className={styles.portalIcon}><Wifi size={22} /></span><div><span>KEDU CONNECT</span><small>COMMUNITY INTERNET</small></div></div>
-      <div className={styles.portalIntro}><div className={styles.eyebrow}><span /> CUSTOMER WI-FI PORTAL</div><h1>Get connected<br /><em>with Kedu Connect.</em></h1><p>Choose the location and available internet package. M-PESA payment requests are approved on your phone.</p></div>
-      <div className={styles.portalSite}><div><small>YOU ARE JOINING</small><b>{ssidFromQuery || place.ssid}</b></div><label htmlFor="site-picker">Location<select id="site-picker" value={site} onChange={(event) => { setSite(event.target.value); setSelected(''); setStatus(null); setPayment(null); }}><option value="chala">Chala</option><option value="taveta">Taveta</option><option value="wundanyi">Wundanyi</option><option value="voi">Voi</option><option value="mwatate">Mwatate</option></select></label></div>
+    <div className={styles.main}>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <div className={styles.eyebrow}><span /> CUSTOMER WI-FI PORTAL</div>
+          <h1>Get online.<br /><em>Stay connected.</em></h1>
+          <p>Choose a pass for your local Kedu Connect hotspot. Approve any M-PESA request on your phone; this website never asks for your PIN.</p>
+          <div className={styles.heroFacts}><span><Wifi size={15} /> Community Wi-Fi</span><span><MapPin size={15} /> Taita Taveta</span></div>
+        </div>
+        <div className={styles.journeyCard}>
+          <div className={styles.journeyTitle}><span className={styles.journeyIcon}><Smartphone size={17} /></span><div><small>YOUR CUSTOMER JOURNEY</small><b>Simple, secure, prepaid.</b></div></div>
+          <ol className={styles.journeyList}>
+            <li><i>01</i><span>Enter your M-PESA number</span></li>
+            <li><i>02</i><span>Choose an internet pass</span></li>
+            <li><i>03</i><span>Approve on your handset</span></li>
+            <li><i>04</i><span>Connect after verification</span></li>
+          </ol>
+        </div>
+      </section>
 
-      {!live && catalogLoaded && !status && <div className={styles.portalUnavailable}><CircleDashed size={20} /><div><b>Service is not available for purchase here yet.</b><p>Kedu Connect is preparing this network location. No payment will be requested. Check back after launch details are announced.</p></div></div>}
-      {live && !status && <form onSubmit={beginPayment} className={styles.portalForm}>
-        <label className={styles.phoneLabel}>M-PESA mobile number<input inputMode="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0712 345 678" required aria-describedby="phone-help" /><small id="phone-help">Enter the number that should receive the STK Push.</small></label>
-        <div className={styles.packageLabel}>Choose a package</div>
-        <div className={styles.packageGrid}>{available.map((item) => <button type="button" key={item.id} className={`${styles.packageOption} ${selected === item.id ? styles.packageSelected : ''}`} onClick={() => setSelected(item.id)} aria-pressed={selected === item.id}><span>{item.name}</span><b>KES {Number(item.price_kes).toLocaleString('en-KE')}</b><small>{item.duration_minutes ? `${item.duration_minutes >= 1440 ? `${Math.round(item.duration_minutes / 1440)} day(s)` : `${item.duration_minutes} min`}` : item.data_limit_mb ? `${item.data_limit_mb} MB` : item.service_type}</small></button>)}</div>
-        <button className={styles.payButton} type="submit" disabled={busy || !selected || !phoneValid}>{busy ? <><LoaderCircle className={styles.spin} size={16} /> Requesting M-PESA…</> : <>Continue to M-PESA <ArrowRight size={17} /></>}</button>
-        {error && <p className={styles.formError} role="alert">{error}</p>}
-        <p className={styles.pinNotice}>Kedu Connect will never ask for your M-PESA PIN on this website. Approve the request only on your phone.</p>
-      </form>}
-      {status && <div className={styles.paymentStatus} aria-live="polite">
-        <span className={`${styles.statusIcon} ${status.status === 'active' ? styles.statusSuccess : ''}`}>{status.status === 'active' ? <CheckCircle2 size={24} /> : status.status === 'review_required' ? <AlertCircle size={24} /> : <LoaderCircle className={!terminal ? styles.spin : ''} size={23} />}</span>
-        <small>{status.status === 'active' ? 'CONNECTED' : status.status === 'paid_awaiting_network' ? 'PAYMENT VERIFIED' : status.status === 'review_required' ? 'STAFF REVIEW' : status.status === 'failed' || status.status === 'cancelled' ? 'PAYMENT NOT COMPLETED' : 'CHECK YOUR PHONE'}</small>
-        <h2>{status.status === 'active' ? 'You’re connected.' : status.status === 'paid_awaiting_network' ? 'Payment received.' : status.status === 'review_required' ? 'We’re reviewing this request.' : status.status === 'failed' || status.status === 'cancelled' ? 'No package was activated.' : 'Approve the M-PESA prompt.'}</h2>
-        <p>{status.message}</p>
-        {status.receipt && <div className={styles.receipt}>M-PESA receipt <b>{status.receipt}</b></div>}
-        {terminal && status.status === 'review_required' && <div className={styles.receipt}>Support reference <b>{payment?.paymentId}</b></div>}
-        {status.status === 'paid_awaiting_network' && <p className={styles.activationNote}>Your payment is verified. The network is completing activation; do not pay again.</p>}
-        {terminal && status.status === 'review_required' && <p className={styles.activationNote}>Do not submit another payment. Call Kedu Connect support at <a href="tel:+254115036535">0115 036 535</a> and share the reference above.</p>}
-        {terminal && status.status !== 'active' && <button className={styles.retryButton} type="button" onClick={() => { setPayment(null); setStatus(null); setError(''); }}>Return to packages</button>}
-      </div>}
-      <div className={styles.portalFooter}><span><MapPin size={13} /> {place.name}, Taita Taveta</span><span>Kedu Holdings</span></div>
-    </section>
-    <p className={styles.portalDisclaimer}>Service is available only where a location is shown as live and packages are listed. Joining a Wi-Fi network alone does not authorize internet access.</p>
+      <div className={styles.contentGrid}>
+        <section className={styles.checkoutCard} aria-labelledby="portal-title">
+          <div className={styles.cardHeading}>
+            <div><span className={styles.cardEyebrow}>KEDU CONNECT · {place.name.toUpperCase()}</span><h2 id="portal-title">Choose your internet pass</h2></div>
+            <span className={`${styles.availabilityPill} ${live ? styles.pillLive : ''}`}><i />{live ? 'Packages available' : 'Not taking purchases yet'}</span>
+          </div>
+
+          <div className={styles.progress} aria-label="Customer journey progress">
+            {['Your number', 'Choose a pass', 'M-PESA approval', 'Connected'].map((label, index) => <span key={label} className={`${stage === index ? styles.progressActive : ''} ${stage > index ? styles.progressDone : ''}`} aria-current={stage === index ? 'step' : undefined}><i>{stage > index ? <CheckCircle2 size={13} /> : index + 1}</i>{label}</span>)}
+          </div>
+
+          {siteMismatch && !status && <div className={styles.warningNotice} role="alert"><AlertCircle size={18} /><div><b>Check this Wi-Fi location</b><p>The network name in this portal link does not match {place.name}. Confirm the correct location before starting a payment.</p></div></div>}
+
+          {!catalogLoaded && !status && <div className={styles.loadingNotice} role="status"><LoaderCircle className={styles.spin} size={19} /><span>Checking which packages are available at {place.name}…</span></div>}
+
+          {catalogLoaded && !live && !status && <div className={styles.unavailableState}>
+            <div className={styles.unavailableNotice} role="status"><CircleDashed size={20} /><div><b>{catalogError ? 'We can’t confirm packages just now.' : `Online purchases are not open at ${place.name} yet.`}</b><p>{catalogMessage || `No live packages are listed for ${place.name}. No payment will be requested from this page.`}</p></div></div>
+            <div className={styles.previewHeading}><div><small>PLANNED PACKAGE GUIDE</small><h3>Simple passes. One speed.</h3></div><span>PREVIEW ONLY</span></div>
+            <p className={styles.previewCopy}>These are the Kedu Connect rate-guide offers. They are not available to buy here until this location is launched and packages are enabled.</p>
+            <div className={styles.previewGrid}>{previewOffers.map((offer) => <article className={styles.previewOffer} key={offer.name}><span>{offer.name}</span><b>{formatCurrency(offer.price)}</b><small>{offer.duration} · 10 Mbps</small><i>Not available to purchase</i></article>)}</div>
+            <Link href="/communication/demo-hotspot" className={styles.demoButton}>Try the simulated customer journey <ArrowRight size={16} /></Link>
+            <p className={styles.demoDisclaimer}>Simulation only — no M-PESA request, payment, or real Wi-Fi activation.</p>
+          </div>}
+
+          {live && !status && !siteMismatch && <form onSubmit={beginPayment} className={styles.portalForm} aria-busy={busy}>
+            <label className={styles.phoneLabel} htmlFor="mpesa-phone">M-PESA mobile number</label>
+            <input id="mpesa-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0712 345 678" required aria-describedby="phone-help" />
+            <small id="phone-help" className={styles.fieldHelp}>Use the number that should receive the payment prompt.</small>
+
+            <div className={styles.packageHeading}><b>Choose a pass</b><span>Prices are checked again by Kedu before checkout.</span></div>
+            <div className={styles.packageGrid}>{available.map((item) => <button type="button" key={item.id} className={`${styles.packageOption} ${selected === item.id ? styles.packageSelected : ''}`} onClick={() => setSelected(item.id)} aria-pressed={selected === item.id}>
+              <span className={styles.packageTop}><b>{item.name}</b>{selected === item.id && <CheckCircle2 size={17} />}</span>
+              <strong>{formatCurrency(item.price_kes)}</strong>
+              <small>{formatDuration(item)} · {formatSpeed(item)}</small>
+            </button>)}</div>
+            {error && <p className={styles.formError} role="alert">{error}</p>}
+            <button className={styles.payButton} type="submit" disabled={busy || !selected || !phoneValid}>{busy ? <><LoaderCircle className={styles.spin} size={17} /> Starting secure request…</> : <>Continue to M-PESA <ArrowRight size={17} /></>}</button>
+            <p className={styles.pinNotice}><ShieldCheck size={15} /> Your PIN is entered only on your phone. Never type or share it on this website.</p>
+          </form>}
+
+          {status && <div className={styles.statusPanel} aria-live="polite">
+            <span className={`${styles.statusIcon} ${status.status === 'active' ? styles.statusSuccess : status.status === 'failed' || status.status === 'cancelled' ? styles.statusFailure : status.status === 'review_required' ? styles.statusReview : ''}`}>
+              {status.status === 'active' ? <CheckCircle2 size={25} /> : status.status === 'review_required' || status.status === 'failed' || status.status === 'cancelled' ? <AlertCircle size={25} /> : <LoaderCircle className={styles.spin} size={24} />}
+            </span>
+            <small className={styles.statusEyebrow}>{status.status === 'active' ? 'ACCESS ACTIVATED' : status.status === 'paid_awaiting_network' ? 'PAYMENT VERIFIED' : status.status === 'review_required' ? 'STAFF REVIEW REQUIRED' : status.status === 'failed' || status.status === 'cancelled' ? 'PAYMENT NOT COMPLETED' : 'CHECK YOUR PHONE'}</small>
+            <h3>{status.status === 'active' ? 'You’re connected.' : status.status === 'paid_awaiting_network' ? 'Payment verified. Finishing setup.' : status.status === 'review_required' ? 'Please don’t pay again.' : status.status === 'failed' || status.status === 'cancelled' ? 'No package was activated.' : 'Approve the prompt on your phone.'}</h3>
+            <p>{status.message}</p>
+            {status.status === 'stk_pending' && maskPhone(phone) && <div className={styles.maskedNumber}>M-PESA prompt sent to <b>{maskPhone(phone)}</b></div>}
+            {(status.packageName || status.amountKes != null) && <div className={styles.paymentSummary}>{status.packageName && <span>Package <b>{status.packageName}</b></span>}{status.amountKes != null && <span>Amount <b>{formatCurrency(status.amountKes)}</b></span>}</div>}
+            {status.receipt && <div className={styles.receipt}>M-PESA receipt <b>{status.receipt}</b></div>}
+            {status.status === 'paid_awaiting_network' && <p className={styles.activationNote}>Your payment is verified. We’re waiting for the network to confirm access. Please don’t pay again.</p>}
+            {status.status === 'review_required' && <div className={styles.supportNote}><b>Need help?</b><span>Call <a href="tel:+254115036535">0115 036 535</a> and share {payment?.paymentId ? <>reference <strong>{payment.paymentId}</strong></> : 'the phone number and approximate time of your request'}. Do not share your M-PESA PIN.</span></div>}
+            {(status.status === 'failed' || status.status === 'cancelled') && <button className={styles.retryButton} type="button" onClick={clearCheckout}>Return to available packages</button>}
+          </div>}
+        </section>
+
+        <aside className={styles.sideColumn}>
+          <section className={styles.sideCard} aria-labelledby="site-title">
+            <div className={styles.sideCardTop}><span className={styles.siteIcon}><Wifi size={18} /></span><span className={live ? styles.siteStatusLive : styles.siteStatusPlanned}><i />{live ? 'Live packages listed' : 'Preparing'}</span></div>
+            <small className={styles.sideEyebrow}>SELECTED WI-FI LOCATION</small>
+            <h2 id="site-title">{place.ssid}</h2>
+            <p className={styles.siteTown}><MapPin size={14} /> {place.name}, Taita Taveta County</p>
+            <label className={styles.locationLabel} htmlFor="site-picker">Choose portal location</label>
+            <select id="site-picker" value={site} onChange={(event) => { clearCheckout(); setSite(event.target.value); }}>
+              {places.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+            </select>
+            <p className={styles.locationHelp}>Choose the town matching the Wi-Fi hotspot you joined.</p>
+          </section>
+
+          <section className={styles.sideCard}>
+            <small className={styles.sideEyebrow}>ROLLOUT FOCUS</small>
+            <div className={styles.townList}>{towns.map((town) => <span key={town}><MapPin size={12} />{town}</span>)}</div>
+            <p className={styles.rolloutNote}>A town on this list is not a live-coverage promise. Purchases open only when a specific site and its network are ready.</p>
+          </section>
+
+          <section className={styles.safetyCard}>
+            <ShieldCheck size={19} /><div><b>Your M-PESA PIN stays private</b><p>Approve the payment request on your handset. Kedu Connect will never ask you to enter your PIN on this page.</p></div>
+          </section>
+          <p className={styles.supportLink}>Need assistance? <a href="tel:+254115036535">Call 0115 036 535</a></p>
+        </aside>
+      </div>
+
+      <footer className={styles.footer}><Link href="/businesses/kedu-connect">Kedu Holdings · Kedu Connect</Link><span>Only server-verified payment and confirmed network access can complete a purchase.</span></footer>
+    </div>
   </main>;
 }

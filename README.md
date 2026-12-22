@@ -198,13 +198,15 @@ The publishable key is safe to send to the browser; the secret key stays server-
 
 ### Kedu Rides
 
-Kedu Rides uses the existing `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` server configuration. Apply `supabase/migrations/20261222120000_kedu_rides_foundation.sql` after reviewing it in the intended Supabase project. The public request endpoint uses the server-only service client and exposes no direct table access to anonymous users.
+Kedu Rides uses the existing `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` server configuration. Apply `supabase/migrations/20261222120000_kedu_rides_foundation.sql` and then `supabase/migrations/20261222121000_kedu_rides_phase1_operations.sql` after reviewing them in the intended Supabase project. Phase 1 adds Auth-linked rider/driver profiles, pending driver approval, availability, rider-owned bookings and cancellation, trip lifecycle events, driver accept/decline, payment ledger/earnings fields, and feedback records. Rides tables are service-role-only from the browser.
 
 | Variable | Purpose |
 | --- | --- |
 | `RIDE_DISPATCH_TOKEN` | Server-only bearer secret for the initial protected dispatch queue and state-transition endpoint |
 
-The current UI stores requests with `request_mode = demo`; the migration and dispatch endpoint explicitly prevent demo requests from entering dispatch. Driver matching, live availability, GPS, payment, notifications, and a staff dashboard are intentionally separate follow-up work.
+The authenticated registration endpoint is `/api/rides/auth/register`. Live customer requests must be submitted by a Supabase-authenticated rider through `/api/rides/requests`; rider trips and cancellation are available at `/api/rides/trips`. Approved drivers use `/api/rides/driver/decision` for accept/decline, pickup and trip lifecycle actions. Staff use `/os/kedu-rides-dispatch`, which calls `/api/rides/dispatch/staff` and does not expose `RIDE_DISPATCH_TOKEN` to browsers.
+
+The existing public Rides component still contains the earlier prototype/demo presentation and must be converted to browser Auth/session, live request status, feedback and payment-ledger UX before launch. Daraja callbacks remain persistence/reconciliation infrastructure only: do not enable real charges or payouts until the migration is applied, Auth users and staff roles are provisioned, a callback HTTPS URL and token are configured, Daraja credentials are injected securely, and the owner approves the fare/driver-earnings policy. The current completion calculation uses an explicitly temporary 80% driver-earnings placeholder and is not a payout policy.
 
 ## Supabase and enquiry flows
 

@@ -7,6 +7,6 @@ export const metadata = {
 
 export default async function ConnectPage({ searchParams }) {
   const params = await searchParams;
-  const site = ['chala', 'taveta', 'wundanyi', 'voi', 'mwatate'].includes(params?.site) ? params.site : 'chala';
+  const site = ['taveta', 'voi', 'wundanyi', 'mwatate'].includes(params?.site) ? params.site : 'taveta';
   return <ConnectEntry initialSite={site} initialSsid={String(params?.ssid || '').slice(0, 80)} />;
 }

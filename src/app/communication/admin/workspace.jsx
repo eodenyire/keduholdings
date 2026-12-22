@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Check, PackagePlus } from 'lucide-react';
 import styles from '../communication.module.css';
 
-const initialForm = { name: '', locationId: '', serviceType: 'hotspot', priceKes: '', durationMinutes: '', dataLimitMb: '', downloadMbps: '', uploadMbps: '' };
+const initialForm = { name: '', locationIds: [], serviceType: 'hotspot', priceKes: '', durationMinutes: '', dataLimitMb: '', downloadMbps: '', uploadMbps: '' };
 
 export default function AdminWorkspace({ locations, canManage }) {
   const [packages, setPackages] = useState([]);
@@ -59,15 +59,16 @@ export default function AdminWorkspace({ locations, canManage }) {
   }
 
   return <section className={styles.adminSection} id="packages">
-    <div className={styles.adminSectionHead}><div><h2>Package catalogue</h2><p>Keep prices and limits location-specific. New packages start as drafts.</p></div><PackagePlus size={18} color="#9a7740" /></div>
+    <div className={styles.adminSectionHead}><div><h2>Package catalogue</h2><p>Apply one package definition to selected SSIDs. Each copy starts as a draft and must be explicitly activated per live site.</p></div><PackagePlus size={18} color="#9a7740" /></div>
     {canManage && <form className={styles.packageForm} onSubmit={createPackage}>
       <label>Package name<input value={form.name} onChange={(event) => change('name', event.target.value)} placeholder="e.g. Daily Wi-Fi" required maxLength={60} /></label>
-      <label>Location<select value={form.locationId} onChange={(event) => change('locationId', event.target.value)} required><option value="">Choose location</option>{locations.map((site) => <option key={site.id} value={site.id}>{site.name} · {site.status}</option>)}</select></label>
+      <fieldset className={styles.goLiveChecks}><legend>Sites / SSIDs</legend>{locations.length === 0 && <p>No sites are available to this staff account.</p>}{locations.map((site) => <label key={site.id}><input type="checkbox" checked={form.locationIds.includes(site.id)} onChange={(event) => setForm((current) => ({ ...current, locationIds: event.target.checked ? [...current.locationIds, site.id] : current.locationIds.filter((id) => id !== site.id) }))} /> {site.name} · {site.ssid} · {site.status}</label>)}</fieldset>
       <label>Service type<select value={form.serviceType} onChange={(event) => change('serviceType', event.target.value)}><option value="hotspot">Public hotspot</option><option value="home_broadband">Home broadband</option><option value="office_broadband">Office broadband</option></select></label>
       <label>Price (KES)<input type="number" min="1" step="1" value={form.priceKes} onChange={(event) => change('priceKes', event.target.value)} required placeholder="Price set by Kedu" /></label>
       <label>Duration (minutes)<input type="number" min="1" step="1" value={form.durationMinutes} onChange={(event) => change('durationMinutes', event.target.value)} placeholder="Optional" /></label>
       <label>Data cap (MB)<input type="number" min="1" step="1" value={form.dataLimitMb} onChange={(event) => change('dataLimitMb', event.target.value)} placeholder="Optional" /></label>
       <label>Download (Mbps)<input type="number" min="0.1" step="0.1" value={form.downloadMbps} onChange={(event) => change('downloadMbps', event.target.value)} placeholder="Optional" /></label>
+      <label>Upload (Mbps)<input type="number" min="0.1" step="0.1" value={form.uploadMbps} onChange={(event) => change('uploadMbps', event.target.value)} placeholder="Optional" /></label>
       <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save draft package'}</button>
     </form>}
     {message && <p className={styles.adminNotice} role="status">{message}</p>}{error && <p className={styles.adminLoginError} role="alert">{error}</p>}

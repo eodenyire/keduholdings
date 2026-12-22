@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowLeft, Building2, CreditCard, Gauge, MapPin, Package, Radio, Router, ShieldCheck, Users, Wifi } from 'lucide-react';
+import { ArrowLeft, CreditCard, Gauge, MapPin, Package, Radio, Router, ShieldCheck, Users, Wifi } from 'lucide-react';
 import { getServiceClient, getStaffContext } from '@/lib/kwetu-connect/server';
 import AdminWorkspace from './workspace';
 import LocationReadiness from './location-readiness';
+import LocationWorkspace from './location-workspace';
 import styles from '../communication.module.css';
 
 export const dynamic = 'force-dynamic';
 
 function SetupNeeded() {
-  return <main className={styles.adminPage}><header className={styles.adminTop}><Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KEDU CONNECT</Link><div className={styles.adminTopActions}><Link href="/communication"><ArrowLeft size={13} /> Back to communications</Link></div></header><section className={styles.adminLogin}><small className={styles.eyebrow}><span /> SETUP REQUIRED</small><h1>Command centre not connected</h1><p>The Kedu Supabase project is paused and this deployment has no database credentials. I’ve kept the console closed rather than showing invented metrics or exposing staff tools without authentication.</p><div className={styles.readinessBox}><h3>What must be configured</h3><p>Resume the approved Kedu Supabase project, apply the Kedu Connect migration, add staff accounts with scoped roles, then set the project’s Supabase environment variables in Vercel. Payment and network integrations are configured separately.</p></div><Link className={styles.cardLink} href="/communication/admin/demo">Preview the read-only staff demo <ArrowLeft size={14} /></Link><Link className={styles.cardLink} href="/communication">Return to the public Communication page <ArrowLeft size={14} /></Link></section></main>;
+  return <main className={styles.adminPage}><header className={styles.adminTop}><Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KEDU CONNECT</Link><div className={styles.adminTopActions}><Link href="/communication"><ArrowLeft size={13} /> Back to communications</Link></div></header><section className={styles.adminLogin}><small className={styles.eyebrow}><span /> SETUP REQUIRED</small><h1>Command centre not connected</h1><p>The Kedu Supabase project is not configured for this deployment. The operations console remains closed rather than showing invented metrics or exposing staff tools without authentication.</p><div className={styles.readinessBox}><h3>What must be configured</h3><p>Resume the approved Kedu Supabase project, apply the Kedu Connect migrations, invite the first staff user through Supabase Auth, create an active role-scoped staff profile, then set the project’s Supabase environment variables securely in Vercel. Payment and network integrations are configured separately.</p></div><Link className={styles.cardLink} href="/communication">Return to the public Communication page <ArrowLeft size={14} /></Link></section></main>;
 }
 
 export default async function AdminPage() {
@@ -45,7 +46,7 @@ export default async function AdminPage() {
   return <main className={styles.adminPage}>
     <header className={styles.adminTop}><Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KEDU CONNECT</Link><div className={styles.adminTopActions}><span>{staff.profile.display_name || staff.user.email} · {staff.profile.role.replaceAll('_', ' ')}</span><Link href="/communication"><ArrowLeft size={13} /> Communications page</Link></div></header>
     <div className={styles.adminBody}>
-      <aside className={styles.adminSidebar}><p className={styles.sidebarLabel}>OPERATIONS</p><a className={`${styles.sidebarLink} ${styles.sidebarLinkActive}`} href="#overview"><Gauge size={15} /> Command centre</a><a className={styles.sidebarLink} href="#locations"><MapPin size={15} /> Network locations</a><a className={styles.sidebarLink} href="#packages"><Package size={15} /> Packages</a><a className={styles.sidebarLink} href="#systems"><Router size={15} /> Systems & readiness</a><p className={styles.sidebarLabel}>CUSTOMER</p><a className={styles.sidebarLink} href="/communication/portal?site=chala"><Wifi size={15} /> Customer portal</a></aside>
+      <aside className={styles.adminSidebar}><p className={styles.sidebarLabel}>OPERATIONS</p><a className={`${styles.sidebarLink} ${styles.sidebarLinkActive}`} href="#overview"><Gauge size={15} /> Command centre</a><a className={styles.sidebarLink} href="#locations"><MapPin size={15} /> Network locations & SSIDs</a><a className={styles.sidebarLink} href="#packages"><Package size={15} /> Packages</a><a className={styles.sidebarLink} href="#systems"><Router size={15} /> Systems & readiness</a><p className={styles.sidebarLabel}>CUSTOMER</p><a className={styles.sidebarLink} href="/communication/portal?site=taveta&ssid=Taveta%20Connect"><Wifi size={15} /> Customer portal</a></aside>
       <div className={styles.adminMain} id="overview">
         <div className={styles.adminHeading}><div><small>KEDU CONNECT · MULTI-LOCATION OPERATIONS</small><h1>Network command centre</h1><p>Good day, {staff.profile.display_name || 'team member'}. Overview for your authorized location scope.</p></div><span className={styles.adminDate}>{new Intl.DateTimeFormat('en-KE', { dateStyle: 'medium' }).format(new Date())}</span></div>
         {setupError && <div className={styles.adminNotice}>{setupError}</div>}
@@ -55,9 +56,7 @@ export default async function AdminPage() {
           <article className={styles.statCard}><small>MONTH-TO-DATE COLLECTIONS</small><b>{metrics.monthlyCollectionsKes === null ? '—' : `KES ${metrics.monthlyCollectionsKes.toLocaleString('en-KE')}`}</b><span>Verified M-PESA transactions only</span></article>
           <article className={styles.statCard}><small>PACKAGE CATALOGUE</small><b>{metrics.packages ?? '—'}</b><span>Packages remain drafts until activated</span></article>
         </div>
-        <div className={styles.adminSection} id="locations"><div className={styles.adminSectionHead}><div><h2>Network locations</h2><p>One central view with independent local sites.</p></div><Building2 size={18} color="#9a7740" /></div>
-          <div style={{ overflowX: 'auto' }}><table className={styles.siteTable}><thead><tr><th>LOCATION</th><th>PUBLIC SSID</th><th>SERVICE STATUS</th><th>DEPLOYMENT</th></tr></thead><tbody>{locations.map((site) => <tr key={site.id}><td>{site.name}<br /><small>{site.town}</small></td><td>{site.ssid}</td><td>{site.status === 'live' ? 'Live' : 'Not selling'}</td><td><span className={styles.stateChip}><i /> {site.status.replaceAll('_', ' ')}</span></td></tr>)}</tbody></table></div>
-        </div>
+        <LocationWorkspace locations={locations} canManage={['group_admin', 'communication_manager'].includes(staff.profile.role)} />
         <AdminWorkspace locations={locations} canManage={['group_admin', 'communication_manager', 'site_manager'].includes(staff.profile.role)} />
         <LocationReadiness locations={locations} canGoLive={['group_admin', 'communication_manager'].includes(staff.profile.role)} />
         <div className={styles.adminGrid} id="systems">

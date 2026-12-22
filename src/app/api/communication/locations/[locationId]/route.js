@@ -15,6 +15,19 @@ export async function PATCH(request, context) {
   const { data: location, error: lookupError } = await db.from('kwetu_locations').select('id, name, status').eq('id', locationId).maybeSingle();
   if (lookupError || !location) return NextResponse.json({ error: 'Location not found.' }, { status: 404 });
 
+  if (input.action === 'update-details') {
+    if (location.status === 'live') return NextResponse.json({ error: 'Suspend this site before changing its name or SSID.' }, { status: 409 });
+    const name = typeof input.name === 'string' ? input.name.trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60) : '';
+    const town = typeof input.town === 'string' ? input.town.trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80) : '';
+    const ssid = typeof input.ssid === 'string' ? input.ssid.trim().replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 32) : '';
+    if (name.length < 2 || town.length < 2 || !ssid || Buffer.byteLength(ssid, 'utf8') > 32) {
+      return NextResponse.json({ error: 'Enter a site name, town, and SSID of no more than 32 bytes.' }, { status: 400 });
+    }
+    const { data, error } = await db.from('kwetu_locations').update({ name, town, ssid }).eq('id', locationId).select('id, slug, name, town, ssid, status').single();
+    if (error) return NextResponse.json({ error: 'Site settings could not be updated.' }, { status: 503 });
+    return NextResponse.json({ location: data, note: 'Site identity updated. Recheck the router portal redirect before launching sales.' });
+  }
+
   if (input.status === 'setup') {
     const { data, error } = await db.from('kwetu_locations').update({ status: 'setup' }).eq('id', locationId).select('id, status').single();
     if (error) return NextResponse.json({ error: 'Location status could not be updated.' }, { status: 503 });

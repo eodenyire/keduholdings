@@ -5,11 +5,10 @@ import Link from 'next/link';
 import { AlertCircle, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Smartphone, Wifi } from 'lucide-react';
 import styles from './portal.module.css';
 
-const places = [
-  { slug: 'chala', name: 'Chala', ssid: 'Chala Connect' },
+const fallbackPlaces = [
   { slug: 'taveta', name: 'Taveta', ssid: 'Taveta Connect' },
-  { slug: 'wundanyi', name: 'Wundanyi', ssid: 'Wundanyi Connect' },
-  { slug: 'voi', name: 'Voi', ssid: 'Voi Connect' },
+  { slug: 'voi', name: 'Voi', ssid: 'Voi' },
+  { slug: 'wundanyi', name: 'Wundanyi', ssid: 'Wundanyi' },
   { slug: 'mwatate', name: 'Mwatate', ssid: 'Mwatate Connect' },
 ];
 
@@ -73,7 +72,8 @@ export default function ConnectPortalPage({ searchParams }) {
   const params = use(searchParams);
   const requestedSite = Array.isArray(params?.site) ? params.site[0] : params?.site;
   const requestedSsid = Array.isArray(params?.ssid) ? params.ssid[0] : params?.ssid;
-  const initialSite = places.some((item) => item.slug === requestedSite) ? requestedSite : 'chala';
+  const initialSite = requestedSite || 'taveta';
+  const [places, setPlaces] = useState(fallbackPlaces);
   const [site, setSite] = useState(initialSite);
   const [phone, setPhone] = useState('');
   const [packages, setPackages] = useState([]);
@@ -87,12 +87,25 @@ export default function ConnectPortalPage({ searchParams }) {
   const [payment, setPayment] = useState(null);
   const [status, setStatus] = useState(null);
   const phoneValid = useMemo(() => normalizePhone(phone), [phone]);
-  const place = places.find((item) => item.slug === site) || places[0];
+  const place = places.find((item) => item.slug === site) || fallbackPlaces.find((item) => item.slug === site) || fallbackPlaces[0];
   const available = packages.filter((item) => packageLocation(item)?.slug === site);
   const live = catalogConfigured && available.length > 0;
   const terminal = terminalStatuses.includes(status?.status);
   const siteMismatch = Boolean(requestedSite === site && requestedSsid && requestedSsid.trim() !== place.ssid);
   const stage = !status ? 0 : status.status === 'active' ? 4 : status.status === 'paid_awaiting_network' ? 3 : 2;
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/connect/locations', { cache: 'no-store' })
+      .then(async (response) => ({ response, payload: await response.json().catch(() => ({})) }))
+      .then(({ response, payload }) => {
+        if (!active || !response.ok || payload.configured !== true || !Array.isArray(payload.locations) || payload.locations.length === 0) return;
+        setPlaces(payload.locations);
+        if (!requestedSite) setSite((current) => payload.locations.some((item) => item.slug === current) ? current : payload.locations[0].slug);
+      })
+      .catch(() => { /* Keep the agreed planned-site labels; purchases remain disabled without live catalogue data. */ });
+    return () => { active = false; };
+  }, [requestedSite]);
 
   useEffect(() => {
     let active = true;
@@ -265,8 +278,7 @@ export default function ConnectPortalPage({ searchParams }) {
             <div className={styles.previewHeading}><div><small>PLANNED PACKAGE GUIDE</small><h3>Simple passes. One speed.</h3></div><span>PREVIEW ONLY</span></div>
             <p className={styles.previewCopy}>These are the Kedu Connect rate-guide offers. They are not available to buy here until this location is launched and packages are enabled.</p>
             <div className={styles.previewGrid}>{previewOffers.map((offer) => <article className={styles.previewOffer} key={offer.name}><span>{offer.name}</span><b>{formatCurrency(offer.price)}</b><small>{offer.duration} · 10 Mbps</small><i>Not available to purchase</i></article>)}</div>
-            <Link href="/communication/demo-hotspot" className={styles.demoButton}>Try the simulated customer journey <ArrowRight size={16} /></Link>
-            <p className={styles.demoDisclaimer}>Simulation only — no M-PESA request, payment, or real Wi-Fi activation.</p>
+            <p className={styles.demoDisclaimer}>No M-PESA request will be sent and no access will be granted until this site, its package catalogue, payment verification and router integration are configured and approved.</p>
           </div>}
 
           {live && !status && !siteMismatch && <form onSubmit={beginPayment} className={styles.portalForm} aria-busy={busy}>

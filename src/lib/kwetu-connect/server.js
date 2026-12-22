@@ -164,7 +164,13 @@ export async function activateNetworkService({ payment, packageInfo, location })
     event: 'kwetu.subscription.activate',
     eventId: `activate:${payment.id}`,
     paymentId: payment.id,
-    location: { id: location.id, slug: location.slug },
+    location: {
+      id: location.id,
+      slug: location.slug,
+      name: location.name,
+      town: location.town,
+      ssid: location.ssid,
+    },
     subscriber: { phone: payment.phone_e164 },
     service: {
       packageId: packageInfo.id,

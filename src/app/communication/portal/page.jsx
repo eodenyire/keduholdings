@@ -2,7 +2,7 @@
 
 import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Smartphone, Wifi } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, CircleDashed, LoaderCircle, MapPin, ShieldCheck, Smartphone, Wifi } from 'lucide-react';
 import styles from './portal.module.css';
 
 const places = [
@@ -222,7 +222,6 @@ export default function ConnectPortalPage({ searchParams }) {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link href="/businesses/kedu-connect" className={styles.brand} aria-label="Kedu Connect home"><span className={styles.brandMark}>K</span><span>KEDU <b>CONNECT</b></span></Link>
-        <Link href="/businesses/kedu-connect" className={styles.backLink}><ArrowLeft size={15} /> Kedu Connect</Link>
         <div className={styles.secureLabel}><ShieldCheck size={16} /><span>M-PESA PIN stays on your phone</span></div>
       </div>
     </header>

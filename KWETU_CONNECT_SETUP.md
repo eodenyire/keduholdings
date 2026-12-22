@@ -25,9 +25,9 @@ Set these as encrypted environment variables on the existing Vercel project. Do 
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. Public URL only; not a secret. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable/anon key used by staff login. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only database key. Never expose with a `NEXT_PUBLIC_` prefix. |
+| `SUPABASE_URL` | Supabase project URL. |
+| `SUPABASE_PUBLISHABLE_KEY` | Public/publishable key used by staff sign-in; safe to expose to the browser. |
+| `SUPABASE_SECRET_KEY` | Privileged, server-only database key. Never expose to a browser or add a `NEXT_PUBLIC_` prefix. |
 | `DARAJA_ENVIRONMENT` | `sandbox` for controlled testing; `production` only after approvals and end-to-end tests. |
 | `DARAJA_CONSUMER_KEY` / `DARAJA_CONSUMER_SECRET` | Safaricom Daraja API credentials. |
 | `DARAJA_SHORTCODE` / `DARAJA_PASSKEY` | Approved M-PESA business details. |
@@ -38,6 +38,8 @@ Set these as encrypted environment variables on the existing Vercel project. Do 
 | `NETWORK_ACTIVATION_SECRET` | Shared HMAC secret for signing provisioning events. |
 | `KWETU_WORKER_TOKEN` or `CRON_SECRET` | High-entropy bearer secret for the payment and activation worker endpoints. Configure a trusted scheduler to call both endpoints. |
 | `KWETU_LIVE_SALES_ENABLED` | Keep `false` until every site and payment/network test is approved; set to `true` only for a deliberate live launch. |
+
+The staff login server page passes only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the browser; the secret key is used only by server-side code. `SUPABASE_JWKS_URL` is not currently needed by this app's Supabase Auth client flow. Configure secrets in the deployment's encrypted environment settings, not in source control or ordinary chat.
 
 ## Database and staff setup
 
@@ -55,6 +57,8 @@ The callback endpoint stores a minimized event with a unique fingerprint and ret
 Both workers require `Authorization: Bearer <KWETU_WORKER_TOKEN>` or the protected `CRON_SECRET`. Configure a trusted scheduler to call the payment and activation worker routes regularly. If the worker credential is absent, checkout remains blocked. Failed activation preserves the confirmed payment and retries without charging the customer again. After ten failed activations, the payment moves to `review_required` and the portal stops polling, tells the customer not to pay again, and provides the order reference and support number. This release does not yet include a staff-facing payment reconciliation or dead-letter replay screen; do not enable live sales until a staffed, tested manual review/replay procedure is in place.
 
 Test in Daraja sandbox first, including successful payment, user cancellation, timeout, delayed callback, duplicate callback, wrong amount/reference, callback retry, worker lease recovery, activation retry and customer status polling. Do not test production with real customer funds until the service and compliance gates are satisfied.
+
+For a credential-only Sandbox check, run `pnpm run verify:daraja:sandbox-oauth` in an environment where `DARAJA_CONSUMER_KEY` and `DARAJA_CONSUMER_SECRET` are injected from a secret manager. The verifier is hard-coded to the Safaricom Sandbox OAuth endpoint and reports only success/expiry; it does not print or save the access token. The Express callback example at `templates/daraja-express/stk-push-callback.mjs` requires an idempotent server-side event-writer adapter and is a template, not a production deployment. Redact the callback URL query string from request logs.
 
 ## Network activation contract
 

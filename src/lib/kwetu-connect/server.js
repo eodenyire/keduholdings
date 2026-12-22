@@ -13,13 +13,13 @@ export function envReady(keys) {
 }
 
 export function databaseReady() {
-  return envReady(['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']);
+  return envReady(['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY']);
 }
 
 export function getServiceClient() {
   if (!databaseReady()) throw new Error('Kwetu database is not configured.');
   if (!serviceClient) {
-    serviceClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+    serviceClient = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
       global: { headers: { 'x-application-name': 'kwetu-connect' } },
     });
@@ -28,11 +28,11 @@ export function getServiceClient() {
 }
 
 export async function getStaffContext() {
-  if (!envReady(['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'])) {
+  if (!envReady(['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY'])) {
     return { configured: false, user: null, profile: null };
   }
   const cookieStore = await cookies();
-  const authClient = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  const authClient = createServerClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -198,7 +198,7 @@ export async function activateNetworkService({ payment, packageInfo, location })
 export function paymentReadiness() {
   const missing = [];
   const groups = {
-    database: ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
+    database: ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY'],
     daraja: ['DARAJA_CONSUMER_KEY', 'DARAJA_CONSUMER_SECRET', 'DARAJA_SHORTCODE', 'DARAJA_PASSKEY', 'DARAJA_CALLBACK_URL', 'DARAJA_CALLBACK_TOKEN'],
     network: ['NETWORK_ACTIVATION_URL', 'NETWORK_ACTIVATION_SECRET'],
   };

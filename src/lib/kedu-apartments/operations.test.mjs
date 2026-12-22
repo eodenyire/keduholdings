@@ -96,3 +96,23 @@ test('database verification locks payment state, checks finance roles, and updat
   assert.match(migration, /from public, anon, authenticated, service_role/i);
   assert.match(migration, /grant execute on function public\.kedu_apartments_verify_payment\(uuid, text, uuid\) to service_role/i);
 });
+
+test('property listing edits require an authorized active manager and update only active property details', async () => {
+  const migration = await readFile(new URL('../../../supabase/migrations/20261222110000_kedu_apartments_property_configuration.sql', import.meta.url), 'utf8');
+  assert.match(migration, /role in \('group_admin', 'property_manager'\)/i);
+  assert.match(migration, /char_length\(btrim\(p_property_name\)\) not between 1 and 120/i);
+  assert.match(migration, /char_length\(btrim\(p_directions\)\) not between 1 and 500/i);
+  assert.match(migration, /where id = p_property_id and is_active/i);
+  assert.match(migration, /set_config\('request\.jwt\.claim\.sub', p_actor::text, true\)/i);
+  assert.match(migration, /revoke all on function public\.kedu_apartments_update_property[\s\S]*?from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\.kedu_apartments_update_property[\s\S]*?to service_role/i);
+});
+
+test('public property endpoint only selects active listing and inventory fields, with no payment/customer fields', async () => {
+  const route = await readFile(new URL('../../app/api/kedu-apartments/listings/route.js', import.meta.url), 'utf8');
+  assert.match(route, /\.eq\('is_active', true\)/g);
+  assert.match(route, /property_name, directions, shared_amenities/i);
+  assert.match(route, /unit_type, total_units, available_units, monthly_rent_ksh/i);
+  assert.doesNotMatch(route, /customer_phone|customer_email|payment_proof|admin_verified_reference/i);
+  assert.match(route, /'Cache-Control': 'public, no-store, max-age=0'/i);
+});

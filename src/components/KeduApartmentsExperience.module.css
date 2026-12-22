@@ -350,3 +350,37 @@
     box-shadow: none !important;
   }
 }
+
+.listings { margin-top: 22px; padding: 30px; border: 1px solid #e3e8e0; background: #fff; }
+.listingsIntro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 22px; margin-bottom: 20px; }
+.listingsIntro .eyebrow { width: 100%; margin: 0; }
+.listingsIntro h2 { margin: 0; color: #223e30; font-family: Georgia, serif; font-size: clamp(22px, 3vw, 30px); font-weight: 500; }
+.listingsIntro > p:last-child { max-width: 360px; margin: 0; color: #68746c; font-size: 12px; line-height: 1.6; }
+.listingGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.listingCard { display: flex; min-width: 0; flex-direction: column; padding: 19px; border: 1px solid #e6e9e3; background: #fbfcfa; }
+.listingCardTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #738276; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.listingCardTop small { padding: 5px 7px; border-radius: 2px; background: #eaf1e9; color: #406148; font-size: 9px; letter-spacing: 0; text-transform: none; }
+.listingCard h3 { margin: 15px 0 8px; color: #203b2d; font-size: 16px; line-height: 1.35; }
+.listingLocation { display: flex; align-items: flex-start; gap: 6px; min-height: 40px; margin: 0; color: #69766d; font-size: 11px; line-height: 1.6; }
+.listingLocation svg { flex: 0 0 auto; margin-top: 1px; color: #b38b54; }
+.listingPrice { display: flex; align-items: baseline; gap: 5px; margin-top: 12px; color: #254535; }
+.listingPrice strong { font-family: Georgia, serif; font-size: 25px; font-weight: 500; }
+.listingPrice span { color: #778078; font-size: 11px; }
+.listingDetail { margin: 7px 0 13px; color: #6f7971; font-size: 10px; line-height: 1.6; }
+.listingActions { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: auto; }
+.amenityNote { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 16px; padding: 13px 15px; background: #f2f5f0; color: #3b5545; font-size: 11px; }
+.amenityNote > strong { font-size: 10px; }
+.amenityNote > div { display: flex; flex-wrap: wrap; gap: 7px 14px; }
+.amenityNote span { display: inline-flex; align-items: center; gap: 6px; }
+.amenityNote span::before { width: 5px; height: 5px; border-radius: 50%; background: #bd965f; content: ''; }
+
+@media (max-width: 900px) {
+  .listingGrid { grid-template-columns: 1fr 1fr; }
+  .listingCard:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .listings { padding: 19px; }
+  .listingGrid { grid-template-columns: 1fr; }
+  .listingCard:last-child { grid-column: auto; }
+  .listingsIntro > p:last-child { max-width: none; }
+}

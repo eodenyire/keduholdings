@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Kedu Apartments Chala Town experience', () => {
+test.describe('Kedu Apartments property experience', () => {
   test('guests can browse and open a WhatsApp interest request without signing in', async ({ page }) => {
     await page.goto('/businesses/kedu-apartments');
     await expect(page.getByRole('heading', { name: /A simple room/i })).toBeVisible();
-    await expect(page.getByText('Viewing is open to everyone.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Find your place in Taveta.' })).toBeVisible();
+    await expect(page.getByText('Studio bedsitters · Taveta Town')).toBeVisible();
+    await expect(page.getByText('KSh 4,500', { exact: true })).toBeVisible();
+    await expect(page.getByText('Near Jesus Witness in Malukiloriti B', { exact: true })).toBeVisible();
+    await expect(page.getByText('Solar-powered lights', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Show Room in daylight' }).click();
     await expect(page.getByRole('img', { name: /Illustrative tidy single room/i })).toBeVisible();

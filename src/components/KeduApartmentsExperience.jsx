@@ -17,6 +17,12 @@ const PHOTOS = [
   { src: '/images/apartments/chala-room-daylight.webp', alt: 'Illustrative tidy single room with a bed and daylight from a window', label: 'Room in daylight' },
   { src: '/images/apartments/chala-room-evening.webp', alt: 'Illustrative view of a modest single room with a bed and small writing table', label: 'Room details' },
 ];
+const PROPERTY_LISTINGS = [
+  { id: 'chala', title: 'Single rooms · Chala Town', location: 'Chala Town, Taveta', rate: 1200, type: 'Single room', detail: 'Monthly rent · confirm current room availability with Kedu.' },
+  { id: 'mshapa-bedsitters', title: 'Studio bedsitters · Taveta Town', location: 'Bypass Tarmack Road, along Mshapa Road, near Holy Power Church', rate: 4500, type: 'Bedsitter', count: '9 bedsitters', detail: 'Monthly rent · nine bedsitters in this property.' },
+  { id: 'half-london', title: 'Single rooms · Half London', location: 'Near Jesus Witness in Malukiloriti B', rate: 1200, type: 'Single room', detail: 'Monthly rent · confirm current room availability with Kedu.' },
+];
+const PROPERTY_AMENITIES = ['Gated fence', 'Borehole water', 'Solar-powered lights'];
 
 function formatKes(amount) {
   return `KSh ${Number(amount || 0).toLocaleString('en-KE')}`;
@@ -66,6 +72,7 @@ export default function KeduApartmentsExperience() {
   const [rentalMonths, setRentalMonths] = useState('1');
   const [activePhoto, setActivePhoto] = useState(0);
   const [inquiryType, setInquiryType] = useState('interest');
+  const [inquiryProperty, setInquiryProperty] = useState(PROPERTY_LISTINGS[0]);
   const [inquiry, setInquiry] = useState({ name: '', phone: '', preferredTime: '', consent: false });
 
   useEffect(() => {
@@ -87,9 +94,9 @@ export default function KeduApartmentsExperience() {
   const nights = nightsBetween(checkIn, checkOut);
   const quantity = stayType === 'nightly' ? nights : Math.max(1, Number(rentalMonths) || 1);
   const unit = stayType === 'nightly' ? 'night' : 'month';
-  const total = ROOM_RATE * quantity;
+  const total = stayType === 'nightly' ? null : ROOM_RATE * quantity;
   const rateDisclosure = stayType === 'nightly'
-    ? 'The KSh 1,200 figure is the room rate shared by Kedu; confirm the final nightly rate and dates with Kedu before paying.'
+    ? 'Nightly prices are not listed. Ask Kedu to confirm a short-stay rate and availability; monthly rent is not a nightly price.'
     : 'KSh 1,200 per month is the rent shared by Kedu. Availability and tenancy terms are confirmed directly by Kedu.';
   const period = useMemo(() => stayType === 'nightly'
     ? `${checkIn} to ${checkOut} · ${nights} night${nights === 1 ? '' : 's'}`
@@ -98,6 +105,10 @@ export default function KeduApartmentsExperience() {
 
   function openBooking() {
     setError('');
+    if (stayType === 'nightly') {
+      openInquiry('interest');
+      return;
+    }
     setModal('booking');
     setBookingStep(customer ? 'review' : 'signin');
   }
@@ -133,6 +144,10 @@ export default function KeduApartmentsExperience() {
   }
 
   function startBookingRequest() {
+    if (stayType === 'nightly') {
+      setError('Ask Kedu to confirm the nightly rate and availability before requesting a short stay.');
+      return;
+    }
     if (stayType === 'nightly' && nights < 1) {
       setError('Choose a check-out date at least one night after check-in.');
       return;
@@ -194,7 +209,8 @@ export default function KeduApartmentsExperience() {
     }, 450);
   }
 
-  function openInquiry(type) {
+  function openInquiry(type, propertyId = 'chala') {
+    setInquiryProperty(PROPERTY_LISTINGS.find((listing) => listing.id === propertyId) || PROPERTY_LISTINGS[0]);
     setInquiryType(type);
     setInquiry({ name: '', phone: '', preferredTime: '', consent: false });
     setError('');
@@ -207,24 +223,26 @@ export default function KeduApartmentsExperience() {
       setError('Please agree to open WhatsApp with your message to Kedu.');
       return;
     }
-    const purpose = inquiryType === 'callback' ? 'Please call me back about a Chala Town single room.' : 'I am interested in a Chala Town single room.';
+    const purpose = inquiryType === 'callback' ? `Please call me back about ${inquiryProperty.title}.` : `I am interested in ${inquiryProperty.title}.`;
     const message = [
       `Hello Kedu, ${purpose}`,
       `Name: ${inquiry.name.trim()}`,
       `Phone: ${inquiry.phone.trim()}`,
       inquiry.preferredTime ? `Preferred callback time: ${inquiry.preferredTime}` : '',
-      `Room: single room in Chala Town · KSh ${ROOM_RATE.toLocaleString('en-KE')} stated rate`,
+      `Property: ${inquiryProperty.title}`,
+      `Location: ${inquiryProperty.location}`,
+      `Monthly rent: KSh ${inquiryProperty.rate.toLocaleString('en-KE')}`,
     ].filter(Boolean).join('\n');
     window.open(`https://wa.me/${CONTACT_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
     setModal(null);
     setNotice('WhatsApp opened with your message. Send it there to deliver your interest or callback request to Kedu.');
   }
 
-  const whatsappGeneral = encodeURIComponent('Hello Kedu, please confirm the current availability and stay terms for the single rooms in Chala Town.');
+  const whatsappGeneral = encodeURIComponent('Hello Kedu, please confirm current room availability and booking terms for Kedu Apartments in Chala Town, Taveta Town or Half London.');
 
   return <section className={styles.section} id="kedu-apartments" aria-labelledby="apartments-title">
     <div className={styles.wrap}>
-      <div className={styles.topNote}><ShieldCheck size={17} /><span><strong>Viewing is open to everyone.</strong> Booking requires sign-in. Illustrative images; live availability and final booking confirmation are handled by Kedu.</span></div>
+      <div className={styles.topNote}><ShieldCheck size={17} /><span><strong>Kedu Apartments · Taita Taveta</strong> Monthly rents and locations are listed below. Confirm current availability and booking terms with Kedu.</span></div>
 
       <div className={styles.hero}>
         <div className={styles.heroImage}>
@@ -235,9 +253,9 @@ export default function KeduApartmentsExperience() {
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>KEDU APARTMENTS · CHALA TOWN</p>
           <h1 id="apartments-title">A simple room.<br /><em>A good place to land.</em></h1>
-          <p className={styles.heroIntro}>Explore single rooms in Chala Town, Taveta. Look around first, then choose a short stay or a monthly rental when you’re ready.</p>
-          <div className={styles.priceCard}><div><span>ROOM RATE SHARED BY KEDU</span><strong>{formatKes(ROOM_RATE)}<small> / selected period</small></strong></div><span className={styles.priceIcon}><BedDouble size={20} /></span></div>
-          <p className={styles.priceNote}>The rate period depends on your stay choice. Confirm nightly terms, availability and any deposit with Kedu before paying.</p>
+          <p className={styles.heroIntro}>Single rooms and bedsitters in Chala Town, Taveta Town and Half London, with gated grounds, borehole water and solar-powered lights.</p>
+          <div className={styles.priceCard}><div><span>CHALA TOWN · MONTHLY RENT</span><strong>{formatKes(ROOM_RATE)}<small> / month</small></strong></div><span className={styles.priceIcon}><BedDouble size={20} /></span></div>
+          <p className={styles.priceNote}>Taveta Town bedsitters are KSh 4,500/month. Single rooms in Half London are KSh 1,200/month.</p>
           <div className={styles.heroActions}><button type="button" className={styles.primaryButton} onClick={openBooking} disabled={!authChecked && !customer}>Book a room <ArrowRight size={17} /></button><button type="button" className={styles.secondaryButton} onClick={() => openInquiry('interest')}>Register interest</button></div>
           <div className={styles.loginHint}><CircleUserRound size={15} /><span>{customer ? `Signed in as ${customer.email}` : 'You’ll be asked to sign in only when you start a booking.'}</span>{customer && <button type="button" onClick={signOut}>Sign out</button>}</div>
         </div>
@@ -250,9 +268,21 @@ export default function KeduApartmentsExperience() {
         <p>Artwork is illustrative and does not depict a confirmed Kedu property or room.</p>
       </div>
 
+      <section className={styles.listings} aria-labelledby="property-listings-title">
+        <div className={styles.listingsIntro}><p className={styles.eyebrow}>ROOMS &amp; BEDSITTERS</p><h2 id="property-listings-title">Find your place in Taveta.</h2><p>Monthly rents supplied by Kedu. Ask us to confirm the exact unit and availability.</p></div>
+        <div className={styles.listingGrid}>{PROPERTY_LISTINGS.map((listing) => <article className={styles.listingCard} key={listing.id}>
+          <div className={styles.listingCardTop}><span>{listing.type}</span>{listing.count && <small>{listing.count}</small>}</div>
+          <h3>{listing.title}</h3><p className={styles.listingLocation}><MapPin size={15} />{listing.location}</p>
+          <div className={styles.listingPrice}><strong>{formatKes(listing.rate)}</strong><span>/ month</span></div>
+          <p className={styles.listingDetail}>{listing.detail}</p>
+          <div className={styles.listingActions}><button type="button" className={styles.linkButton} onClick={() => openInquiry('interest', listing.id)}>Register interest</button><button type="button" className={styles.linkButton} onClick={() => openInquiry('callback', listing.id)}>Request a callback</button></div>
+        </article>)}</div>
+        <div className={styles.amenityNote}><strong>Included across the properties</strong><div>{PROPERTY_AMENITIES.map((amenity) => <span key={amenity}>{amenity}</span>)}</div></div>
+      </section>
+
       <div className={styles.detailsGrid}>
         <div className={styles.aboutCard}><p className={styles.eyebrow}>THE ROOM</p><h2>Stay your way.</h2><p>Choose a day-by-day stay or rent by the month. Kedu will confirm the exact room, dates, final terms and payment instructions with you before the booking becomes real.</p>
-          <div className={styles.quickFacts}><span><MapPin size={16} /><b>Chala Town</b><small>Taveta, Taita Taveta</small></span><span><Home size={16} /><b>Single room</b><small>One guest per room</small></span><span><Clock3 size={16} /><b>Flexible stay</b><small>Nightly or monthly</small></span></div>
+          <div className={styles.quickFacts}><span><MapPin size={16} /><b>Chala Town</b><small>Taveta, Taita Taveta</small></span><span><Home size={16} /><b>Single room</b><small>One guest per room</small></span><span><Clock3 size={16} /><b>Monthly rental</b><small>KSh 1,200/month</small></span></div>
           <div className={styles.actionRow}><button type="button" className={styles.linkButton} onClick={() => openInquiry('interest')}><MessageCircle size={16} /> Register interest</button><button type="button" className={styles.linkButton} onClick={() => openInquiry('callback')}><Phone size={16} /> Request a callback</button></div>
         </div>
 
@@ -269,9 +299,9 @@ export default function KeduApartmentsExperience() {
             <label className={styles.field}><span>Move-in date</span><input type="date" min={dateOffset(0)} value={moveIn} onChange={(event) => setMoveIn(event.target.value)} /></label>
             <label className={styles.field}><span>Rental term</span><select value={rentalMonths} onChange={(event) => setRentalMonths(event.target.value)}><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
           </div>}
-          <div className={styles.totalPreview}><div><span>Estimate · {quantity} {unit}{quantity === 1 ? '' : 's'}</span><strong>{formatKes(total)}</strong></div><small>{rateDisclosure}</small></div>
-          <button type="button" className={styles.primaryButton} onClick={openBooking}>Continue to booking <ArrowRight size={16} /></button>
-          <p className={styles.cardFootnote}>No charge at this step. Kedu confirms availability before payment.</p>
+          <div className={styles.totalPreview}><div><span>{stayType === 'nightly' ? 'Short stay' : `Estimate · ${quantity} ${unit}${quantity === 1 ? '' : 's'}`}</span><strong>{total === null ? 'Ask Kedu' : formatKes(total)}</strong></div><small>{rateDisclosure}</small></div>
+          <button type="button" className={styles.primaryButton} onClick={() => stayType === 'nightly' ? openInquiry('interest') : openBooking()}>{stayType === 'nightly' ? 'Ask about a short stay' : 'Continue to booking'} <ArrowRight size={16} /></button>
+          <p className={styles.cardFootnote}>Availability and booking terms require Kedu confirmation before payment.</p>
         </div>
       </div>
 
@@ -290,7 +320,7 @@ export default function KeduApartmentsExperience() {
       {history.length > 0 && <section className={styles.history} aria-labelledby="history-title"><div><p className={styles.eyebrow}>THIS BROWSER ONLY</p><h2 id="history-title">Recent demo booking</h2></div><div>{history.map((item) => <article key={item.reference}><strong>{item.title}</strong><span>{item.period}</span><small>{item.reference} · {item.status}</small></article>)}</div></section>}
     </div>
 
-    {modal === 'inquiry' && <Modal title={inquiryType === 'callback' ? 'Ask Kedu to call you' : 'Tell Kedu you’re interested'} eyebrow="CHALA TOWN · SINGLE ROOMS" icon={inquiryType === 'callback' ? Phone : MessageCircle} onClose={() => setModal(null)}>
+    {modal === 'inquiry' && <Modal title={inquiryType === 'callback' ? 'Ask Kedu to call you' : 'Tell Kedu you’re interested'} eyebrow={inquiryProperty.title.toUpperCase()} icon={inquiryType === 'callback' ? Phone : MessageCircle} onClose={() => setModal(null)}>
       <p className={styles.modalIntro}>We’ll open WhatsApp with your message. Review it and press Send in WhatsApp to deliver it to Kedu. This page does not save your contact details.</p>
       <form className={styles.form} onSubmit={sendInquiry}>
         <label className={styles.field}><span>Your name</span><input required maxLength={100} autoComplete="name" value={inquiry.name} onChange={(event) => setInquiry((current) => ({ ...current, name: event.target.value }))} placeholder="Name" /></label>
@@ -304,7 +334,7 @@ export default function KeduApartmentsExperience() {
 
     {modal === 'booking' && <Modal title={bookingStep === 'signin' ? 'Sign in to book' : bookingStep === 'review' ? 'Review your room request' : bookingStep === 'pending' ? 'Request received' : bookingStep === 'confirmed' ? 'Your booking slip' : bookingStep === 'payment' ? 'Pay for your stay' : 'Invoice & receipt'} eyebrow="KEDU APARTMENTS · DEMO FLOW" icon={bookingStep === 'complete' ? CheckCircle2 : CalendarDays} onClose={() => setModal(null)}>
       {bookingStep === 'signin' && <>
-        <p className={styles.modalIntro}>Viewing and enquiries don’t need an account. To preview a booking, sign in to the shared sample customer account.</p>
+        <p className={styles.modalIntro}>Use the customer sign-in to preview a booking request for the selected room.</p>
         <div className={styles.demoAccount}><small>DEMO CUSTOMER</small><strong>{CUSTOMER_ACCOUNT.email}</strong></div>
         <div className={styles.warning}><ShieldCheck size={16} /><span>Sample sign-in only. No real account is created and no personal payment details should be entered.</span></div>
         {error && <p className={styles.error} role="alert">{error}</p>}

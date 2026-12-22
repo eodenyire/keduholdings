@@ -37,7 +37,7 @@ export default function StaffLoginPage() {
   }
 
   return <main className={styles.adminPage}>
-    <header className={styles.adminTop}><Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KWETU COMMUNICATION</Link><div className={styles.adminTopActions}><Link href="/communication"><ArrowLeft size={13} /> Back to communications</Link></div></header>
+    <header className={styles.adminTop}><Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KEDU CONNECT</Link><div className={styles.adminTopActions}><Link href="/communication"><ArrowLeft size={13} /> Back to communications</Link></div></header>
     <form className={styles.adminLogin} onSubmit={submit}>
       <small className={styles.eyebrow}><span /> STAFF ACCESS</small>
       <h1>Network command centre</h1>

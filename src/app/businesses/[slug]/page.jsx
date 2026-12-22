@@ -1,5 +1,5 @@
 import KeduSite from '@/components/KeduSite';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { createPageMetadata } from '@/lib/siteMetadata';
 
 const catalogue = {
@@ -15,7 +15,7 @@ const catalogue = {
   'kedu-bites': ['Kedu Bites snack demo menu', 'Explore fictional groundnuts, doughnuts, chips, meat choma, kebabs, smokies and samosas with sample group rates. Delivery, Kedu Logistics tracking, sign-in and no-charge checkout are simulations only; no real order or charge.'],
   'kedu-cyber': ['Kedu Cyber demo catalogue & print portal', 'Explore illustrative cyber-service categories and sample prices for the Taveta, Mwatate, Wundanyi and Voi target areas. Sign-in, local-only file selection and payment are simulated; no real order or charge.'],
   'kedu-technologies': ['Kedu Technologies | Software & Digital Solutions', 'Explore Kedu Technologies services in software, AI, cloud, cybersecurity, data, networking, digital experiences, managed IT, technology consulting and training. Service availability is confirmed per engagement.'],
-  'kedu-communication': ['Kedu Communication', 'Learn about Kedu Communication, a named business in the Kedu Holdings portfolio.'],
+  'kedu-connect': ['Kedu Connect | Satellite Internet & Wi-Fi in Taita Taveta', 'Satellite internet setup, community Wi-Fi passes at 10 Mbps, wireless coverage and wired networking in Taveta, Wundanyi, Voi and Mwatate.'],
   'kedu-logistics': ['Kedu Logistics | Vehicle Quotes & Transport Requests', 'Request current KES quotes for tractor with trailer, Isuzu FRR, tuk-tuk and double-cabin transport. Rates and availability require confirmation; representative vehicle images are stock photos. No online payment or confirmed booking is provided.'],
   'kedu-warehouses': ['Kedu Warehouses | Planned Cold & Dry Storage in Taveta', 'Kedu is planning cold storage in Chala Town for tomatoes and other perishables, plus a dry-goods warehouse for maize, ndengu and beans. Facility details remain unconfirmed.'],
   'kedu-rides': ['Kedu Rides mobility concept', 'Preview the Kedu Rides local and scheduled Taita Taveta journey concept. Routes, vehicles, fares and bookings are illustrative; no live ride service or payment is active.'],
@@ -28,12 +28,15 @@ const catalogue = {
   'kedu-millers': ['Kedu Millers flour & oilseed-processing concept', 'Explore illustrative Kedu Millers concepts for maize flour, multigrain porridge blends, sunflower and groundnut oil, customer-specified milling, sample wholesale pricing and simulated no-charge ordering. No plant or products are confirmed live.'],
 };
 
+const legacySlugs = ['kedu-communication', 'kwetu-connect'];
+
 export function generateStaticParams() {
-  return Object.keys(catalogue).map((slug) => ({ slug }));
+  return [...Object.keys(catalogue), ...legacySlugs].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  if (legacySlugs.includes(slug)) return { title: 'Kedu Connect', alternates: { canonical: '/businesses/kedu-connect' } };
   const item = catalogue[slug];
   if (!item) {
     return { title: 'Page not found', robots: { index: false, follow: false } };
@@ -44,6 +47,7 @@ export async function generateMetadata({ params }) {
 
 export default async function BusinessDetailPage({ params }) {
   const { slug } = await params;
+  if (legacySlugs.includes(slug)) permanentRedirect('/businesses/kedu-connect');
   if (!catalogue[slug]) notFound();
   return <KeduSite page="business" slug={slug} />;
 }

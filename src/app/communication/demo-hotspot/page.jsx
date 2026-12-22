@@ -63,24 +63,24 @@ export default function DemoHotspotPage() {
 
   return <main className={styles.page}>
     <header className={styles.header}>
-      <Link href="/communication/connect" className={styles.brand}><span className={styles.brandMark}>K</span><span>KEDU <b>KWETU CONNECT</b></span></Link>
+      <Link href="/communication/connect" className={styles.brand}><span className={styles.brandMark}>K</span><span>KEDU <b>KEDU CONNECT</b></span></Link>
       <div className={styles.headerRight}><span className={styles.demoBadge}>DEMO · NO CHARGE</span><Link href="/communication/connect">Exit demo <ArrowLeft size={14} /></Link></div>
     </header>
 
     <section className={styles.shell}>
       <div className={styles.panel}>
-        <div className={styles.brandBlock}><span className={styles.wifiMark}><Wifi size={22} /></span><div><small>KWETU CONNECT</small><b>COMMUNITY WI-FI</b></div></div>
+        <div className={styles.brandBlock}><span className={styles.wifiMark}><Wifi size={22} /></span><div><small>KEDU CONNECT</small><b>COMMUNITY WI-FI</b></div></div>
 
         <div className={styles.notice} role="note"><AlertCircle size={17} /><p><b>Simulation only.</b> No Safaricom request is sent, no money is charged, and no real Wi-Fi connection is changed. Never enter your M-PESA PIN here.</p></div>
 
         <div className={styles.progress} aria-label="Demo journey progress">
-          {['network', 'portal', 'prompt', 'validating', 'connected'].map((name, index) => <span key={name} className={step === name ? styles.progressActive : ['prompt', 'validating', 'connected'].includes(step) && index < 2 || step === 'connected' && index < 5 ? styles.progressDone : ''}><i>{index + 1}</i>{['Wi-Fi', 'Package', 'M-PESA', 'Verify', 'Online'][index]}</span>)}
+          {['network', 'portal', 'prompt', 'validating', 'connected'].map((name, index) => <span key={name} className={step === name ? styles.progressActive : ['prompt', 'validating', 'connected'].includes(step) && index < 2 || step === 'connected' && index < 5 ? styles.progressDone : ''}><i>{index + 1}</i>{['Wi-Fi', 'Number & pass', 'M-PESA', 'Verify', 'Online'][index]}</span>)}
         </div>
 
         {step === 'network' && <section className={styles.stepPanel} aria-labelledby="network-title">
           <div className={styles.eyebrow}><span /> STEP 1 · JOIN A DEMO NETWORK</div>
           <h1 id="network-title">Choose a Wi-Fi network.</h1>
-          <p className={styles.lead}>This simulates what a customer sees after switching on Wi-Fi and selecting a Kwetu hotspot.</p>
+          <p className={styles.lead}>This simulates what a customer sees after switching on Wi-Fi and selecting a Kedu Connect hotspot.</p>
           <div className={styles.networkList}>{networks.map((network) => <article className={styles.networkCard} key={network.ssid}>
             <span className={styles.networkIcon}><Wifi size={19} /></span><div className={styles.networkText}><b>{network.ssid}</b><small><MapPin size={12} /> {network.town}</small></div><span className={styles.simulatedTag}>DEMO</span>
             <button type="button" onClick={() => openPortal(network)}>Connect <ArrowRight size={14} /></button>
@@ -91,19 +91,19 @@ export default function DemoHotspotPage() {
         {step === 'portal' && <section className={styles.stepPanel} aria-labelledby="portal-title">
           <div className={styles.eyebrow}><span /> STEP 2 · CAPTIVE PORTAL</div>
           <div className={styles.joined}><CheckCircle2 size={15} /> Joined demo network <b>{site.ssid}</b></div>
-          <h1 id="portal-title">Choose your package.</h1>
-          <p className={styles.lead}>Review exactly what the example package includes before the simulated payment prompt.</p>
-          <div className={styles.offerList}>{offers.map((item) => <button type="button" key={item.id} className={`${styles.offerCard} ${selectedOffer === item.id ? styles.offerSelected : ''}`} aria-pressed={selectedOffer === item.id} onClick={() => setSelectedOffer(item.id)}>
-            <span className={styles.radioMark}>{selectedOffer === item.id ? <CheckCircle2 size={17} /> : <CircleDashed size={17} />}</span><span className={styles.offerInfo}><b>{item.name}</b><small>{item.detail}</small></span><strong>KES {item.price}</strong>
-          </button>)}</div>
+          <h1 id="portal-title">Enter your number &amp; choose a pass.</h1>
+          <p className={styles.lead}>Enter the M-PESA number to charge, then choose an example package before the simulated payment prompt.</p>
           <form className={styles.form} onSubmit={requestDemoPrompt}>
             <label htmlFor="demo-phone">M-PESA mobile number</label>
             <input id="demo-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0712 345 678" aria-describedby="demo-phone-note" />
             <small id="demo-phone-note">Used only in this browser simulation; it is not stored or sent.</small>
+            <div className={styles.offerList}>{offers.map((item) => <button type="button" key={item.id} className={`${styles.offerCard} ${selectedOffer === item.id ? styles.offerSelected : ''}`} aria-pressed={selectedOffer === item.id} onClick={() => setSelectedOffer(item.id)}>
+              <span className={styles.radioMark}>{selectedOffer === item.id ? <CheckCircle2 size={17} /> : <CircleDashed size={17} />}</span><span className={styles.offerInfo}><b>{item.name}</b><small>{item.detail}</small></span><strong>KES {item.price}</strong>
+            </button>)}</div>
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button className={styles.primaryButton} type="submit"><CreditCard size={16} /> Request demo M-PESA prompt · KES {offer.price}</button>
           </form>
-          <p className={styles.pinNotice}><ShieldCheck size={15} /> A real M-PESA PIN is never entered on the Kwetu website. This demo does not ask for one.</p>
+          <p className={styles.pinNotice}><ShieldCheck size={15} /> A real M-PESA PIN is never entered on the Kedu Connect website. This demo does not ask for one.</p>
         </section>}
 
         {step === 'prompt' && <section className={styles.stepPanel} aria-labelledby="prompt-title">
@@ -128,7 +128,7 @@ export default function DemoHotspotPage() {
           <button className={styles.primaryButton} type="button" onClick={restart}><Smartphone size={16} /> Run the demo again</button>
         </section>}
 
-        <footer className={styles.footer}><span>Kwetu Holdings Limited · Customer journey preview</span><Link href="/communication/connect">Back to Kwetu Connect <ArrowRight size={13} /></Link></footer>
+        <footer className={styles.footer}><span>Kedu Holdings · Customer journey preview</span><Link href="/communication/connect">Back to Kedu Connect <ArrowRight size={13} /></Link></footer>
       </div>
     </section>
   </main>;

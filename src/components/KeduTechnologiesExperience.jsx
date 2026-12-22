@@ -212,7 +212,7 @@ const productOpportunities = [
   { name: 'Kedu HR', description: 'Workforce and people management.' },
   { name: 'Kedu Finance', description: 'Business financial management.' },
   { name: 'Kedu Intelligence', description: 'Business analytics and AI decision support.' },
-  { name: 'Kedu Connect', description: 'API and integration management.' },
+  { name: 'Kedu Integrations', description: 'API and integration management.' },
   { name: 'Kedu AI', description: 'Business AI assistants and automation.' },
   { name: 'Kedu Cloud', description: 'Hosting and managed infrastructure offerings.' },
   { name: 'Kedu Secure', description: 'Security monitoring and governance solutions.' },
@@ -364,7 +364,7 @@ export default function KeduTechnologiesExperience() {
               </article>
             ))}
           </div>
-          <p className={styles.roadmapNote}>A product will be listed for purchase only after it is built, tested, documented, supported, priced and approved for customer use. Kedu Connect is a proposed API and integration product, separate from the Kwetu Connect community connectivity brand.</p>
+          <p className={styles.roadmapNote}>A product will be listed for purchase only after it is built, tested, documented, supported, priced and approved for customer use. Kedu Integrations is a proposed software product concept, distinct from Kedu Connect’s satellite-internet and community Wi-Fi service.</p>
         </div>
       </section>
 

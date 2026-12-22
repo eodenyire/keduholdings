@@ -1,8 +1,8 @@
 import ConnectEntry from './entry';
 
 export const metadata = {
-  title: 'Kwetu Connect | Kedu Holdings',
-  description: 'Customer Wi-Fi access and staff operations entry for Kwetu Connect by Kedu Holdings.',
+  title: 'Kedu Connect | Kedu Holdings',
+  description: 'Customer Wi-Fi access and staff operations entry for Kedu Connect by Kedu Holdings.',
 };
 
 export default async function ConnectPage({ searchParams }) {

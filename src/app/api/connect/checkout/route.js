@@ -11,7 +11,7 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Online payments are not enabled at this location yet.' }, { status: 503 });
   }
   if (process.env.KWETU_LIVE_SALES_ENABLED !== 'true') {
-    return NextResponse.json({ error: 'Kwetu Connect is not accepting live payments yet.' }, { status: 503 });
+    return NextResponse.json({ error: 'Kedu Connect is not accepting live payments yet.' }, { status: 503 });
   }
   if (!databaseReady()) return NextResponse.json({ error: 'Service setup is incomplete.' }, { status: 503 });
 
@@ -71,7 +71,7 @@ export async function POST(request) {
       phone,
       amount,
       accountReference,
-      description: `Kwetu ${location.slug} internet`,
+      description: `Kedu Connect ${location.slug} internet`,
     });
   } catch (error) {
     await db.from('kwetu_payments').update({ status: 'failed', failure_reason: String(error.message || 'Payment request failed').slice(0, 180) }).eq('id', paymentId).eq('status', 'stk_pending');

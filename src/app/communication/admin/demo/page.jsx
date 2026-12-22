@@ -36,7 +36,7 @@ export default function AdminDemoPage() {
 
   return <main className={styles.adminPage}>
     <header className={styles.adminTop}>
-      <Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KWETU COMMUNICATION</Link>
+      <Link href="/communication" className={styles.adminBrand}><span className={styles.adminBrandMark}>K</span> KEDU CONNECT</Link>
       <div className={styles.adminTopActions}><span className={demoStyles.headerBadge}>DEMO · READ-ONLY</span><Link href="/communication/admin/login"><ShieldCheck size={13} /> Real staff login</Link><Link href="/communication/connect"><ArrowLeft size={13} /> Connect home</Link></div>
     </header>
     <div className={styles.adminBody}>
@@ -58,7 +58,7 @@ export default function AdminDemoPage() {
         </section>
 
         <div className={styles.adminHeading}>
-          <div><small>KWETU CONNECT · STAFF EXPERIENCE PREVIEW</small><h1>Network command centre</h1><p>{isSiteManager ? 'Site Manager view · Chala only' : 'Group Admin view · all five planned sites'}</p></div>
+          <div><small>KEDU CONNECT · STAFF EXPERIENCE PREVIEW</small><h1>Network command centre</h1><p>{isSiteManager ? 'Site Manager view · Chala only' : 'Group Admin view · all five planned sites'}</p></div>
           <span className={demoStyles.demoStamp}>DEMO DATA</span>
         </div>
 
@@ -111,7 +111,7 @@ export default function AdminDemoPage() {
           <div className={demoStyles.demoFooter}><Radio size={15} /><span>Only the role selector is interactive. All tables and metrics are fixed fictional examples; nothing on this page writes to Kedu systems.</span></div>
         </section>
 
-        <div className={demoStyles.backLinks}><Link href="/communication/admin/login">Go to real staff sign-in <ArrowRight size={14} /></Link><Link href="/communication/connect">Return to Kwetu Connect <ArrowRight size={14} /></Link></div>
+        <div className={demoStyles.backLinks}><Link href="/communication/admin/login">Go to real staff sign-in <ArrowRight size={14} /></Link><Link href="/communication/connect">Return to Kedu Connect <ArrowRight size={14} /></Link></div>
         <p className={demoStyles.roleFootnote}><Users size={13} /> Demo roles do not authenticate and must never be used for live staff work.</p>
       </div>
     </div>

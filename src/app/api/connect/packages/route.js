@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   if (!databaseReady()) {
-    return NextResponse.json({ configured: false, packages: [], message: 'Kwetu Connect is preparing its service catalogue.' }, { status: 503 });
+    return NextResponse.json({ configured: false, packages: [], message: 'Kedu Connect is preparing its service catalogue.' }, { status: 503 });
   }
   const db = getServiceClient();
   const { data, error } = await db

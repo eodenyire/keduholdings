@@ -91,20 +91,20 @@ export default function ConnectPortalPage({ searchParams }) {
   const terminal = ['active', 'failed', 'cancelled', 'review_required'].includes(status?.status);
 
   return <main className={styles.portalPage}>
-    <header className={styles.portalHeader}><Link href="/communication" className={styles.portalBack}><ArrowLeft size={16} /> Kwetu Connect</Link><span className={styles.secureMark}><ShieldCheck size={15} /> Secure payment flow</span></header>
+    <header className={styles.portalHeader}><Link href="/businesses/kedu-connect" className={styles.portalBack}><ArrowLeft size={16} /> Kedu Connect</Link><span className={styles.secureMark}><ShieldCheck size={15} /> Secure payment flow</span></header>
     <section className={styles.portalCard}>
-      <div className={styles.portalBrand}><span className={styles.portalIcon}><Wifi size={22} /></span><div><span>KWETU CONNECT</span><small>COMMUNITY INTERNET</small></div></div>
-      <div className={styles.portalIntro}><div className={styles.eyebrow}><span /> CUSTOMER WI-FI PORTAL</div><h1>Get connected<br /><em>with Kwetu.</em></h1><p>Choose the location and available internet package. M-PESA payment requests are approved on your phone.</p></div>
+      <div className={styles.portalBrand}><span className={styles.portalIcon}><Wifi size={22} /></span><div><span>KEDU CONNECT</span><small>COMMUNITY INTERNET</small></div></div>
+      <div className={styles.portalIntro}><div className={styles.eyebrow}><span /> CUSTOMER WI-FI PORTAL</div><h1>Get connected<br /><em>with Kedu Connect.</em></h1><p>Choose the location and available internet package. M-PESA payment requests are approved on your phone.</p></div>
       <div className={styles.portalSite}><div><small>YOU ARE JOINING</small><b>{ssidFromQuery || place.ssid}</b></div><label htmlFor="site-picker">Location<select id="site-picker" value={site} onChange={(event) => { setSite(event.target.value); setSelected(''); setStatus(null); setPayment(null); }}><option value="chala">Chala</option><option value="taveta">Taveta</option><option value="wundanyi">Wundanyi</option><option value="voi">Voi</option><option value="mwatate">Mwatate</option></select></label></div>
 
-      {!live && catalogLoaded && !status && <div className={styles.portalUnavailable}><CircleDashed size={20} /><div><b>Service is not available for purchase here yet.</b><p>Kwetu is setting up this network location. No payment will be requested. Check back after launch details are announced.</p></div></div>}
+      {!live && catalogLoaded && !status && <div className={styles.portalUnavailable}><CircleDashed size={20} /><div><b>Service is not available for purchase here yet.</b><p>Kedu Connect is preparing this network location. No payment will be requested. Check back after launch details are announced.</p></div></div>}
       {live && !status && <form onSubmit={beginPayment} className={styles.portalForm}>
         <label className={styles.phoneLabel}>M-PESA mobile number<input inputMode="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0712 345 678" required aria-describedby="phone-help" /><small id="phone-help">Enter the number that should receive the STK Push.</small></label>
         <div className={styles.packageLabel}>Choose a package</div>
         <div className={styles.packageGrid}>{available.map((item) => <button type="button" key={item.id} className={`${styles.packageOption} ${selected === item.id ? styles.packageSelected : ''}`} onClick={() => setSelected(item.id)} aria-pressed={selected === item.id}><span>{item.name}</span><b>KES {Number(item.price_kes).toLocaleString('en-KE')}</b><small>{item.duration_minutes ? `${item.duration_minutes >= 1440 ? `${Math.round(item.duration_minutes / 1440)} day(s)` : `${item.duration_minutes} min`}` : item.data_limit_mb ? `${item.data_limit_mb} MB` : item.service_type}</small></button>)}</div>
         <button className={styles.payButton} type="submit" disabled={busy || !selected || !phoneValid}>{busy ? <><LoaderCircle className={styles.spin} size={16} /> Requesting M-PESA…</> : <>Continue to M-PESA <ArrowRight size={17} /></>}</button>
         {error && <p className={styles.formError} role="alert">{error}</p>}
-        <p className={styles.pinNotice}>Kwetu will never ask for your M-PESA PIN on this website. Approve the request only on your phone.</p>
+        <p className={styles.pinNotice}>Kedu Connect will never ask for your M-PESA PIN on this website. Approve the request only on your phone.</p>
       </form>}
       {status && <div className={styles.paymentStatus} aria-live="polite">
         <span className={`${styles.statusIcon} ${status.status === 'active' ? styles.statusSuccess : ''}`}>{status.status === 'active' ? <CheckCircle2 size={24} /> : status.status === 'review_required' ? <AlertCircle size={24} /> : <LoaderCircle className={!terminal ? styles.spin : ''} size={23} />}</span>
@@ -114,10 +114,10 @@ export default function ConnectPortalPage({ searchParams }) {
         {status.receipt && <div className={styles.receipt}>M-PESA receipt <b>{status.receipt}</b></div>}
         {terminal && status.status === 'review_required' && <div className={styles.receipt}>Support reference <b>{payment?.paymentId}</b></div>}
         {status.status === 'paid_awaiting_network' && <p className={styles.activationNote}>Your payment is verified. The network is completing activation; do not pay again.</p>}
-        {terminal && status.status === 'review_required' && <p className={styles.activationNote}>Do not submit another payment. Call Kwetu support at <a href="tel:+254115036535">0115 036 535</a> and share the reference above.</p>}
+        {terminal && status.status === 'review_required' && <p className={styles.activationNote}>Do not submit another payment. Call Kedu Connect support at <a href="tel:+254115036535">0115 036 535</a> and share the reference above.</p>}
         {terminal && status.status !== 'active' && <button className={styles.retryButton} type="button" onClick={() => { setPayment(null); setStatus(null); setError(''); }}>Return to packages</button>}
       </div>}
-      <div className={styles.portalFooter}><span><MapPin size={13} /> {place.name}, Taita Taveta</span><span>Kwetu Holdings Limited</span></div>
+      <div className={styles.portalFooter}><span><MapPin size={13} /> {place.name}, Taita Taveta</span><span>Kedu Holdings</span></div>
     </section>
     <p className={styles.portalDisclaimer}>Service is available only where a location is shown as live and packages are listed. Joining a Wi-Fi network alone does not authorize internet access.</p>
   </main>;

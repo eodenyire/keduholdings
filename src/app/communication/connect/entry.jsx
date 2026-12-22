@@ -42,15 +42,15 @@ export default function ConnectEntry({ initialSite = 'chala', initialSsid = '' }
 
   return <main className={styles.page}>
     <header className={styles.header}>
-      <Link href="/communication" className={styles.brand} aria-label="Kedu Holdings Communications"><span className={styles.brandMark}>K</span><span>KEDU <b>COMMUNICATION</b></span></Link>
-      <nav className={styles.nav} aria-label="Kwetu Connect navigation"><Link href="/communication">Communications</Link><Link href="/">Kedu Holdings</Link><Link className={styles.staffNav} href="/communication/admin"><LockKeyhole size={14} /> Staff access</Link></nav>
+      <Link href="/businesses/kedu-connect" className={styles.brand} aria-label="Kedu Connect"><span className={styles.brandMark}>K</span><span>KEDU <b>CONNECT</b></span></Link>
+      <nav className={styles.nav} aria-label="Kedu Connect navigation"><Link href="/businesses/kedu-connect">Kedu Connect</Link><Link href="/">Kedu Holdings</Link><Link className={styles.staffNav} href="/communication/admin"><LockKeyhole size={14} /> Staff access</Link></nav>
     </header>
 
     <section className={styles.hero}>
       <div className={styles.heroCopy}>
-        <div className={styles.eyebrow}><span /> KEDU HOLDINGS · KWETU CONNECT</div>
+        <div className={styles.eyebrow}><span /> KEDU HOLDINGS · KEDU CONNECT</div>
         <h1>Your connection<br /><em>starts here.</em></h1>
-        <p>A single entry for Kwetu Connect customers and the Kedu Communications team. Choose your local Wi-Fi site to check packages, or sign in to the staff operations console.</p>
+        <p>A single entry for Kedu Connect customers and the service team. Choose your local Wi-Fi site to check packages, or sign in to the staff operations console.</p>
         <div className={styles.locationPicker}><MapPin size={16} /><label htmlFor="connect-site">Your location</label><select id="connect-site" value={site} onChange={(event) => setSite(event.target.value)}>{locations.map((item) => <option key={item.slug} value={item.slug}>{item.name} · {item.ssid}</option>)}</select></div>
         {ssid && <p className={styles.detectedSsid}><Wifi size={14} /> Network detected: <b>{ssid}</b></p>}
         <Link href={customerHref} className={styles.primaryButton}>Continue to customer portal <ArrowRight size={17} /></Link>
@@ -58,16 +58,16 @@ export default function ConnectEntry({ initialSite = 'chala', initialSsid = '' }
       </div>
       <div className={styles.heroCard}>
         <div className={styles.signalIcon}><Wifi size={28} /></div>
-        <small>KWETU CONNECT · CUSTOMER WI-FI</small>
+        <small>KEDU CONNECT · CUSTOMER WI-FI</small>
         <h2>{ssid || location.ssid}</h2>
         <p>{location.town}, Taita Taveta County</p>
-        <div className={styles.portalSteps}><span><i>01</i> Choose a package</span><span><i>02</i> Approve M-PESA on your phone</span><span><i>03</i> Access after payment verification</span></div>
+        <div className={styles.portalSteps}><span><i>01</i> Enter your M-PESA number</span><span><i>02</i> Choose a package</span><span><i>03</i> Approve the prompt on your phone</span><span><i>04</i> Access after payment verification</span></div>
         <div className={styles.pinSafety}><ShieldCheck size={15} /> Your M-PESA PIN is entered on your handset, never on this website.</div>
       </div>
     </section>
 
     <section className={styles.content}>
-      <div className={styles.sectionHeading}><div><div className={styles.eyebrow}><span /> LOCAL NETWORKS</div><h2>Find your Kwetu site</h2></div><p>Only packages returned by the live service catalogue are described as available. Selecting a planned location will not start a payment.</p></div>
+      <div className={styles.sectionHeading}><div><div className={styles.eyebrow}><span /> LOCAL NETWORKS</div><h2>Find your Kedu Connect site</h2></div><p>Only packages returned by the live service catalogue are described as available. Selecting a planned location will not start a payment.</p></div>
       {!catalogConfigured && catalogLoaded && <div className={styles.setupNotice} role="status"><CircleDashed size={18} /><p><b>Customer sales are not enabled yet.</b><br />The package catalogue or payment setup is not connected. You can review the portal, but no payment will be requested until a site is launched.</p></div>}
       <div className={styles.siteGrid}>{locations.map((item) => {
         const count = packageCounts[item.slug] || 0;
@@ -85,10 +85,10 @@ export default function ConnectEntry({ initialSite = 'chala', initialSsid = '' }
     </section>
 
     <section className={styles.accessGrid}>
-      <article className={styles.customerPanel}><span className={styles.panelIcon}><Smartphone size={18} /></span><div><small>CUSTOMER ACCESS</small><h2>Connected in a few steps.</h2><p>Select your SSID, open the portal, choose a package and approve the M-PESA prompt on your phone. Kwetu activates access only after payment is verified and the network confirms provisioning.</p><Link href={customerHref}>Open {location.name} portal <ArrowRight size={15} /></Link><br /><Link href="/communication/demo-hotspot">Try the simulated hotspot journey <ArrowRight size={15} /></Link></div></article>
+      <article className={styles.customerPanel}><span className={styles.panelIcon}><Smartphone size={18} /></span><div><small>CUSTOMER ACCESS</small><h2>Connected in a few steps.</h2><p>Select your SSID, enter the M-PESA number for payment, choose a package and approve the payment prompt on your phone. At a live site, Kedu Connect activates access only after payment is verified and the network confirms provisioning.</p><Link href={customerHref}>Open {location.name} portal <ArrowRight size={15} /></Link><br /><Link href="/communication/demo-hotspot">Try the simulated hotspot journey <ArrowRight size={15} /></Link></div></article>
       <article className={styles.staffPanel}><span className={styles.panelIcon}><Building2 size={18} /></span><div><small>STAFF OPERATIONS</small><h2>Manage the service.</h2><p>Authorized staff can sign in to the role-scoped console for locations, package drafts, readiness checks and operating systems. No staff metrics are displayed before authentication.</p><Link href="/communication/admin">Open staff console <ArrowRight size={15} /></Link><br /><Link href="/communication/admin/demo">Preview read-only demo <ArrowRight size={15} /></Link></div></article>
     </section>
 
-    <footer className={styles.footer}><Link href="/communication">Kedu Holdings · Media & Communications</Link><span><CheckCircle2 size={14} /> Customer access remains gated by verified payment and network readiness</span></footer>
+    <footer className={styles.footer}><Link href="/businesses/kedu-connect">Kedu Holdings · Kedu Connect</Link><span><CheckCircle2 size={14} /> Customer access remains gated by verified payment and network readiness</span></footer>
   </main>;
 }

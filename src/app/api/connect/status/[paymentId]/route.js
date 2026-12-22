@@ -30,7 +30,7 @@ export async function GET(request, context) {
     active: 'Payment verified and internet access activated.',
     failed: 'Payment was not completed. No internet package was activated.',
     cancelled: 'Payment was cancelled. No internet package was activated.',
-    review_required: 'This payment request needs staff review. Do not pay again; contact Kwetu support and share your reference.',
+    review_required: 'This payment request needs staff review. Do not pay again; contact Kedu Connect support and share your reference.',
   };
   return NextResponse.json({
     status: responseStatus,

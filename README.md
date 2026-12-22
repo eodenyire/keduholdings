@@ -1,8 +1,8 @@
 # Kedu Holdings
 
-Kedu Holdings is a multi-business corporate website and a collection of interactive product and operations previews. It is built with Next.js App Router and React. Most portfolio pages share a central site shell, while Kwetu Connect and Kedu OS have dedicated experiences. A small set of enquiry forms persist submissions through Supabase-backed API routes; many other interactive experiences are illustrative demos.
+Kedu Holdings is a multi-business corporate website and a collection of interactive product and operations previews. It is built with Next.js App Router and React. Most portfolio pages share a central site shell, while Kedu Connect and Kedu OS have dedicated experiences. A small set of enquiry forms persist submissions through Supabase-backed API routes; many other interactive experiences are illustrative demos.
 
-> **Project status:** The public website and its demos are in the repository. Some enquiry endpoints require Supabase configuration. Kwetu Connect live payments and network activation are not enabled by default and require external services, credentials, and operational approval. Read [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) before configuring that system.
+> **Project status:** The public website and its demos are in the repository. Some enquiry endpoints require Supabase configuration. Kedu Connect live payments and network activation are not enabled by default and require external services, credentials, and operational approval. Read [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) before configuring that system.
 
 ## Contents
 
@@ -13,7 +13,7 @@ Kedu Holdings is a multi-business corporate website and a collection of interact
 - [Run locally](#run-locally)
 - [Configuration](#configuration)
 - [Supabase and enquiry flows](#supabase-and-enquiry-flows)
-- [Kwetu Connect readiness](#kwetu-connect-readiness)
+- [Kedu Connect readiness](#kedu-connect-readiness)
 - [Tests and quality checks](#tests-and-quality-checks)
 - [Deployment](#deployment)
 - [Demo and production boundaries](#demo-and-production-boundaries)
@@ -23,7 +23,7 @@ Kedu Holdings is a multi-business corporate website and a collection of interact
 
 - **Corporate website:** Group information, business directory, locations, careers, contact, and individual business pages.
 - **Business experiences:** Interactive storefront/catalogue demonstrations, including general retail, hardware, agrovet, electronics, farms, foods, bites, and millers, plus focused experiences for apartments, rides, cyber services, logistics, safaris, technologies, warehouses, industries, brands, advertising, and other portfolio businesses.
-- **Kwetu Connect:** A communications-service landing page, customer connection and portal experiences, hotspot checkout/status endpoints, and staff-facing management screens. Live operation depends on external setup described below.
+- **Kedu Connect:** A dedicated business page for satellite internet, community Wi-Fi, wireless coverage, wired networking and installation enquiries. The published hotspot passes are KSh 10 for 30 minutes, KSh 40 for a full day and KSh 700 for a month, each at 10 Mbps. The page covers Taveta, Wundanyi, Voi and Mwatate; exact-site availability and live payment activation remain configuration-dependent.
 - **Kedu OS:** Role-based portal previews for command, admin, workforce, supplier, customer, and partner roles. The included accounts and records are demonstrations, not production identity or operational data.
 - **Operational examples:** A plastic pyrolysis calculator, illustrative pricing and product information, sample media, and planning documentation.
 - **Persisted enquiry intake:** Logistics, Safaris, and Kedu Technologies APIs can save customer enquiries when their Supabase configuration and migrations are available.
@@ -51,18 +51,20 @@ The checked-in package manifest currently uses the package name `nextjs-template
 | `/about` | Company information |
 | `/businesses` | Portfolio directory |
 | `/businesses/[slug]` | Business-specific page or interactive experience |
+| `/businesses/kedu-connect` | Kedu Connect services, hotspot prices, coverage towns and installation enquiries |
+| `/businesses/kedu-communication`, `/businesses/kwetu-connect` | Permanent redirects to `/businesses/kedu-connect` |
 | `/locations` | Locations information |
 | `/careers` | Careers information and contact path |
 | `/contact` | Contact information and WhatsApp enquiry draft |
-| `/connect` | Kwetu Connect information within the corporate site |
+| `/connect` | Permanent redirect to `/businesses/kedu-connect` |
 
-The portfolio slug catalogue is defined in `src/components/KeduSite.jsx`. It includes pages such as `apartments`, `general-shop`, `hardware`, `agrovet`, `electronics`, `farms`, `foods`, `bites`, `cyber`, `technologies`, `logistics`, `warehouses`, `rides`, `safaris`, `industries`, `brands`, `adverts`, and `millers`. The route is generated from the configured catalogue; unknown slugs return a not-found page.
+The portfolio slug catalogue is defined in `src/components/KeduSite.jsx`. It includes pages such as `apartments`, `general-shop`, `hardware`, `agrovet`, `electronics`, `farms`, `foods`, `bites`, `cyber`, `technologies`, `logistics`, `warehouses`, `rides`, `safaris`, `industries`, `brands`, `adverts`, `millers`, and `kedu-connect`. The route is generated from the configured catalogue; unknown slugs return a not-found page.
 
-### Kwetu Connect
+### Kedu Connect customer and staff pages
 
 | Route | Purpose |
 | --- | --- |
-| `/communication` | Communication-services landing page |
+| `/communication` | Permanent redirect to the Kedu Connect business page |
 | `/communication/connect` | Customer connection entry |
 | `/communication/portal` | Customer Wi-Fi portal and payment status experience |
 | `/communication/demo-hotspot` | Simulated hotspot/payment walkthrough |
@@ -85,7 +87,7 @@ The portfolio slug catalogue is defined in `src/components/KeduSite.jsx`. It inc
 | `/api/logistics/requests` | Validate and persist a Logistics customer request |
 | `/api/safaris/enquiries` | Validate and persist a Safaris enquiry |
 | `/api/technologies/enquiries` | Validate and persist a Technologies enquiry and return a reference |
-| `/api/communication/*` | Staff-authorized Kwetu Connect status, package, and location management |
+| `/api/communication/*` | Staff-authorized Kedu Connect status, package, and location management |
 | `/api/connect/packages` | List eligible hotspot packages for live locations |
 | `/api/connect/checkout` | Create a pending hotspot payment and initiate the configured M-PESA flow |
 | `/api/connect/status/[paymentId]` | Return limited payment status using its status token |
@@ -101,7 +103,7 @@ src/
   app/                 App Router pages, layouts, metadata and API handlers
     api/               Server-side endpoints
     businesses/        Portfolio directory and slug pages
-    communication/     Kwetu Connect experiences
+    communication/     Kedu Connect experiences
     os/                Kedu OS demo portals
   components/          Shared site shell and business experiences
   lib/                 Validation, metadata, calculators and server helpers
@@ -141,7 +143,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the local URL printed by Next.js, normally `http://localhost:3000`. Most public pages and client-side demonstrations can be explored without configuring Supabase. Backend-backed forms and Kwetu Connect staff/live features require the relevant environment variables and database setup.
+Open the local URL printed by Next.js, normally `http://localhost:3000`. Most public pages and client-side demonstrations can be explored without configuring Supabase. Backend-backed forms and Kedu Connect staff/live features require the relevant environment variables and database setup.
 
 ### Available commands
 
@@ -170,15 +172,15 @@ The Logistics, Safaris, and Technologies API routes share these server environme
 
 Apply the applicable SQL migrations before expecting these forms to persist data. If the required environment or database functions are unavailable, the APIs cannot save enquiries.
 
-### Kwetu Connect
+### Kedu Connect
 
-The full Kwetu Connect configuration has additional requirements:
+The full Kedu Connect configuration has additional requirements:
 
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL for the staff authentication client |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase key for staff sign-in |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for protected Kwetu Connect database operations |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for protected Kedu Connect database operations |
 | `DARAJA_ENVIRONMENT` | M-PESA Daraja environment selection |
 | `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET` | Daraja API credentials |
 | `DARAJA_SHORTCODE`, `DARAJA_PASSKEY` | STK Push business details |
@@ -194,15 +196,15 @@ The list is a summary, not a substitute for the exact readiness checklist. See [
 
 ## Supabase and enquiry flows
 
-SQL migrations are kept under `supabase/migrations/` and should be applied in timestamp order. They define the Kwetu Connect schema and restricted RPCs, plus separate enquiry intake functions for Logistics, Safaris, and Technologies.
+SQL migrations are kept under `supabase/migrations/` and should be applied in timestamp order. They define the Kedu Connect schema and restricted RPCs, plus separate enquiry intake functions for Logistics, Safaris, and Technologies.
 
 The three enquiry APIs are intended to save a request, not confirm a booking, quote, payment, or service delivery. The Logistics and Safaris experiences can prepare a WhatsApp draft after a successful save. The Technologies form returns a reference. The corporate contact form opens a WhatsApp draft and does not persist the submitted details.
 
-For access-control details and operational assumptions, review the SQL migration comments, API route handlers, and the Kwetu Connect architecture/setup documents before changing database permissions or enabling live services.
+For access-control details and operational assumptions, review the SQL migration comments, API route handlers, and the Kedu Connect architecture/setup documents before changing database permissions or enabling live services.
 
-## Kwetu Connect readiness
+## Kedu Connect readiness
 
-The repository contains an implementation path for M-PESA hotspot checkout and network activation, but code presence does not mean the service is live. The setup documentation describes the Supabase project as paused, migrations as unapplied, and production Daraja credentials and the network/RADIUS bridge as unavailable. Locations are seeded as planned, and live sales are disabled by default.
+The repository contains an implementation path for M-PESA hotspot checkout and network activation. The public rate card lists KSh 10 for 30 minutes, KSh 40 for a full day and KSh 700 for a month at 10 Mbps. This is a published rate card, not a live package catalogue: the portal lists only active packages, and no active packages are seeded for live sales. Code presence does not mean the service is live. The setup documentation describes the Supabase project as paused, migrations as unapplied, and production Daraja credentials and the network/RADIUS bridge as unavailable. Locations are seeded as planned, and live sales are disabled by default.
 
 Before enabling live sales, the operator must resume and configure the intended Supabase project, apply and review all migrations, provide production payment and network credentials, configure trusted worker execution, validate callback and activation behavior, and complete the documented operational checks. A network activation bridge and external worker scheduler are not provided by this repository. Do not enable real payments until the checklist in [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) has been completed.
 
@@ -234,7 +236,7 @@ The Playwright configuration starts a local development server on port `3100` an
 
 ## Deployment
 
-`vercel.json` configures the project for Vercel with the Next.js framework, Bun install, and `bun run build`. The repository's project notes describe the `main` branch as connected to the Vercel project. Configure only the environment variables needed for enabled features in Vercel. Keep live payment and activation variables disabled until the full Kwetu Connect readiness process is complete.
+`vercel.json` configures the project for Vercel with the Next.js framework, Bun install, and `bun run build`. The repository's project notes describe the `main` branch as connected to the Vercel project. Configure only the environment variables needed for enabled features in Vercel. Keep live payment and activation variables disabled until the full Kedu Connect readiness process is complete.
 
 The static/public site can be deployed independently of live payment provisioning, but server-backed enquiry experiences need their Supabase project, migrations, and runtime variables configured.
 
@@ -245,7 +247,7 @@ Many pages deliberately present sample or simulated data. In particular:
 - Storefront catalogues, inventory, checkout, payments, orders, bookings, reservations, and tracking are demonstrations; they do not create real transactions.
 - Apartments and rides display illustrative availability, rates, drivers, routes, dispatch, and payment information.
 - Kedu OS uses fictional demo accounts and sample records. Its preview changes are not connected to real business records or production staff authentication.
-- Kwetu Connect's demo hotspot and sample staff console are simulations. A demo payment reference does not represent a real payment or internet connection.
+- Kedu Connect's demo hotspot and sample staff console are simulations. A demo payment reference does not represent a real payment or internet connection.
 - Warehousing, industries, and other portfolio pages may describe planned concepts rather than active operations.
 - The general contact form prepares a WhatsApp message but does not send it automatically or save it in the application database.
 
@@ -254,7 +256,7 @@ Check the feature's on-page notice and related documentation before presenting a
 ## Project documentation
 
 - [WEBSITE-SPEC.md](./WEBSITE-SPEC.md) — corporate site scope, content, and launch notes.
-- [KWETU_CONNECT_ARCHITECTURE.md](./KWETU_CONNECT_ARCHITECTURE.md) — Kwetu Connect architecture and data flows.
+- [KWETU_CONNECT_ARCHITECTURE.md](./KWETU_CONNECT_ARCHITECTURE.md) — Kedu Connect architecture and data flows.
 - [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) — environment setup, migrations, and operational readiness checklist.
 - [docs/os/KEDU-OS-PRD.md](./docs/os/KEDU-OS-PRD.md) — Kedu OS product requirements.
 - [docs/os/KEDU-OS-ENTERPRISE-ARCHITECTURE.md](./docs/os/KEDU-OS-ENTERPRISE-ARCHITECTURE.md) — proposed Kedu OS architecture.

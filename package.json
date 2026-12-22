@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/plasticPyrolysisCalculator.test.mjs src/lib/kedu-logistics/validation.test.mjs src/lib/kedu-safaris/validation.test.mjs src/lib/kedu-technologies/validation.test.mjs src/lib/kedu-technologies/handler.test.mjs src/lib/kedu-apartments/operations.test.mjs src/lib/kedu-apartments/booking-slip-pdf.test.mjs",
+    "test": "node --test src/lib/plasticPyrolysisCalculator.test.mjs src/lib/kedu-logistics/validation.test.mjs src/lib/kedu-safaris/validation.test.mjs src/lib/kedu-technologies/validation.test.mjs src/lib/kedu-technologies/handler.test.mjs src/lib/kedu-apartments/operations.test.mjs src/lib/kedu-apartments/booking-slip-pdf.test.mjs src/lib/kedu-properties/register.test.mjs",
     "test:e2e": "playwright test",
     "verify:daraja:sandbox-oauth": "node scripts/verify-daraja-sandbox-oauth.mjs"
   },

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import KeduStorefront from './KeduStorefront';
+import KeduPropertiesExperience from './KeduPropertiesExperience';
 import KeduElectronics from './KeduElectronics';
 import KeduFarms from './KeduFarms';
 import KeduAgrovet from './KeduAgrovet';
@@ -278,7 +278,7 @@ function BusinessPage({ slug }) {
     {isKeduConnect && <KeduConnectExperience />}
     {isCyberDemo && <KeduCyber />}
     {isIndustriesConcept && <KeduIndustries />}
-    {slug === 'kedu-properties' && <KeduStorefront businessSlug={slug} businessName={business.name} />}
+    {slug === 'kedu-properties' && <KeduPropertiesExperience />}
     <section className="related-section"><div className="wrap"><SectionTitle eyebrow="MORE FROM KEDU" title="Explore the wider group." action={<PrimaryLink href="/businesses">All businesses</PrimaryLink>} /><div className="related-grid">{businesses.filter(item => item.slug !== business.slug).slice(0, 3).map(b => <BusinessCard key={b.slug} business={b} />)}</div></div></section>
   </>;
 }

@@ -52,3 +52,23 @@ The public listing endpoint reads active properties, active inventory, monthly r
 ## Release checks
 
 Run `npm test`, `npm run typecheck`, `npm run build`, and `git diff --check`. Validate a generated slip with `pdfinfo` and `pdftotext`. Deploy this feature branch to a protected Vercel preview first. Keep production `main` and the production database unchanged until the owner approves a separately reviewed release and migration.
+
+## Separate Kedu Properties portfolio register
+
+Kedu Properties is a distinct portfolio register, not part of the Kedu Apartments rental inventory. Its staff page is `/os/kedu-properties-admin`, and its public register is backed by `/api/kedu-properties/listings`. The migration is `supabase/migrations/20261222130000_kedu_properties_register.sql`; it creates `kedu_properties_register`, `kedu_properties_staff_access`, and append-only `kedu_properties_audit_log`, with no property records seeded. Do not copy Apartments inventory or add unconfirmed Kedu Properties facts.
+
+Review the migration and the existing target tables before applying it in the intended Supabase project. Use staging first and verify all three tables plus the RPCs exist afterward. Configure server-side `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`, and browser sign-in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the appropriate deployment environment. Keep the secret key server-only. These properties endpoints return unavailable responses when server configuration or the schema is absent; a successful UI build does not prove database connectivity or persistence.
+
+Create/invite each staff identity through Supabase Auth. After the migration is applied, provision only owner-authorized accounts by Auth UUID using the separate role table:
+
+```sql
+insert into public.kedu_properties_staff_access (user_id, display_name, role)
+values ('<AUTH_USER_UUID>'::uuid, '<STAFF_DISPLAY_NAME>', 'properties_admin')
+on conflict (user_id) do update
+set display_name = excluded.display_name,
+    role = excluded.role,
+    is_active = true,
+    updated_at = now();
+```
+
+This grants portfolio-register access only; it does not grant Kedu Apartments roles. To remove access, set `is_active = false` rather than deleting the staff row. Admin actions use protected RPCs and are audited. Public responses include only active, explicitly public, operational properties, and the admin validation also prevents non-operational records from being made public. Confirm records in the admin API/database after a successful save before describing persistence as verified. No database connection or existing-table inspection was available during the current implementation session; table status is therefore unknown, and the migration has not been applied.

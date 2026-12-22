@@ -37,7 +37,7 @@ async function handle(request) {
   for (const event of events || []) {
     try {
       const { data: payment, error } = await db.from('kwetu_payments')
-        .select('id, location_id, package_id, phone_e164, status, network_reference, location:kwetu_locations(id, slug, status), package:kwetu_packages(id, name, service_type, duration_minutes, data_limit_mb, download_mbps, upload_mbps)')
+        .select('id, location_id, package_id, phone_e164, status, network_reference, location:kwetu_locations(id, slug, name, town, ssid, status), package:kwetu_packages(id, name, service_type, duration_minutes, data_limit_mb, download_mbps, upload_mbps)')
         .eq('id', event.payment_id)
         .maybeSingle();
       if (error || !payment) throw new Error('Verified payment or service record was not found');

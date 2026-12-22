@@ -59,6 +59,7 @@ function isUuid(value) {
 
 function errorMessage(error) {
   if (error?.code === '42501') return 'Your staff role is not authorized for this action.';
+  if (error?.code === '23505') return 'A property with that name already exists.';
   if (error?.code === 'P0002') return 'The requested property, room group, booking, or payment is unavailable.';
   if (error?.code === '55000') return error.message || 'The requested change conflicts with current inventory or payment status.';
   return 'The request could not be saved. Check the details and try again.';
@@ -171,6 +172,25 @@ export async function POST(request) {
         p_units: units,
         p_monthly_rent_ksh: monthlyRent,
         p_shared_amenities: Array.isArray(body.sharedAmenities) ? body.sharedAmenities.map((v) => String(v).trim()).filter(Boolean).slice(0, 12) : ['Gated fence', 'Borehole', 'Solar-powered lights'],
+      });
+    } else if (action === 'update_property') {
+      if (!roleAllowed(context, canManageApartmentInventory)) return json({ error: 'Property manager or group admin role required.' }, 403);
+      const propertyId = isUuid(body.propertyId) ? body.propertyId : null;
+      const propertyName = text(body.propertyName, 120);
+      const directions = text(body.directions, 500);
+      const rawAmenities = body.sharedAmenities;
+      const amenities = Array.isArray(rawAmenities) && rawAmenities.length <= 12
+        ? rawAmenities.map((value) => text(value, 80))
+        : null;
+      if (!propertyId || !propertyName || !directions || !amenities || amenities.some((value) => !value)) {
+        return json({ error: 'Provide a property name, location, and up to 12 valid amenities.' }, 400);
+      }
+      result = await db.rpc('kedu_apartments_update_property', {
+        p_actor: actorId,
+        p_property_id: propertyId,
+        p_property_name: propertyName,
+        p_directions: directions,
+        p_shared_amenities: amenities,
       });
     } else if (action === 'update_inventory') {
       if (!roleAllowed(context, canManageApartmentInventory)) return json({ error: 'Property manager or group admin role required.' }, 403);

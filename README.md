@@ -178,9 +178,9 @@ The full Kedu Connect configuration has additional requirements:
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL for the staff authentication client |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase key for staff sign-in |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for protected Kedu Connect database operations |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Public/publishable key used for staff sign-in |
+| `SUPABASE_SECRET_KEY` | Server-only key for protected Kedu Connect database operations |
 | `DARAJA_ENVIRONMENT` | M-PESA Daraja environment selection |
 | `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET` | Daraja API credentials |
 | `DARAJA_SHORTCODE`, `DARAJA_PASSKEY` | STK Push business details |
@@ -192,7 +192,7 @@ The full Kedu Connect configuration has additional requirements:
 | `KWETU_WORKER_TOKEN` or `CRON_SECRET` | Bearer secret for internal processing workers |
 | `KWETU_LIVE_SALES_ENABLED` | Explicit live-sales feature gate; keep `false` until readiness checks are complete |
 
-The list is a summary, not a substitute for the exact readiness checklist. See [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) for expected values, migration order, worker operation, and launch requirements. `NEXT_DIST_DIR` can override the default Next.js build output directory. `KEDU_OS_DEMO_SECRET` can configure the demo-session signing secret; the demo is not production authentication.
+The publishable key is safe to send to the browser; the secret key stays server-only. `SUPABASE_JWKS_URL` is not currently consumed by this app's Supabase Auth client flow. Run `pnpm run verify:daraja:sandbox-oauth` only in an environment where the Daraja Sandbox credentials are injected securely; the verifier does not print or save the access token. An Express callback route template is available at `templates/daraja-express/stk-push-callback.mjs`. The list is a summary, not a substitute for the exact readiness checklist. See [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) for migration order, worker operation, and launch requirements. `NEXT_DIST_DIR` can override the default Next.js build output directory. `KEDU_OS_DEMO_SECRET` can configure the demo-session signing secret; the demo is not production authentication.
 
 ## Supabase and enquiry flows
 

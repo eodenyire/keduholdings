@@ -11,19 +11,11 @@ import styles from './KeduApartmentsExperience.module.css';
 const CUSTOMER_ACCOUNT = { id: 'customer', email: 'customer@kedu.demo', passcode: 'Kedu-Customer-Demo-2026' };
 const HISTORY_KEY = 'kedu-apartments-chala-demo-bookings-v2';
 const CONTACT_NUMBER = '254115036535';
-const ROOM_RATE = 1200;
 const PHOTOS = [
   { src: '/images/apartments/chala-exterior.webp', alt: 'Illustrative exterior of a modest low-rise apartment building in a small Kenyan town', label: 'The building' },
   { src: '/images/apartments/chala-room-daylight.webp', alt: 'Illustrative tidy single room with a bed and daylight from a window', label: 'Room in daylight' },
   { src: '/images/apartments/chala-room-evening.webp', alt: 'Illustrative view of a modest single room with a bed and small writing table', label: 'Room details' },
 ];
-const PROPERTY_LISTINGS = [
-  { id: 'chala', title: 'Single rooms · Chala Town', location: 'Chala Town, Taveta', rate: 1200, type: 'Single room', detail: 'Monthly rent · confirm current room availability with Kedu.' },
-  { id: 'mshapa-bedsitters', title: 'Studio bedsitters · Taveta Town', location: 'Bypass Tarmack Road, along Mshapa Road, near Holy Power Church', rate: 4500, type: 'Bedsitter', count: '9 bedsitters', detail: 'Monthly rent · nine bedsitters in this property.' },
-  { id: 'half-london', title: 'Single rooms · Half London', location: 'Near Jesus Witness in Malukiloriti B', rate: 1200, type: 'Single room', detail: 'Monthly rent · confirm current room availability with Kedu.' },
-];
-const PROPERTY_AMENITIES = ['Gated fence', 'Borehole water', 'Solar-powered lights'];
-
 function formatKes(amount) {
   return `KSh ${Number(amount || 0).toLocaleString('en-KE')}`;
 }
@@ -72,7 +64,11 @@ export default function KeduApartmentsExperience() {
   const [rentalMonths, setRentalMonths] = useState('1');
   const [activePhoto, setActivePhoto] = useState(0);
   const [inquiryType, setInquiryType] = useState('interest');
-  const [inquiryProperty, setInquiryProperty] = useState(PROPERTY_LISTINGS[0]);
+  const [propertyListings, setPropertyListings] = useState([]);
+  const [propertyAmenities, setPropertyAmenities] = useState([]);
+  const [databaseListingsLoaded, setDatabaseListingsLoaded] = useState(false);
+  const [listingsError, setListingsError] = useState(false);
+  const [inquiryProperty, setInquiryProperty] = useState(null);
   const [inquiry, setInquiry] = useState({ name: '', phone: '', preferredTime: '', consent: false });
 
   useEffect(() => {
@@ -91,13 +87,47 @@ export default function KeduApartmentsExperience() {
     return () => { active = false; window.clearTimeout(historyTimer); };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetch('/api/kedu-apartments/listings', { cache: 'no-store' })
+      .then(async (response) => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Current listings are unavailable.');
+        const listings = (result.properties || []).flatMap((property) => (property.inventory || []).map((group) => {
+          const type = group.unitType === 'single_room' ? 'Single room' : 'Bedsitter';
+          const plural = group.unitType === 'single_room' ? 'rooms' : 'bedsitters';
+          return {
+            id: group.id,
+            propertyName: property.name,
+            title: `${type}${Number(group.totalUnits) === 1 ? '' : 's'} · ${property.name}`,
+            location: property.directions,
+            rate: Number(group.monthlyRentKsh),
+            type,
+            count: `${group.totalUnits} ${plural} · ${group.availableUnits} available`,
+            detail: `Monthly rent · ${group.availableUnits} available of ${group.totalUnits}. Confirm current availability and terms with Kedu.`,
+            amenities: property.amenities || [],
+          };
+        }));
+        if (active) {
+          setPropertyListings(listings);
+          setPropertyAmenities([...new Set(listings.flatMap((listing) => listing.amenities))]);
+          setInquiryProperty(listings[0] || null);
+          setDatabaseListingsLoaded(true);
+        }
+      })
+      .catch(() => { if (active) { setListingsError(true); setDatabaseListingsLoaded(true); } });
+    return () => { active = false; };
+  }, []);
+
   const nights = nightsBetween(checkIn, checkOut);
+  const primaryListing = propertyListings[0] || null;
+  const roomRate = Number(primaryListing?.rate || 0);
   const quantity = stayType === 'nightly' ? nights : Math.max(1, Number(rentalMonths) || 1);
   const unit = stayType === 'nightly' ? 'night' : 'month';
-  const total = stayType === 'nightly' ? null : ROOM_RATE * quantity;
+  const total = stayType === 'nightly' || !primaryListing ? null : roomRate * quantity;
   const rateDisclosure = stayType === 'nightly'
     ? 'Nightly prices are not listed. Ask Kedu to confirm a short-stay rate and availability; monthly rent is not a nightly price.'
-    : 'KSh 1,200 per month is the rent shared by Kedu. Availability and tenancy terms are confirmed directly by Kedu.';
+    : primaryListing ? `${formatKes(roomRate)} per month is the listed rent for ${primaryListing.propertyName}. Confirm current availability and tenancy terms with Kedu.` : 'There are no active monthly listings at the moment. Contact Kedu to ask about upcoming rooms.';
   const period = useMemo(() => stayType === 'nightly'
     ? `${checkIn} to ${checkOut} · ${nights} night${nights === 1 ? '' : 's'}`
     : `Move-in ${moveIn} · ${quantity} month${quantity === 1 ? '' : 's'}`,
@@ -105,6 +135,10 @@ export default function KeduApartmentsExperience() {
 
   function openBooking() {
     setError('');
+    if (!primaryListing) {
+      setNotice('There are no active monthly listings at the moment. Contact Kedu to ask about upcoming rooms.');
+      return;
+    }
     if (stayType === 'nightly') {
       openInquiry('interest');
       return;
@@ -144,6 +178,10 @@ export default function KeduApartmentsExperience() {
   }
 
   function startBookingRequest() {
+    if (!primaryListing) {
+      setError('There is no current active property listing to start a booking request. Contact Kedu directly.');
+      return;
+    }
     if (stayType === 'nightly') {
       setError('Ask Kedu to confirm the nightly rate and availability before requesting a short stay.');
       return;
@@ -158,13 +196,13 @@ export default function KeduApartmentsExperience() {
     }
     const item = {
       reference: makeReference('KA'),
-      title: 'Single room · Chala Town',
-      location: 'Chala Town, Taveta, Taita Taveta County',
+      title: primaryListing.title,
+      location: primaryListing.location,
       stayType,
       period,
       quantity,
       unit,
-      rate: ROOM_RATE,
+      rate: roomRate,
       amount: total,
       customer: customer.email,
       status: 'Awaiting Kedu confirmation',
@@ -209,8 +247,15 @@ export default function KeduApartmentsExperience() {
     }, 450);
   }
 
-  function openInquiry(type, propertyId = 'chala') {
-    setInquiryProperty(PROPERTY_LISTINGS.find((listing) => listing.id === propertyId) || PROPERTY_LISTINGS[0]);
+  function openInquiry(type, propertyId = null) {
+    const selected = propertyListings.find((listing) => listing.id === propertyId)
+      || propertyListings[0]
+      || null;
+    if (!selected) {
+      setNotice('There are no active listings at the moment. Contact Kedu directly for information.');
+      return;
+    }
+    setInquiryProperty(selected);
     setInquiryType(type);
     setInquiry({ name: '', phone: '', preferredTime: '', consent: false });
     setError('');
@@ -238,7 +283,7 @@ export default function KeduApartmentsExperience() {
     setNotice('WhatsApp opened with your message. Send it there to deliver your interest or callback request to Kedu.');
   }
 
-  const whatsappGeneral = encodeURIComponent('Hello Kedu, please confirm current room availability and booking terms for Kedu Apartments in Chala Town, Taveta Town or Half London.');
+  const whatsappGeneral = encodeURIComponent('Hello Kedu, please confirm current Kedu Apartments listings, availability, monthly rent and booking terms.');
 
   return <section className={styles.section} id="kedu-apartments" aria-labelledby="apartments-title">
     <div className={styles.wrap}>
@@ -251,12 +296,12 @@ export default function KeduApartmentsExperience() {
           <span className={styles.photoCount}>{activePhoto + 1} / {PHOTOS.length}</span>
         </div>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>KEDU APARTMENTS · CHALA TOWN</p>
+          <p className={styles.eyebrow}>KEDU APARTMENTS · {primaryListing?.propertyName?.toUpperCase() || 'ROOMS & BEDSITTERS'}</p>
           <h1 id="apartments-title">A simple room.<br /><em>A good place to land.</em></h1>
-          <p className={styles.heroIntro}>Single rooms and bedsitters in Chala Town, Taveta Town and Half London, with gated grounds, borehole water and solar-powered lights.</p>
-          <div className={styles.priceCard}><div><span>CHALA TOWN · MONTHLY RENT</span><strong>{formatKes(ROOM_RATE)}<small> / month</small></strong></div><span className={styles.priceIcon}><BedDouble size={20} /></span></div>
-          <p className={styles.priceNote}>Taveta Town bedsitters are KSh 4,500/month. Single rooms in Half London are KSh 1,200/month.</p>
-          <div className={styles.heroActions}><button type="button" className={styles.primaryButton} onClick={openBooking} disabled={!authChecked && !customer}>Book a room <ArrowRight size={17} /></button><button type="button" className={styles.secondaryButton} onClick={() => openInquiry('interest')}>Register interest</button></div>
+          <p className={styles.heroIntro}>Browse current room and bedsitter listings, monthly rents, availability, directions and amenities from Kedu’s property register.</p>
+          <div className={styles.priceCard}><div><span>{primaryListing?.propertyName?.toUpperCase() || 'MONTHLY RENT'}</span><strong>{primaryListing ? formatKes(roomRate) : 'Ask Kedu'}<small>{primaryListing ? ' / month' : ''}</small></strong></div><span className={styles.priceIcon}><BedDouble size={20} /></span></div>
+          <p className={styles.priceNote}>Monthly prices and room counts are managed in Kedu’s property register. Short-stay rates are not listed.</p>
+          <div className={styles.heroActions}><button type="button" className={styles.primaryButton} onClick={openBooking} disabled={(!authChecked && !customer) || !primaryListing}>Book a room <ArrowRight size={17} /></button><button type="button" className={styles.secondaryButton} onClick={() => openInquiry('interest')} disabled={!propertyListings.length}>Register interest</button></div>
           <div className={styles.loginHint}><CircleUserRound size={15} /><span>{customer ? `Signed in as ${customer.email}` : 'You’ll be asked to sign in only when you start a booking.'}</span>{customer && <button type="button" onClick={signOut}>Sign out</button>}</div>
         </div>
       </div>
@@ -269,21 +314,21 @@ export default function KeduApartmentsExperience() {
       </div>
 
       <section className={styles.listings} aria-labelledby="property-listings-title">
-        <div className={styles.listingsIntro}><p className={styles.eyebrow}>ROOMS &amp; BEDSITTERS</p><h2 id="property-listings-title">Find your place in Taveta.</h2><p>Monthly rents supplied by Kedu. Ask us to confirm the exact unit and availability.</p></div>
-        <div className={styles.listingGrid}>{PROPERTY_LISTINGS.map((listing) => <article className={styles.listingCard} key={listing.id}>
+        <div className={styles.listingsIntro}><p className={styles.eyebrow}>ROOMS &amp; BEDSITTERS</p><h2 id="property-listings-title">Find your place in Taveta.</h2><p>Monthly rents and availability shown here come from Kedu’s active property register.</p></div>
+          <div className={styles.listingGrid}>{propertyListings.map((listing) => <article className={styles.listingCard} key={listing.id}>
           <div className={styles.listingCardTop}><span>{listing.type}</span>{listing.count && <small>{listing.count}</small>}</div>
           <h3>{listing.title}</h3><p className={styles.listingLocation}><MapPin size={15} />{listing.location}</p>
           <div className={styles.listingPrice}><strong>{formatKes(listing.rate)}</strong><span>/ month</span></div>
           <p className={styles.listingDetail}>{listing.detail}</p>
           <div className={styles.listingActions}><button type="button" className={styles.linkButton} onClick={() => openInquiry('interest', listing.id)}>Register interest</button><button type="button" className={styles.linkButton} onClick={() => openInquiry('callback', listing.id)}>Request a callback</button></div>
         </article>)}</div>
-        <div className={styles.amenityNote}><strong>Included across the properties</strong><div>{PROPERTY_AMENITIES.map((amenity) => <span key={amenity}>{amenity}</span>)}</div></div>
+        {propertyListings.length ? <div className={styles.amenityNote}><strong>Property amenities</strong><div>{propertyAmenities.map((amenity) => <span key={amenity}>{amenity}</span>)}</div></div> : <p className={styles.listingDetail}>{listingsError ? 'The live property register could not be reached. No listing facts are being shown; contact Kedu to confirm current details.' : databaseListingsLoaded ? 'No active property listings are currently recorded. Contact Kedu for confirmed information.' : 'Loading current listings from Kedu’s property register…'}</p>}
       </section>
 
       <div className={styles.detailsGrid}>
         <div className={styles.aboutCard}><p className={styles.eyebrow}>THE ROOM</p><h2>Stay your way.</h2><p>Choose a day-by-day stay or rent by the month. Kedu will confirm the exact room, dates, final terms and payment instructions with you before the booking becomes real.</p>
-          <div className={styles.quickFacts}><span><MapPin size={16} /><b>Chala Town</b><small>Taveta, Taita Taveta</small></span><span><Home size={16} /><b>Single room</b><small>One guest per room</small></span><span><Clock3 size={16} /><b>Monthly rental</b><small>KSh 1,200/month</small></span></div>
-          <div className={styles.actionRow}><button type="button" className={styles.linkButton} onClick={() => openInquiry('interest')}><MessageCircle size={16} /> Register interest</button><button type="button" className={styles.linkButton} onClick={() => openInquiry('callback')}><Phone size={16} /> Request a callback</button></div>
+          <div className={styles.quickFacts}><span><MapPin size={16} /><b>{primaryListing?.propertyName || 'Kedu Apartments'}</b><small>{primaryListing?.location || 'Taita Taveta'}</small></span><span><Home size={16} /><b>{primaryListing?.type || 'Room'}</b><small>Monthly rental</small></span><span><Clock3 size={16} /><b>Monthly rent</b><small>{primaryListing ? `${formatKes(roomRate)}/month` : 'Contact Kedu'}</small></span></div>
+          <div className={styles.actionRow}><button type="button" className={styles.linkButton} onClick={() => openInquiry('interest')} disabled={!propertyListings.length}><MessageCircle size={16} /> Register interest</button><button type="button" className={styles.linkButton} onClick={() => openInquiry('callback')} disabled={!propertyListings.length}><Phone size={16} /> Request a callback</button></div>
         </div>
 
         <div className={styles.bookingCard}>
@@ -342,7 +387,7 @@ export default function KeduApartmentsExperience() {
       </>}
 
       {bookingStep === 'review' && <>
-        <div className={styles.summary}><strong>Single room · Chala Town</strong><span><MapPin size={14} /> Chala Town, Taveta</span><small>{stayType === 'nightly' ? 'Short stay' : 'Monthly rental'} · {period}</small><small>{formatKes(ROOM_RATE)} / {unit} × {quantity}</small><b>{formatKes(total)}</b></div>
+        <div className={styles.summary}><strong>{primaryListing?.title || 'Kedu Apartments room'}</strong><span><MapPin size={14} /> {primaryListing?.location || 'Taita Taveta'}</span><small>{stayType === 'nightly' ? 'Short stay' : 'Monthly rental'} · {period}</small><small>{formatKes(roomRate)} / {unit} × {quantity}</small><b>{total === null ? 'Ask Kedu' : formatKes(total)}</b></div>
         <div className={styles.warning}><ShieldCheck size={16} /><span>Availability and final terms still require Kedu’s confirmation. This action creates a browser-only demo request.</span></div>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <button type="button" className={styles.primaryButton} onClick={startBookingRequest}>Request booking confirmation <ArrowRight size={16} /></button>
@@ -356,7 +401,7 @@ export default function KeduApartmentsExperience() {
       </>}
 
       {bookingStep === 'confirmed' && booking && <>
-        <div className={styles.document}><div className={styles.documentHead}><span>KEDU APARTMENTS</span><b>BOOKING SLIP · DEMO</b></div><h3>Room booking</h3><div className={styles.docRow}><span>Reference</span><strong>{booking.reference}</strong></div><div className={styles.docRow}><span>Guest</span><strong>{booking.customer}</strong></div><div className={styles.docRow}><span>Stay</span><strong>{booking.period}</strong></div><div className={styles.docRow}><span>Location</span><strong>Chala Town</strong></div><div className={styles.docTotal}><span>Amount due · estimate</span><strong>{formatKes(booking.amount)}</strong></div><small className={styles.documentFoot}>Illustrative slip only · room and terms must be confirmed by Kedu.</small></div>
+        <div className={styles.document}><div className={styles.documentHead}><span>KEDU APARTMENTS</span><b>BOOKING SLIP · DEMO</b></div><h3>Room booking</h3><div className={styles.docRow}><span>Reference</span><strong>{booking.reference}</strong></div><div className={styles.docRow}><span>Guest</span><strong>{booking.customer}</strong></div><div className={styles.docRow}><span>Stay</span><strong>{booking.period}</strong></div><div className={styles.docRow}><span>Location</span><strong>{booking.location}</strong></div><div className={styles.docTotal}><span>Amount due · estimate</span><strong>{formatKes(booking.amount)}</strong></div><small className={styles.documentFoot}>Illustrative slip only · room and terms must be confirmed by Kedu.</small></div>
         <div className={styles.warning}><ShieldCheck size={16} /><span>This is a simulated confirmation, not a real reservation. Pay only through payment instructions verified directly with Kedu.</span></div>
         <button type="button" className={styles.printButton} onClick={() => window.print()}>Print booking slip</button>
         <button type="button" className={styles.primaryButton} onClick={() => setBookingStep('payment')}>Continue to payment step <ArrowRight size={16} /></button>

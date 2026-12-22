@@ -92,6 +92,10 @@ export default function KeduRidesExperience() {
   const [destination, setDestination] = useState('Voi');
   const [pickupNote, setPickupNote] = useState('');
   const [dropoffNote, setDropoffNote] = useState('');
+  const [riderName, setRiderName] = useState('');
+  const [riderPhone, setRiderPhone] = useState('');
+  const [riderEmail, setRiderEmail] = useState('');
+  const [requestConsent, setRequestConsent] = useState(false);
   const [mode, setMode] = useState('car');
   const [schedule, setSchedule] = useState('now');
   const [rideDate, setRideDate] = useState(() => dateOffset(1));
@@ -143,6 +147,7 @@ export default function KeduRidesExperience() {
       amount: sampleFare,
       fareUnit: selectedMode.unit,
       paymentMethod,
+      requestedFor: schedule === 'scheduled' ? `${rideDate}T${rideTime}:00+03:00` : null,
     };
   }
 
@@ -153,6 +158,10 @@ export default function KeduRidesExperience() {
     const quote = quoteSnapshot();
     if (!quote) {
       setError(modeSupported ? 'Add a demo pickup date and time to preview a scheduled journey.' : 'This sample ride type does not support the selected route. Choose another demo mode.');
+      return;
+    }
+    if (!riderName.trim() || !riderPhone.trim() || !requestConsent) {
+      setError('Enter your name, Kenyan mobile number, and consent before requesting a ride.');
       return;
     }
     setPendingTrip(quote);
@@ -209,31 +218,53 @@ export default function KeduRidesExperience() {
     setNotice('Signed out of the shared demo customer account.');
   }
 
+  async function persistRideRequest() {
+    const response = await fetch('/api/rides/requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requestMode: 'demo', customerName: riderName, customerPhone: riderPhone, customerEmail: riderEmail,
+        origin: activeTrip.origin, destination: activeTrip.destination, pickupNote: activeTrip.pickupNote,
+        dropoffNote: activeTrip.dropoffNote, rideMode: activeTrip.mode, passengers: activeTrip.passengers,
+        fareQuoteKes: activeTrip.amount, requestedFor: activeTrip.requestedFor, consent: requestConsent,
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.request?.request_reference) throw new Error(result.error || 'The ride request could not be saved.');
+    return result.request;
+  }
+
   async function completeDemoRide() {
     if (!activeTrip || !customer) return;
     setBusy(true);
     setError('');
-    await new Promise((resolve) => window.setTimeout(resolve, 450));
-    const receiptItem = {
-      ...activeTrip,
-      invoiceNumber: makeReference('KD-INV-DEMO'),
-      paymentMethod,
-      paymentReference: makeReference(paymentMethod === 'mpesa' ? 'SIM-MPESA' : 'SIM-CASH'),
-      completedAt: new Date().toLocaleString('en-KE'),
-      account: customer.email,
-      paymentStatus: paymentMethod === 'mpesa' ? 'Paid · simulation only' : 'Cash recorded · simulation only',
-      status: 'Demo journey complete · no actual trip or charge',
-    };
-    const updated = [receiptItem, ...history].slice(0, 4);
-    setHistory(updated);
-    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updated)); } catch { /* Receipt remains available in memory. */ }
-    setReceipt(receiptItem);
-    setTripOpen(false);
-    setActiveTrip(null);
-    setPendingTrip(null);
-    setPaymentStage('review');
-    setNotice('Demo journey and sample billing receipt created. No driver was contacted, no ride was dispatched, and no payment was made.');
-    setBusy(false);
+    try {
+      const request = await persistRideRequest();
+      const receiptItem = {
+        ...activeTrip,
+        requestReference: request.request_reference,
+        invoiceNumber: makeReference('KD-INV-DEMO'),
+        paymentMethod,
+        paymentReference: makeReference(paymentMethod === 'mpesa' ? 'SIM-MPESA' : 'SIM-CASH'),
+        completedAt: new Date().toLocaleString('en-KE'),
+        account: customer.email,
+        paymentStatus: paymentMethod === 'mpesa' ? 'Paid · simulation only' : 'Cash recorded · simulation only',
+        status: 'Request saved · demo only; no dispatch or charge',
+      };
+      const updated = [receiptItem, ...history].slice(0, 4);
+      setHistory(updated);
+      try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updated)); } catch { /* Receipt remains available in memory. */ }
+      setReceipt(receiptItem);
+      setTripOpen(false);
+      setActiveTrip(null);
+      setPendingTrip(null);
+      setPaymentStage('review');
+      setNotice(`Demo ride request ${request.request_reference} saved. No driver was contacted, no ride was dispatched, and no payment was made.`);
+    } catch (saveError) {
+      setError(saveError.message || 'The ride request could not be saved.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   const contactMessage = encodeURIComponent('Hello Kedu, I would like to discuss the Kedu Rides plan for Taita Taveta.');
@@ -281,6 +312,15 @@ export default function KeduRidesExperience() {
             <label className={styles.field}><span>Pickup landmark <small>optional in demo</small></span><input value={pickupNote} onChange={(event) => setPickupNote(event.target.value)} placeholder="e.g. nearby shop or meeting point" maxLength={70} /></label>
             <label className={styles.field}><span>Drop-off landmark <small>optional in demo</small></span><input value={dropoffNote} onChange={(event) => setDropoffNote(event.target.value)} placeholder="e.g. office, home or public place" maxLength={70} /></label>
           </div>
+          <div className={styles.riderDetails}>
+            <p className={styles.formSectionLabel}>Rider details <small>needed to save the request</small></p>
+            <div className={styles.landmarkGrid}>
+              <label className={styles.field}><span>Full name</span><input value={riderName} onChange={(event) => setRiderName(event.target.value)} placeholder="Your name" maxLength={120} autoComplete="name" /></label>
+              <label className={styles.field}><span>Kenyan mobile number</span><input value={riderPhone} onChange={(event) => setRiderPhone(event.target.value)} placeholder="0712 345 678" maxLength={20} inputMode="tel" autoComplete="tel" /></label>
+            </div>
+            <label className={styles.field}><span>Email <small>optional</small></span><input value={riderEmail} onChange={(event) => setRiderEmail(event.target.value)} placeholder="you@example.com" maxLength={254} type="email" autoComplete="email" /></label>
+            <label className={styles.consentField}><input type="checkbox" checked={requestConsent} onChange={(event) => setRequestConsent(event.target.checked)} /><span>I consent to Kedu saving this ride request so the team can review it. This prototype still will not dispatch a driver or take payment.</span></label>
+          </div>
           <fieldset className={styles.modeFieldset}><legend>Choose a demo ride type</legend><div className={styles.modeGrid}>{MODES.map((rideMode) => {
             const Icon = rideMode.icon;
             const fareExists = SAMPLE_FARES[isRegional ? 'regional' : 'local'][rideMode.id] != null;
@@ -298,7 +338,7 @@ export default function KeduRidesExperience() {
           {error && !loginOpen && !tripOpen && !receipt && <p className={styles.error} role="alert">{error}</p>}
           {notice && <p className={styles.notice} role="status"><CheckCircle2 size={15} />{notice}</p>}
           <button className={styles.primaryButton} type="submit" disabled={!authChecked || !modeSupported}>{!authChecked ? 'Checking demo account…' : customer ? 'Request a simulated ride' : 'Sign in to request a demo ride'} <ArrowRight size={16} /></button>
-          <p className={styles.formFootnote}>Sign-in is required to simulate a ride. No real name, phone, precise GPS location or payment PIN is requested.</p>
+          <p className={styles.formFootnote}>Sign-in is required to simulate a ride. Your request details are saved only after you approve the demo flow; no precise GPS location or payment PIN is requested.</p>
         </form>
       </section>
 
@@ -322,6 +362,6 @@ export default function KeduRidesExperience() {
 
     {tripOpen && activeTrip && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="trip-title"><button type="button" className={styles.closeButton} aria-label="Close simulated ride" onClick={() => { setTripOpen(false); setActiveTrip(null); setPaymentStage('review'); }}><X size={18} /></button><span className={styles.dialogIcon}><Navigation size={21} /></span><p className={styles.eyebrow}>SIMULATED DISPATCH · NO DRIVER CONTACTED</p><h3 id="trip-title">Demo ride assigned</h3><div className={styles.tripSummary}><strong>{activeTrip.origin} → {activeTrip.destination}</strong><span><Route size={14} /> {activeTrip.modeLabel} · {activeTrip.schedule}</span>{activeTrip.pickupNote && <small>Pickup note: {activeTrip.pickupNote}</small>}{activeTrip.dropoffNote && <small>Drop-off note: {activeTrip.dropoffNote}</small>}<b>{formatKes(activeTrip.amount)} · sample total</b></div><div className={styles.driverCard}><span className={styles.driverIcon}><Car size={20} /></span><div><strong>{activeTrip.driverName}</strong><small>{activeTrip.vehicleLabel}</small><small>{activeTrip.eta}</small></div><span className={styles.driverBadge}><CheckCircle2 size={14} /> DEMO</span></div>{paymentStage === 'review' ? <div className={styles.paymentChoice}><label className={styles.field}><span>Demo payment method</span><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option value="mpesa">M-PESA · simulation only</option><option value="cash">Cash · simulation only</option></select></label><p>No phone number, PIN, STK push, card or cash is collected. M-PESA mode opens a mock on-page prompt only.</p><button type="button" className={styles.primaryButton} onClick={() => paymentMethod === 'mpesa' ? setPaymentStage('prompt') : completeDemoRide()} disabled={busy}>{busy ? 'Recording demo…' : paymentMethod === 'mpesa' ? 'Continue to simulated M-PESA' : 'Record simulated cash collection'} <ArrowRight size={16} /></button></div> : <div className={styles.paymentPrompt}><p className={styles.eyebrow}>MOCK CHECKOUT · NO NETWORK REQUEST</p><h4>Simulated M-PESA prompt</h4><p>This screen stands in for a payment prompt. It does not contact Safaricom or any wallet, and no PIN or phone number is entered.</p><div className={styles.promptAmount}><small>Sample fare</small><strong>{formatKes(activeTrip.amount)}</strong><span>Invoice will be marked demo-only</span></div><button type="button" className={styles.primaryButton} onClick={completeDemoRide} disabled={busy}>{busy ? 'Recording sample receipt…' : 'Approve demo payment · no charge'} <ArrowRight size={16} /></button><button type="button" className={styles.secondaryButton} onClick={() => setPaymentStage('review')} disabled={busy}>Cancel prompt simulation</button></div>}{error && <p className={styles.error} role="alert">{error}</p>}<p className={styles.formFootnote}>No live trip, driver match, payment request, cash collection or charge occurs.</p></section></div>}
 
-    {receipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="receipt-title"><span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>SIMULATION COMPLETE · NO RIDE OR PAYMENT</p><h3 id="receipt-title">Demo billing receipt</h3><div className={styles.receiptRef}>{receipt.invoiceNumber}</div><div className={styles.receiptRows}><span>Journey<strong>{receipt.origin} → {receipt.destination}</strong></span><span>Ride reference<strong>{receipt.reference}</strong></span><span>Ride type<strong>{receipt.modeLabel}</strong></span><span>Sample total<strong>{formatKes(receipt.amount)}</strong></span><span>Payment status<strong>{receipt.paymentStatus}</strong></span><span>Sample payment reference<strong>{receipt.paymentReference}</strong></span></div><div className={styles.warning}><ShieldCheck size={16} /><span>This browser-only sample is not a tax invoice, ride confirmation, real driver assignment, M-PESA transaction, refund or Kedu payment.</span></div><button type="button" className={styles.primaryButton} onClick={() => setReceipt(null)}>Back to Kedu Rides <ArrowRight size={16} /></button></section></div>}
+      {receipt && <div className={styles.overlay} role="presentation"><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="receipt-title"><span className={styles.receiptIcon}><CheckCircle2 size={24} /></span><p className={styles.eyebrow}>REQUEST SAVED · NO RIDE OR PAYMENT</p><h3 id="receipt-title">Demo request receipt</h3><div className={styles.receiptRef}>{receipt.requestReference}</div><div className={styles.receiptRows}><span>Journey<strong>{receipt.origin} → {receipt.destination}</strong></span><span>Ride reference<strong>{receipt.reference}</strong></span><span>Ride type<strong>{receipt.modeLabel}</strong></span><span>Sample total<strong>{formatKes(receipt.amount)}</strong></span><span>Payment status<strong>{receipt.paymentStatus}</strong></span><span>Sample payment reference<strong>{receipt.paymentReference}</strong></span></div><div className={styles.warning}><ShieldCheck size={16} /><span>This is a saved prototype request, not a tax invoice, ride confirmation, real driver assignment, M-PESA transaction, refund or Kedu payment.</span></div><button type="button" className={styles.primaryButton} onClick={() => setReceipt(null)}>Back to Kedu Rides <ArrowRight size={16} /></button></section></div>}
   </section>;
 }

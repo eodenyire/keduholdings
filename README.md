@@ -95,6 +95,8 @@ The portfolio slug catalogue is defined in `src/components/KeduSite.jsx`. It inc
 | `/api/internal/communication/payment-worker` | Verify queued payment callbacks and process payment records |
 | `/api/internal/communication/activation-worker` | Request and record network activation through the configured bridge |
 | `/api/os/demo-login`, `/api/os/demo-session`, `/api/os/demo-logout` | Handle Kedu OS demonstration sessions |
+| `/api/rides/requests` | Validate and persist customer or demo ride requests |
+| `/api/rides/dispatch` | Protected dispatch queue and lifecycle state transitions; demo requests are rejected |
 
 ## How the code is organized
 
@@ -193,6 +195,16 @@ The full Kedu Connect configuration has additional requirements:
 | `KWETU_LIVE_SALES_ENABLED` | Explicit live-sales feature gate; keep `false` until readiness checks are complete |
 
 The publishable key is safe to send to the browser; the secret key stays server-only. `SUPABASE_JWKS_URL` is not currently consumed by this app's Supabase Auth client flow. Run `pnpm run verify:daraja:sandbox-oauth` only in an environment where the Daraja Sandbox credentials are injected securely; the verifier does not print or save the access token. An Express callback route template is available at `templates/daraja-express/stk-push-callback.mjs`. The list is a summary, not a substitute for the exact readiness checklist. See [KWETU_CONNECT_SETUP.md](./KWETU_CONNECT_SETUP.md) for migration order, worker operation, and launch requirements. `NEXT_DIST_DIR` can override the default Next.js build output directory. `KEDU_OS_DEMO_SECRET` can configure the demo-session signing secret; the demo is not production authentication.
+
+### Kedu Rides
+
+Kedu Rides uses the existing `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` server configuration. Apply `supabase/migrations/20261222120000_kedu_rides_foundation.sql` after reviewing it in the intended Supabase project. The public request endpoint uses the server-only service client and exposes no direct table access to anonymous users.
+
+| Variable | Purpose |
+| --- | --- |
+| `RIDE_DISPATCH_TOKEN` | Server-only bearer secret for the initial protected dispatch queue and state-transition endpoint |
+
+The current UI stores requests with `request_mode = demo`; the migration and dispatch endpoint explicitly prevent demo requests from entering dispatch. Driver matching, live availability, GPS, payment, notifications, and a staff dashboard are intentionally separate follow-up work.
 
 ## Supabase and enquiry flows
 

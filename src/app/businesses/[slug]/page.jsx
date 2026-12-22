@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { createPageMetadata } from '@/lib/siteMetadata';
 
 const catalogue = {
-  'kedu-apartments': ['Kedu Apartments | Taveta Rooms & Bedsitters', 'Kedu Apartments offers single rooms in Chala Town and Half London, plus nine bedsitters on Mshapa Road in Taveta Town. Monthly rents are KSh 1,200 for single rooms and KSh 4,500 for bedsitters.'],
+  'kedu-apartments': ['Kedu Apartments | Rooms & Bedsitters in Taita Taveta', 'Browse Kedu Apartments property listings, monthly rents, room counts, directions and amenities. Short-stay rates and current tenancy terms require confirmation.'],
   'kedu-properties': ['Kedu Properties', 'Learn about Kedu Properties and contact Kedu Holdings about property portfolio enquiries.'],
   'kedu-general-shop': ['Kedu General Shop demo storefront', 'Browse fictional groceries and household essentials, sample prices and a demo offer. Try sign-in-gated cart, delivery or collection, and no-charge checkout. No real orders or payments.'],
   'kedu-hardware': ['Kedu Hardware demo catalogue', 'Browse fictional cement, reinforcing bars, roofing and masonry samples with units, specifications, bulk tiers and sample stock. Try the sign-in-gated cart, local-only quote simulation and no-charge checkout.'],

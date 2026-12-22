@@ -53,6 +53,7 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState('inventory');
   const [inventoryEdit, setInventoryEdit] = useState(null);
+  const [propertyEdit, setPropertyEdit] = useState(null);
   const [newProperty, setNewProperty] = useState({ propertyName: '', directions: '', unitType: 'single_room', units: '0', monthlyRentKsh: '' });
   const [newBooking, setNewBooking] = useState({ inventoryId: '', customerName: '', customerPhone: '', customerEmail: '', months: '1' });
   const [newExpense, setNewExpense] = useState({ propertyId: '', category: 'staff_pay', payee: '', amountKsh: '', description: '', incurredOn: today() });
@@ -89,8 +90,10 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
       await sendAction(payload);
       setNotice(success);
       await refresh();
+      return true;
     } catch (mutationError) {
       setError(mutationError.message || 'The request could not be completed.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -174,8 +177,14 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
           data={data} propertiesById={propertiesById} inventory={activeInventory} busy={busy}
           newProperty={newProperty} setNewProperty={setNewProperty}
           inventoryEdit={inventoryEdit} setInventoryEdit={setInventoryEdit}
+          propertyEdit={propertyEdit} setPropertyEdit={setPropertyEdit}
           onRegister={() => mutate({ action: 'register_property', ...newProperty, units: Number(newProperty.units), monthlyRentKsh: Number(newProperty.monthlyRentKsh), sharedAmenities: ['Gated fence', 'Borehole', 'Solar-powered lights'] }, 'Property and starting room group added to the register.')}
           onUpdate={() => mutate({ action: 'update_inventory', ...inventoryEdit, totalUnits: Number(inventoryEdit.totalUnits), monthlyRentKsh: Number(inventoryEdit.monthlyRentKsh) }, 'Room count and monthly rent updated.')}
+          onUpdateProperty={async () => {
+            const sharedAmenities = propertyEdit.sharedAmenities.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+            const saved = await mutate({ action: 'update_property', propertyId: propertyEdit.propertyId, propertyName: propertyEdit.propertyName, directions: propertyEdit.directions, sharedAmenities }, 'Property listing details saved to the database.');
+            if (saved) setPropertyEdit(null);
+          }}
           onArchive={async (action, id, name) => { if (window.confirm(`Archive ${name}? It will be hidden from active inventory but its financial history will remain.`)) await mutate({ action, id }, `${name} archived; financial history retained.`); }}
           canManage={permissions.manageInventory}
         />}
@@ -206,7 +215,7 @@ function Metric({ label, value, hint }) {
   return <article className={styles.metricCard}><span className={styles.metricLabel}>{label}</span><strong className={styles.metricValue}>{value ?? '—'}</strong><p className={styles.metricHint}>{hint}</p></article>;
 }
 
-function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, setNewProperty, inventoryEdit, setInventoryEdit, onRegister, onUpdate, onArchive, canManage }) {
+function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, setNewProperty, inventoryEdit, setInventoryEdit, propertyEdit, setPropertyEdit, onRegister, onUpdate, onUpdateProperty, onArchive, canManage }) {
   return <div className={styles.twoColumns}>
     <section className={styles.panel}>
       <div className={styles.panelHeader}><div><h2>Property register</h2><p>Room quantities are grouped by type. Paid verification moves one room from available to occupied.</p></div></div>
@@ -222,6 +231,7 @@ function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, se
               <strong>{group.available_units} available · {group.occupied_units} occupied / {group.total_units}</strong>
             </div>)}
             {canManage && property.is_active && <div className={styles.formActions}>
+              <button className={styles.compactButton} type="button" onClick={() => setPropertyEdit({ propertyId: property.id, propertyName: property.property_name, directions: property.directions, sharedAmenities: (property.shared_amenities || []).join('\n') })}>Edit listing details</button>
               {groups.map((group) => <button key={group.id} className={styles.compactButton} type="button" onClick={() => setInventoryEdit({ inventoryId: group.id, totalUnits: String(group.total_units), monthlyRentKsh: String(group.monthly_rent_ksh) })}>Adjust {UNIT_LABELS[group.unit_type] || 'rooms'}</button>)}
               <button className={styles.dangerButton} type="button" onClick={() => onArchive('archive_property', property.id, property.property_name)}><Archive size={12} /> Archive</button>
             </div>}
@@ -229,6 +239,17 @@ function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, se
         })}
         {!data.properties.length && <div className={styles.emptyState}>No property records are available. Apply the database migration to seed the confirmed locations.</div>}
       </div>
+      {canManage && propertyEdit && <section className={styles.panel} style={{ marginTop: 15 }}>
+        <div className={styles.panelHeader}><div><h2>Edit property listing details</h2><p>Name, directions, and amenities are saved to the Supabase property register and appear on the public listing.</p></div><button className={styles.signOutButton} type="button" onClick={() => setPropertyEdit(null)}>Close</button></div>
+        <form onSubmit={(event) => { event.preventDefault(); onUpdateProperty(); }}>
+          <div className={styles.formGrid}>
+            <Field label="Property name"><input maxLength="120" required value={propertyEdit.propertyName} onChange={(event) => setPropertyEdit((current) => ({ ...current, propertyName: event.target.value }))} /></Field>
+            <Field label="Directions"><input maxLength="500" required value={propertyEdit.directions} onChange={(event) => setPropertyEdit((current) => ({ ...current, directions: event.target.value }))} /></Field>
+            <Field label="Amenities · one per line" full><textarea maxLength="1000" value={propertyEdit.sharedAmenities} onChange={(event) => setPropertyEdit((current) => ({ ...current, sharedAmenities: event.target.value }))} /></Field>
+          </div>
+          <div className={styles.formActions}><button className={styles.primaryButton} type="submit" disabled={busy}>Save listing details</button><button className={styles.secondaryButton} type="button" onClick={() => setPropertyEdit(null)}>Cancel</button></div>
+        </form>
+      </section>}
       {canManage && inventoryEdit && <section className={styles.panel} style={{ marginTop: 15 }}>
         <div className={styles.panelHeader}><div><h2>Adjust room count or rent</h2><p>Occupied rooms cannot be removed from the register.</p></div><button className={styles.signOutButton} type="button" onClick={() => setInventoryEdit(null)}>Close</button></div>
         <form onSubmit={(event) => { event.preventDefault(); onUpdate(); }}>

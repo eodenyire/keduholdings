@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { createPageMetadata } from '@/lib/siteMetadata';
 
 const catalogue = {
-  'kedu-apartments': ['Kedu Apartments rentals and stays', 'Browse Kedu Apartments owner-provided Taveta rental counts and rates, plus illustrative short-stay examples in Voi, Mombasa, Nairobi, Mwatate, Wundanyi and Taveta. Booking and M-PESA are simulated; no real reservation or charge.'],
+  'kedu-apartments': ['Kedu Apartments | Chala Town Rooms', 'Explore Kedu Apartments single rooms in Chala Town, Taveta. View illustrative room images, register interest, request a callback, or preview a booking journey for a nightly stay or monthly rental. Availability and final terms are confirmed by Kedu.'],
   'kedu-properties': ['Kedu Properties', 'Learn about Kedu Properties and contact Kedu Holdings about property portfolio enquiries.'],
   'kedu-general-shop': ['Kedu General Shop demo storefront', 'Browse fictional groceries and household essentials, sample prices and a demo offer. Try sign-in-gated cart, delivery or collection, and no-charge checkout. No real orders or payments.'],
   'kedu-hardware': ['Kedu Hardware demo catalogue', 'Browse fictional cement, reinforcing bars, roofing and masonry samples with units, specifications, bulk tiers and sample stock. Try the sign-in-gated cart, local-only quote simulation and no-charge checkout.'],

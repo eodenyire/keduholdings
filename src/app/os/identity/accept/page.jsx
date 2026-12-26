@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { getIdentityBrowserClient } from '@/lib/kedu-identity/browser';
 import styles from '../identity.module.css';
@@ -19,6 +20,7 @@ function AcceptInvitationClient() {
   const [secret, setSecret] = useState('');
   const [code, setCode] = useState('');
   const [needsMfa, setNeedsMfa] = useState(false);
+  const [googleRequired, setGoogleRequired] = useState(false);
   useEffect(() => {
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
     if (client) client.auth.getUser().then(({ data }) => setSignedIn(Boolean(data?.user)));
@@ -26,9 +28,10 @@ function AcceptInvitationClient() {
   async function google() {
     if (!client) return;
     setBusy(true);
+    if (googleRequired) await client.auth.signOut();
     const redirectTo = new URL(`/OS/identity/accept?token=${encodeURIComponent(token)}`, window.location.origin).toString();
     const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, scopes: 'openid email profile' } });
-    if (error) { setMessage('Sign-in could not be started. Please try again.'); setBusy(false); }
+    if (error) { setMessage('Google sign-in could not be started. Please try again.'); setBusy(false); }
   }
   async function setupMfa() {
     const { data: factors, error: factorError } = await client.auth.mfa.listFactors();
@@ -47,6 +50,7 @@ function AcceptInvitationClient() {
     const response = await fetch('/api/os/identity/v1/invitations/accept', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ token }) });
     const result = await response.json();
     if (response.ok) { setMessage('Invitation accepted. Your Kedu Identity access is now active.'); setNeedsMfa(false); return; }
+    if (result.error === 'verified_google_required') { setGoogleRequired(true); setMessage('To accept this invitation, use Google with the invited email address and complete its email verification.'); return; }
     if (result.error === 'mfa_required' && !needsMfa) { await setupMfa(); return; }
     if (result.error === 'mfa_required') { setMessage('Your security check is not complete. Enter a current authenticator code.'); return; }
     setMessage('We could not accept this invitation. Check the invited verified email, link validity, and that the invitation has not already been used or revoked.');
@@ -75,7 +79,7 @@ function AcceptInvitationClient() {
     } catch { setMessage('We could not verify your authenticator. Please try again.'); }
     setBusy(false);
   }
-  return <main className={styles.page}><meta name="referrer" content="no-referrer" /><header className={styles.topbar}><Link href="/os" className={styles.brand}><span className={styles.brandMark}>K</span><span>KEDU <b>OS</b></span></Link><span className={styles.environment}>KEDU IDENTITY</span></header><div className={styles.content}><Link href="/OS/identity" className={styles.back}>Back to Identity sign in</Link><section className={styles.acceptCard}><span className={styles.stateLabel}>KEDU IDENTITY · INVITATION</span><h1 className={styles.authTitle}>Accept your invitation</h1><p className={styles.authCopy}>{message}</p>{needsMfa ? <form className={styles.authForm} onSubmit={verifyAndAccept}>{qrCode && <img className={styles.qrCode} src={qrCode} alt="Authenticator setup QR code" />} {secret && <><p className={styles.authCopy}>If needed, enter this setup key in your authenticator app:</p><code className={styles.secretCode}>{secret}</code></>}<label htmlFor="invite-mfa-code">Authenticator code</label><input id="invite-mfa-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required minLength={6} maxLength={10} /><button className={styles.submitButton} type="submit" disabled={busy}>{busy ? 'Verifying…' : 'Verify and accept'}</button></form> : !signedIn ? <button className={styles.googleButton} type="button" disabled={busy || token.length !== 64} onClick={google}><span className={styles.googleMark}>G</span> Continue with Google</button> : <button className={styles.submitButton} type="button" disabled={busy || token.length !== 64} onClick={accept}>{busy ? 'Checking…' : 'Accept invitation'}</button>}<p className={styles.acceptHelp}>For your protection, the link only works for the invited email, expires after seven days, and cannot be reused.</p></section></div></main>;
+  return <main className={styles.page}><meta name="referrer" content="no-referrer" /><header className={styles.topbar}><Link href="/os" className={styles.brand}><span className={styles.brandMark}>K</span><span>KEDU <b>OS</b></span></Link><span className={styles.environment}>KEDU IDENTITY</span></header><div className={styles.content}><Link href="/OS/identity" className={styles.back}>Back to Identity sign in</Link><section className={styles.acceptCard}><span className={styles.stateLabel}>KEDU IDENTITY · INVITATION</span><h1 className={styles.authTitle}>Accept your invitation</h1><p className={styles.authCopy}>{message}</p>{needsMfa ? <form className={styles.authForm} onSubmit={verifyAndAccept}>{qrCode && <Image className={styles.qrCode} src={qrCode} alt="Authenticator setup QR code" width={164} height={164} unoptimized />} {secret && <><p className={styles.authCopy}>If needed, enter this setup key in your authenticator app:</p><code className={styles.secretCode}>{secret}</code></>}<label htmlFor="invite-mfa-code">Authenticator code</label><input id="invite-mfa-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required minLength={6} maxLength={10} /><button className={styles.submitButton} type="submit" disabled={busy}>{busy ? 'Verifying…' : 'Verify and accept'}</button></form> : googleRequired || !signedIn ? <button className={styles.googleButton} type="button" disabled={busy || token.length !== 64} onClick={google}><span className={styles.googleMark}>G</span> Continue with Google</button> : <button className={styles.submitButton} type="button" disabled={busy || token.length !== 64} onClick={accept}>{busy ? 'Checking…' : 'Accept invitation'}</button>}<p className={styles.acceptHelp}>For your protection, the link only works for the invited email, expires after seven days, and cannot be reused.</p></section></div></main>;
 }
 
 export default function AcceptInvitationPage() {

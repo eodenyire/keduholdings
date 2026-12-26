@@ -1,20 +1,22 @@
 export const FIRST_ADMIN_EMAIL = 'eodenyire@gmail.com';
 
+export function hasVerifiedGoogleEmail(user) {
+  if (!user || typeof user.email !== 'string' || !user.email_confirmed_at || !Array.isArray(user.identities)) return false;
+  const email = user.email.trim().toLowerCase();
+  return user.identities.some((identity) => (
+    identity?.provider === 'google'
+    && typeof identity.identity_data?.email === 'string'
+    && identity.identity_data.email.trim().toLowerCase() === email
+    && identity.identity_data.email_verified === true
+  ));
+}
+
 /**
  * Requires a confirmed Supabase account and a linked Google identity whose
  * provider-verified email is exactly the one authorized for initial bootstrap.
  */
 export function isEligibleFirstAdmin(user) {
-  if (!user || typeof user.email !== 'string' || !user.email_confirmed_at) return false;
-  if (user.email.trim().toLowerCase() !== FIRST_ADMIN_EMAIL) return false;
-  if (!Array.isArray(user.identities)) return false;
-
-  return user.identities.some((identity) => (
-    identity?.provider === 'google'
-    && typeof identity.identity_data?.email === 'string'
-    && identity.identity_data.email.trim().toLowerCase() === FIRST_ADMIN_EMAIL
-    && identity.identity_data.email_verified === true
-  ));
+  return Boolean(user?.email && user.email.trim().toLowerCase() === FIRST_ADMIN_EMAIL && hasVerifiedGoogleEmail(user));
 }
 
 export function firstAdminDisplayName(user) {

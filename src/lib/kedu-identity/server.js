@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
-import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
+import { firstAdminDisplayName, hasVerifiedGoogleEmail, isEligibleFirstAdmin } from './bootstrap.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
 const PUBLISHABLE_KEY_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY';
@@ -308,6 +308,7 @@ export async function acceptInvitationFromCurrentSession(token) {
   if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return { status: 'invalid' };
   const session = await currentVerifiedSession();
   if (session.status !== 'ok') return { status: session.status };
+  if (!hasVerifiedGoogleEmail(session.user)) return { status: 'provider_required' };
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const { data, error } = await session.admin.rpc('kedu_identity_accept_invitation', {
     p_token_hash: tokenHash, p_auth_user_id: session.user.id, p_email: session.user.email,

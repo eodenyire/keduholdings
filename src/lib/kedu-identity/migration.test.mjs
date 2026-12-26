@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const migration = readFileSync(new URL('../../../supabase/migrations/20261226092618_kedu_identity_foundation.sql', import.meta.url), 'utf8');
 const bootstrapMigration = readFileSync(new URL('../../../supabase/migrations/20261226093615_kedu_identity_first_admin_bootstrap.sql', import.meta.url), 'utf8');
 const aclHardeningMigration = readFileSync(new URL('../../../supabase/migrations/20261226093806_kedu_identity_bootstrap_state_acl_hardening.sql', import.meta.url), 'utf8');
-const invitationMigration = readFileSync(new URL('../../../supabase/migrations/20261226130700_kedu_identity_invitations.sql', import.meta.url), 'utf8');
+const invitationMigration = readFileSync(new URL('../../../supabase/migrations/20261226143421_kedu_identity_invitations.sql', import.meta.url), 'utf8');
 const tables = [
   'kedu_identity_tenants', 'kedu_identity_principals', 'kedu_identity_provider_identities',
   'kedu_identity_scopes', 'kedu_identity_memberships', 'kedu_identity_permissions',

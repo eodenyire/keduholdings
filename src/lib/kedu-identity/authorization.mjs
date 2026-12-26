@@ -18,8 +18,17 @@ function isWithinWindow(from, until, now, { requiredStart = false } = {}) {
 
 function scopeMatches(assignment, resource, tenantId) {
   if (!assignment || assignment.tenantId !== tenantId || assignment.scopeStatus !== ACTIVE) return false;
-  if (assignment.scopeType === 'tenant') return assignment.scopeId === tenantId;
   if (assignment.scopeType === resource.type && assignment.scopeId === resource.id) return true;
+  if (assignment.scopeType === 'tenant') {
+    const tenantRootScope = Array.isArray(resource.ancestors)
+      ? resource.ancestors.find((ancestor) => (
+        ancestor?.tenantId === tenantId
+        && ancestor?.status === ACTIVE
+        && ancestor?.type === 'tenant'
+      ))
+      : null;
+    return assignment.scopeId === tenantRootScope?.id;
+  }
   return Array.isArray(resource.ancestors)
     && resource.ancestors.some((ancestor) => (
       ancestor?.tenantId === tenantId

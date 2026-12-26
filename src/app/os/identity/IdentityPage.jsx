@@ -45,6 +45,14 @@ export default function KeduIdentityPage({ context }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context?.mode]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('oauth') === 'error') {
+      setNotice('Google sign-in could not be completed. Please try again.', true);
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+  }, []);
+
   function setNotice(text, error = false) {
     setMessage(text);
     setIsError(error);
@@ -80,6 +88,21 @@ export default function KeduIdentityPage({ context }) {
     if (error) return setNotice('We couldn’t sign you in. Check your details or contact your Kedu administrator.', true);
     setPassword('');
     await prepareMfa();
+  }
+
+  async function signInWithGoogle() {
+    if (!client) return;
+    setBusy(true);
+    setNotice('');
+    const redirectTo = new URL('/OS/identity/auth/callback', window.location.origin).toString();
+    const { error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, scopes: 'openid email profile' },
+    });
+    if (error) {
+      setBusy(false);
+      setNotice('Google sign-in is not available right now. Please try again or contact your Kedu administrator.', true);
+    }
   }
 
   async function beginEnrollment() {
@@ -123,6 +146,29 @@ export default function KeduIdentityPage({ context }) {
     setEnrollment(null);
     setStep('sign_in');
     router.refresh();
+  }
+
+  async function bootstrapFirstAdmin() {
+    setBusy(true);
+    setNotice('');
+    try {
+      const response = await fetch('/api/os/identity/v1/bootstrap', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+      if (response.ok) {
+        setBusy(false);
+        setNotice('First administrator access is ready.');
+        router.refresh();
+        return;
+      }
+    } catch {
+      // Keep bootstrap failures generic; no access is granted on a failed request.
+    }
+    setBusy(false);
+    setNotice('First administrator setup could not be completed. No access was granted.', true);
   }
 
   const unavailable = context?.mode === 'sign_in_unavailable' || !client;
@@ -172,6 +218,14 @@ export default function KeduIdentityPage({ context }) {
                 <p className={styles.authCopy}>Use the verification link sent with your Kedu invitation, then return here. Contact your Kedu administrator if you need a new invitation.</p>
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>
+            ) : context?.mode === 'bootstrap_available' ? (
+              <>
+                <span className={styles.stateLabel}>FIRST ADMINISTRATOR SETUP</span>
+                <h2 className={styles.authTitle}>Set up Kedu Identity</h2>
+                <p className={styles.authCopy}>Your verified Google account is eligible to create the first Kedu Identity administrator. This grants access only to Kedu Identity, not to any business application.</p>
+                <button type="button" className={styles.submitButton} disabled={busy} onClick={bootstrapFirstAdmin}>{busy ? 'Setting up…' : 'Create first administrator'}</button>
+                <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
+              </>
             ) : context?.mode === 'access_pending' ? (
               <>
                 <span className={styles.stateLabel}>ACCOUNT REVIEW</span>
@@ -218,7 +272,11 @@ export default function KeduIdentityPage({ context }) {
               <>
                 <span className={styles.stateLabel}>KEDU IDENTITY</span>
                 <h2 className={styles.authTitle}>Sign in</h2>
-                <p className={styles.authCopy}>Use the account provided by your Kedu administrator.</p>
+                <p className={styles.authCopy}>Sign in with Google or a Kedu-provided account. Organization access is checked securely on the server.</p>
+                <button type="button" className={styles.googleButton} disabled={busy || !client} onClick={signInWithGoogle}>
+                  <span className={styles.googleMark} aria-hidden="true">G</span> Continue with Google
+                </button>
+                <div className={styles.authDivider}><span>OR USE YOUR KEDU ACCOUNT</span></div>
                 <form className={styles.authForm} onSubmit={signIn}>
                   <label htmlFor="identity-email">Work email</label>
                   <input id="identity-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={320} />

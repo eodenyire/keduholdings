@@ -3,6 +3,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
 const PUBLISHABLE_KEY_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY';
@@ -88,7 +89,18 @@ export async function getIdentityRequestContext() {
       .eq('subject', user.id)
       .maybeSingle();
     if (providerError) return { mode: 'service_unavailable', authenticated: true, principal: null, memberships: [] };
-    if (!providerIdentity) return { mode: 'access_pending', authenticated: true, principal: null, memberships: [] };
+    if (!providerIdentity) {
+      const { data: bootstrapState, error: bootstrapStateError } = await admin
+        .from('kedu_identity_bootstrap_state')
+        .select('bootstrap_key')
+        .eq('bootstrap_key', 'first_admin')
+        .maybeSingle();
+      if (bootstrapStateError) return { mode: 'service_unavailable', authenticated: true, principal: null, memberships: [] };
+      if (!bootstrapState && isEligibleFirstAdmin(user)) {
+        return { mode: 'bootstrap_available', authenticated: true, principal: null, memberships: [] };
+      }
+      return { mode: 'access_pending', authenticated: true, principal: null, memberships: [] };
+    }
 
     const { data: principal, error: principalError } = await admin
       .from('kedu_identity_principals')
@@ -133,5 +145,52 @@ export async function getIdentityRequestContext() {
     };
   } catch {
     return unavailable();
+  }
+}
+
+/**
+ * Creates the first internal Identity administrator only after the current
+ * session has passed the same server-side email, Google, confirmation, and
+ * AAL2 checks as the page context. The database function is atomic and
+ * executable only with the server-held Supabase secret key.
+ */
+export async function bootstrapFirstAdminFromCurrentSession() {
+  const context = await getIdentityRequestContext();
+  if (context.mode === 'service_unavailable' || context.mode === 'sign_in_unavailable') return { status: 'unavailable' };
+  if (context.mode === 'sign_in') return { status: 'unauthenticated' };
+  if (context.mode === 'mfa_required') return { status: 'mfa_required' };
+  if (context.mode !== 'bootstrap_available') return { status: 'forbidden' };
+
+  const config = identityConfig();
+  if (!config) return { status: 'unavailable' };
+
+  try {
+    const authClient = await identityAuthClient(config);
+    const { data: { user }, error: userError } = await authClient.auth.getUser();
+    if (userError || !user) return { status: 'unauthenticated' };
+    if (!user.email_confirmed_at || !isEligibleFirstAdmin(user)) return { status: 'forbidden' };
+
+    const { data: assurance, error: assuranceError } = await authClient.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data: factorData, error: factorError } = await authClient.auth.mfa.listFactors();
+    if (assuranceError || factorError) return { status: 'unavailable' };
+    const verifiedFactors = [...(factorData?.totp ?? []), ...(factorData?.phone ?? [])]
+      .filter((factor) => factor.status === 'verified');
+    if (verifiedFactors.length === 0 || assurance?.currentLevel !== 'aal2') return { status: 'mfa_required' };
+
+    const admin = identityAdminClient(config);
+    if (!admin) return { status: 'unavailable' };
+    const { error: bootstrapError } = await admin.rpc('kedu_identity_bootstrap_first_admin', {
+      p_auth_user_id: user.id,
+      p_email: user.email.trim().toLowerCase(),
+      p_display_name: firstAdminDisplayName(user),
+      p_issuer: `${config.url}/auth/v1`,
+      p_provider_key: 'google',
+    });
+    if (bootstrapError?.code === '23505') return { status: 'not_available' };
+    if (bootstrapError?.code === '42501') return { status: 'forbidden' };
+    if (bootstrapError) return { status: 'unavailable' };
+    return { status: 'created' };
+  } catch {
+    return { status: 'unavailable' };
   }
 }

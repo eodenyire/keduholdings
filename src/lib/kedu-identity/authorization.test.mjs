@@ -3,32 +3,34 @@ import assert from 'node:assert/strict';
 import { authorizeIdentityAction } from './authorization.mjs';
 
 const now = '2026-12-26T12:00:00.000Z';
+const TENANT_ID = 'tenant-uuid-1';
+const TENANT_ROOT_SCOPE_ID = 'tenant-root-scope-uuid-1';
 const context = {
   principalId: 'person-1',
   principalStatus: 'active',
-  tenant: { id: 'kedu-holdings', status: 'active' },
+  tenant: { id: TENANT_ID, status: 'active' },
   action: 'identity.members.read',
   now,
   resource: {
-    tenantId: 'kedu-holdings',
+    tenantId: TENANT_ID,
     type: 'site',
     id: 'taveta-shop',
     status: 'active',
     ancestors: [
-      { type: 'business_unit', id: 'kedu-retail', tenantId: 'kedu-holdings', status: 'active' },
-      { type: 'tenant', id: 'kedu-holdings', tenantId: 'kedu-holdings', status: 'active' },
+      { type: 'business_unit', id: 'kedu-retail', tenantId: TENANT_ID, status: 'active' },
+      { type: 'tenant', id: TENANT_ROOT_SCOPE_ID, tenantId: TENANT_ID, status: 'active' },
     ],
   },
   memberships: [{
-    id: 'membership-1', principalId: 'person-1', tenantId: 'kedu-holdings', status: 'active',
+    id: 'membership-1', principalId: 'person-1', tenantId: TENANT_ID, status: 'active',
     validFrom: '2026-01-01T00:00:00.000Z', validUntil: null,
   }],
   roles: [{
-    id: 'role-1', tenantId: 'kedu-holdings', roleKey: 'site_admin', status: 'active',
+    id: 'role-1', tenantId: TENANT_ID, roleKey: 'site_admin', status: 'active',
     permissions: ['identity.members.read'],
   }],
   assignments: [{
-    id: 'assignment-1', tenantId: 'kedu-holdings', membershipId: 'membership-1',
+    id: 'assignment-1', tenantId: TENANT_ID, membershipId: 'membership-1',
     roleId: 'role-1', scopeId: 'taveta-shop', scopeType: 'site', scopeStatus: 'active',
     status: 'active', effectiveFrom: '2026-01-01T00:00:00.000Z', effectiveUntil: null,
   }],
@@ -46,10 +48,11 @@ test('allows a business-unit assignment only for a descendant site in the same t
   assert.equal(decision({ assignments: [{ ...assignment, scopeId: 'kedu-properties' }] }).allowed, false);
 });
 
-test('allows an active tenant-scoped assignment only within that tenant', () => {
-  const assignment = { ...context.assignments[0], scopeType: 'tenant', scopeId: 'kedu-holdings' };
+test('allows an active tenant-scoped assignment only at the distinct tenant root scope', () => {
+  const assignment = { ...context.assignments[0], scopeType: 'tenant', scopeId: TENANT_ROOT_SCOPE_ID };
   assert.equal(decision({ assignments: [assignment] }).allowed, true);
-  assert.equal(decision({ assignments: [{ ...assignment, scopeId: 'another-tenant' }] }).allowed, false);
+  assert.equal(decision({ assignments: [{ ...assignment, scopeId: TENANT_ID }] }).allowed, false);
+  assert.equal(decision({ assignments: [{ ...assignment, scopeId: 'another-root-scope' }] }).allowed, false);
 });
 
 test('denies a role without the requested permission or a role from another tenant', () => {

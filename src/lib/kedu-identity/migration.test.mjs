@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const migration = readFileSync(new URL('../../../supabase/migrations/20261226120000_kedu_identity_foundation.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../../supabase/migrations/20261226092618_kedu_identity_foundation.sql', import.meta.url), 'utf8');
+const bootstrapMigration = readFileSync(new URL('../../../supabase/migrations/20261226093615_kedu_identity_first_admin_bootstrap.sql', import.meta.url), 'utf8');
+const aclHardeningMigration = readFileSync(new URL('../../../supabase/migrations/20261226093806_kedu_identity_bootstrap_state_acl_hardening.sql', import.meta.url), 'utf8');
 const tables = [
   'kedu_identity_tenants', 'kedu_identity_principals', 'kedu_identity_provider_identities',
   'kedu_identity_scopes', 'kedu_identity_memberships', 'kedu_identity_permissions',
@@ -49,4 +51,32 @@ test('constrains role grants and invitation references to the same tenant', () =
 test('prevents audit events from referencing another tenant’s scope', () => {
   assert.match(migration, /constraint kedu_identity_audit_scope_requires_tenant check \(scope_id is null or tenant_id is not null\)/i);
   assert.match(migration, /foreign key \(tenant_id, scope_id\)[\s\S]+references public\.kedu_identity_scopes\(tenant_id, id\)/i);
+});
+
+test('restricts the one-time bootstrap state and function to the server role', () => {
+  assert.match(bootstrapMigration, /create table if not exists public\.kedu_identity_bootstrap_state/i);
+  assert.match(bootstrapMigration, /alter table public\.kedu_identity_bootstrap_state enable row level security/i);
+  assert.match(bootstrapMigration, /revoke all on table public\.kedu_identity_bootstrap_state from public, anon, authenticated/i);
+  assert.match(bootstrapMigration, /grant select on table public\.kedu_identity_bootstrap_state to service_role/i);
+  assert.match(bootstrapMigration, /security definer[\s\S]+set search_path = pg_catalog/i);
+  assert.match(bootstrapMigration, /grant execute on function public\.kedu_identity_bootstrap_first_admin[\s\S]+to service_role/i);
+  assert.doesNotMatch(bootstrapMigration, /grant [^;]+ to (anon|authenticated)\b/i);
+});
+
+test('removes inherited server-role write grants from bootstrap state and indexes its references', () => {
+  assert.match(aclHardeningMigration, /revoke all on table public\.kedu_identity_bootstrap_state from service_role/i);
+  assert.match(aclHardeningMigration, /grant select on table public\.kedu_identity_bootstrap_state to service_role/i);
+  assert.match(aclHardeningMigration, /kedu_identity_bootstrap_state_principal_idx/i);
+  assert.match(aclHardeningMigration, /kedu_identity_bootstrap_state_membership_idx/i);
+  assert.match(aclHardeningMigration, /kedu_identity_assignments_scope_idx/i);
+  assert.doesNotMatch(aclHardeningMigration, /grant [^;]+\b(insert|update|delete)\b[^;]*kedu_identity_bootstrap_state/i);
+});
+
+test('makes the bootstrap atomic, exact-email, Google-only, scoped, and auditable', () => {
+  assert.match(bootstrapMigration, /pg_advisory_xact_lock/i);
+  assert.match(bootstrapMigration, /eodenyire@gmail\.com/i);
+  assert.match(bootstrapMigration, /p_provider_key\s+is distinct from\s+'google'/i);
+  assert.match(bootstrapMigration, /kedu_identity_scopes\s*\([^)]*scope_type[^)]*\)[\s\S]+values\s*\(v_tenant_id,\s*null,\s*'tenant'/i);
+  assert.match(bootstrapMigration, /identity\.bootstrap\.completed/i);
+  assert.match(bootstrapMigration, /kedu_identity_role_assignments/i);
 });

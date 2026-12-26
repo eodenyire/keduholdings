@@ -114,9 +114,13 @@
 .authForm label { margin-top: 5px; color: #536574; font-size: 11px; font-weight: 700; }
 .authForm input { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid #d5dde2; border-radius: 0; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
 .authForm input:focus { outline: 2px solid #aa8950; outline-offset: 1px; }
-.submitButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; margin-top: 8px; padding: 10px 14px; border: 1px solid var(--navy); background: var(--navy); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
-.submitButton:disabled, .secondaryButton:disabled { opacity: .6; cursor: wait; }
+.submitButton, .secondaryButton, .googleButton { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; margin-top: 8px; padding: 10px 14px; border: 1px solid var(--navy); background: var(--navy); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.submitButton:disabled, .secondaryButton:disabled, .googleButton:disabled { opacity: .6; cursor: wait; }
 .secondaryButton { background: #fff; color: var(--navy); }
+.googleButton { width: 100%; gap: 10px; border-color: #cbd4da; background: #fff; color: var(--navy); }
+.googleMark { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 800; color: #4285f4; }
+.authDivider { display: flex; align-items: center; gap: 10px; margin: 17px 0 5px; color: #8b979f; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+.authDivider::before, .authDivider::after { height: 1px; flex: 1; background: var(--line); content: ''; }
 .textButton { display: block; margin: 12px auto 0; padding: 6px; border: 0; background: transparent; color: #536c7d; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .statusMessage, .errorMessage { margin: 13px 0 0; padding: 10px; background: #f1f6f2; color: #355d42; font-size: 11px; line-height: 1.6; }
 .errorMessage { background: #fcf2f0; color: #873c31; }

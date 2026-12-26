@@ -1,8 +1,8 @@
 # Kedu Identity architecture
 
-**Status:** Initial Supabase Auth integration foundation; not production-ready
+**Status:** Free pilot foundation with Google sign-in and first-admin bootstrap code; not production-ready or yet usable end to end
 **Platform route:** `/OS/identity`
-**API namespace:** `/api/os/identity`
+**API namespace:** `/api/os/identity/v1`
 
 ## Placement in Kedu OS
 
@@ -16,7 +16,7 @@ The same application origin does not make every route trusted. Public pages rema
 Browser
   -> Kedu OS route and API
   -> Identity authentication adapter
-          -> dedicated Supabase Auth project (selected; not yet provisioned)
+          -> dedicated Supabase Auth pilot project (separate from shared Kedu Holdings data)
       -> Identity policy service
           -> tenant, membership, role, permission and scope data
       -> append-only audit writer
@@ -55,29 +55,46 @@ Each protected server operation follows this sequence:
 6. Apply the same tenant and scope to database reads and writes. Fail closed if ancestry, role, policy, or provider data is incomplete.
 7. Write an audit event for sensitive access and every administrative mutation, including actor, tenant, action, target, scope, reason, time, and correlation ID.
 
-A deny response must not reveal whether another tenant, user, role, or resource exists. UI controls are not security controls. A permission change cannot take effect based only on stale browser claims.
+A deny response must not reveal whether another tenant, user, role, or resource exists. UI controls are not security controls. A permission change cannot take effect based only on stale browser claims. The policy evaluator distinguishes the tenant UUID from its root-scope node UUID.
 
 ## Provider and protocol boundary
 
-The owner selected Supabase Auth. The current adapter uses Supabase Auth session validation, password sign-in, TOTP MFA enrollment/challenge UX, and an Identity-only project configuration namespace. The provider adapter must not leak provider-specific claims into business modules without normalization. A broader capability benchmark remains product roadmap work; it does not change the current provider decision.
+Supabase Auth is the selected initial provider. The Identity UI supports password sign-in for existing Identity accounts, Google OAuth sign-in through a fixed same-origin callback, and TOTP MFA enrollment/challenge. First-admin eligibility is restricted to a confirmed Supabase account whose linked Google identity independently reports the exact authorized email `eodenyire@gmail.com` as verified. The server also requires AAL2 before bootstrapping.
 
-Supabase Auth is the selected initial provider. The recommended operational boundary is a dedicated Supabase project for Kedu Identity, separate from Kedu Rides, with separate Auth users, data, keys, migrations, backup/restore and operations. The project has not been provisioned or approved for paid use. Kedu Technologies will continue benchmarking relevant identity products and standards for roadmap capabilities, security, tenant isolation, Kenya/Africa availability, data location, MFA, delegated administration, audit, enterprise SSO, SCIM, APIs, support, cost, and customer portability.
+The recommended operational boundary is a dedicated Supabase project for Kedu Identity, separate from Kedu Rides, with separate Auth users, data, keys, migrations, backup/restore and operations. The Free pilot project **Kedu Identity Pilot** is provisioned in `ap-south-1`; its foundation schema, one-time bootstrap function, and bootstrap-state ACL hardening have been applied. No first-admin user, tenant, membership, role assignment, or audit record has been created. Google provider credentials and application environment variables are not yet configured.
 
-SAML 2.0 federation, SCIM provisioning, passkeys, service/workload identities, user-managed tenant domains, and customer application self-service are planned capabilities. Their availability depends on provider choice, testing, support, and approved commercial packaging.
+Kedu Technologies will continue benchmarking relevant identity products and standards for roadmap capabilities, security, tenant isolation, Kenya/Africa availability, data location, MFA, delegated administration, audit, enterprise SSO, SCIM, APIs, support, cost, and customer portability. SAML 2.0 federation, SCIM provisioning, passkeys, service/workload identities, user-managed tenant domains, and customer application self-service remain planned capabilities whose availability depends on provider choice, testing, support, and approved commercial packaging.
 
 ## Data access and database controls
 
 All Identity data access is server-side through a dedicated data-access layer. It performs input validation, authentication, authorization, tenant filtering, and DTO minimization. Browser code must not query Identity tables directly.
 
-Identity tables must have default-deny grants, row-level security where supported, referential constraints, uniqueness for provider subjects within issuer, tenant-scoped indexes, and migration tests. If a privileged server key bypasses database row-level security, every operation must still pass through the Identity policy service. Such a key is confined to server-only code and is never the default authorization mechanism.
+Identity tables have default-deny browser grants, row-level security, referential constraints, uniqueness for provider subjects within issuer, tenant-scoped indexes, and migration tests. No policies are defined yet: with no browser grants and no policies, the tables remain default-deny while access contracts are still being built. The bootstrap-state table is readable by the server role only; direct server-role writes are revoked and all state creation goes through the atomic, security-definer bootstrap function. The server secret key remains server-only.
 
-The Identity store must not be coupled to unrelated public website, Kedu Rides, or Kwetu Connect data. Use the dedicated Identity Supabase project rather than the Rides project; project creation, plan/region approval, environment configuration, and migration application remain pending. See `docs/identity/IDENTITY-ENVIRONMENT.md`. No production project is provisioned by this change.
+The Identity store is not coupled to unrelated public website, Kedu Rides, or Kwetu Connect data. The pilot is a separate Supabase project; the shared Kedu Holdings Supabase project and production Vercel configuration have not been changed. The Free project is for staging/pilot only, not production.
+
+## Pilot configuration checklist
+
+End-to-end OAuth remains blocked until an owner-configured Google Cloud Web OAuth client and pilot-only app settings are available:
+
+1. Create or select a Google Web OAuth client. Its authorized redirect URI in Google Cloud must be `https://ykelnvkbdsmmtqlppxex.supabase.co/auth/v1/callback`.
+2. Configure the Google provider in the **pilot** Supabase Auth settings with that client ID and secret. The Gmail/Workspace connector is not a Google OAuth client and does not supply these credentials.
+3. In the pilot Supabase Auth URL configuration, allow the exact pilot/preview application URL ending in `/OS/identity/auth/callback`. The app callback is distinct from Google's Supabase callback above; do not add the production origin as part of this pilot setup.
+4. Set `NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL`, `NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY`, and the server-only `KEDU_IDENTITY_SUPABASE_SECRET_KEY` only in the approved pilot/preview environment. Do not put the secret key in a `NEXT_PUBLIC_` variable or the browser bundle.
+5. Sign in with the authorized Google account, enroll and verify TOTP, then run the first-admin bootstrap once. The database function independently enforces the exact email/provider key, serializes concurrent attempts, creates only the Kedu Holdings Identity tenant/root-scope membership and Identity-scoped administrator role, records an append-only audit event, and writes the one-time state row.
+6. Before allowing any other sign-ups, disable open sign-up in the pilot or implement and test an invitation-gated provisioning path. The bootstrap endpoint does not grant membership to other Google accounts.
 
 ## API shape
 
-The initial versioned API namespace is `/api/os/identity/v1`. Proposed resources:
+The initial versioned API namespace is `/api/os/identity/v1`.
+
+Implemented endpoints:
 
 - `GET /me` — current principal, active tenant memberships, and minimal profile.
+- `POST /bootstrap` — same-origin, session/MFA-verified, one-time initial administrator creation.
+
+Planned resources:
+
 - `GET /tenants` — tenants the actor may administer or access.
 - `GET /tenants/{tenantId}/members` — scoped directory search.
 - `POST /tenants/{tenantId}/invitations` — create a narrowly scoped, expiring invitation.
@@ -87,7 +104,11 @@ The initial versioned API namespace is `/api/os/identity/v1`. Proposed resources
 - `GET /tenants/{tenantId}/audit-events` — restricted, paginated, exportable audit history.
 - `GET /health/identity` — non-secret readiness, provider reachability state, and migration version; no account enumeration.
 
-All mutating requests require CSRF/origin protection appropriate to the session model, bounded bodies, schema validation, rate limits, idempotency where retries may duplicate side effects, and structured audit records. API design is provisional until provider and operator requirements are approved.
+Mutating requests require CSRF/origin protection appropriate to the session model, bounded bodies, schema validation, rate limits, idempotency where retries may duplicate side effects, and structured audit records. API design remains provisional until provider and operator requirements are approved.
+
+## Live Kedu app integration boundaries
+
+The completed read-only audit found different current account models. Kedu Apartments and Kedu Properties have real staff authorization; Kedu Rides has Supabase Auth accounts whose UUIDs are referenced by operational records; Kedu Fashion and Kedu Farms currently have public/demo-only account experiences rather than real staff/customer account backends. No live app was modified. Preserve existing IDs, records, booking/payment/ride/property data, and sign-in flows during any future integration. Migrate one service at a time through explicit, tested contracts; do not assign the Identity administrator role in any business application.
 
 ## Operational requirements
 
@@ -103,12 +124,14 @@ All mutating requests require CSRF/origin protection appropriate to the session 
 
 1. **Design and benchmark:** settle the product feature set, threat model, provider, data boundary, environment model, and owner/admin bootstrap method.
 2. **Platform foundation:** implement tenant/principal/provider-subject/membership/scope/role/permission/assignment/audit schema and fail-closed policy tests.
-3. **Internal staff vertical slice:** configure the provider, invite one internal administrator, assign one site-scoped role, verify allow and deny cases, suspend the account, and prove access revocation.
-4. **Operations and security:** add audit review, session/revocation controls, monitoring, backup, restore, rate limits, security review, and incident procedures.
-5. **Kedu service integrations:** migrate one internal Kedu OS service at a time to Identity using scoped claims and versioned authorization contracts. Migrate Kedu Rides only after compatibility and data ownership review.
+3. **Internal staff vertical slice:** configure pilot Google OAuth, bootstrap the one verified first administrator, enroll TOTP, and test allow/deny, effective scope, revocation, and audit behavior.
+4. **Operations and security:** add audit review, session/revocation controls, monitoring, backups, restore, rate limits, security review, and incident procedures.
+5. **Kedu service integrations:** migrate one internal Kedu OS service at a time to Identity using scoped contracts. Migrate Kedu Rides only after compatibility and data-ownership review.
 6. **External tenant pilot:** onboard one approved external organization in a non-production pilot; test isolation, SSO, delegated administration, export/deletion, and support.
-7. **Commercial release:** publish approved plans, terms, limits, support and subscription controls. Keep paid activation off until billing and support operate end to end.
+7. **Commercial release:** publish approved plans, terms, limits, support, and subscription controls. Keep paid activation off until billing and support operate end to end.
 
 ## Current implementation boundary
 
-The canonical `/OS/identity` route renders an invite-only branded sign-in; lowercase `/os/identity` redirects to it. Identity-specific browser/server Auth clients provide password sign-in, TOTP enrollment/challenge UX, server-validated Supabase sessions, MFA assurance checks, and default-deny lookup of provider subject, active principal, valid membership, and active tenant. The versioned `GET /api/os/identity/v1/me` endpoint returns only the current authorized principal and active memberships, uses generic deny responses, and disables caching. The pure authorization evaluator now follows the schema's separate membership, role, assignment, scope, and effective-time fields; it has positive and negative unit coverage but is not yet wired to administrative mutations. The provider-neutral schema defines tenant, principal, provider-subject, scope, membership, role, assignment, invitation, and append-only audit records, with RLS enabled and no browser grants. The SQL has not been applied or validated against PostgreSQL; no Identity project, environment values, tenant bootstrap, invitation/admin lifecycle, audit writer/reviewer, or live account exists. This remains an implementation foundation, not a production-ready operational service.
+The canonical `/OS/identity` route and lowercase redirect remain inside Kedu OS. The sign-in UI supports Google OAuth, password sign-in, and TOTP; the fixed callback exchanges the Supabase PKCE code into server cookies. `GET /api/os/identity/v1/me` returns a minimal server-validated Identity context. The bootstrap endpoint revalidates the session, confirmed email, linked verified Google identity, and AAL2, then invokes a database function callable only through the service role. That function is concurrency-safe and one-time, creates only a Kedu Holdings Identity root-scope administrator, and writes an append-only audit event. The authorization evaluator and its tests now use the distinct tenant root-scope ID.
+
+The pilot database has the three applied migrations corresponding to the local files `20261226092618_kedu_identity_foundation.sql`, `20261226093615_kedu_identity_first_admin_bootstrap.sql`, and `20261226093806_kedu_identity_bootstrap_state_acl_hardening.sql`. All 12 Identity tables have RLS enabled, no `PUBLIC`, `anon`, or `authenticated` table privileges were found, and the bootstrap-state table is read-only to `service_role`. The Supabase advisor currently reports only informational default-deny RLS and unused-index notices; the remaining indexes are not yet exercised by pilot traffic. No Google OAuth client, pilot Vercel environment variables, Identity user/tenant records, production deployment, or five-business integration has been created. End-to-end pilot sign-in awaits the owner-configured OAuth and pilot-only environment values. This is a tested pilot foundation, not a production-ready operational service.

@@ -6,6 +6,7 @@ const migration = readFileSync(new URL('../../../supabase/migrations/20261226092
 const bootstrapMigration = readFileSync(new URL('../../../supabase/migrations/20261226093615_kedu_identity_first_admin_bootstrap.sql', import.meta.url), 'utf8');
 const aclHardeningMigration = readFileSync(new URL('../../../supabase/migrations/20261226093806_kedu_identity_bootstrap_state_acl_hardening.sql', import.meta.url), 'utf8');
 const invitationMigration = readFileSync(new URL('../../../supabase/migrations/20261226143421_kedu_identity_invitations.sql', import.meta.url), 'utf8');
+const authMethodsMigration = readFileSync(new URL('../../../supabase/migrations/20261226202018_kedu_identity_auth_methods.sql', import.meta.url), 'utf8');
 const tables = [
   'kedu_identity_tenants', 'kedu_identity_principals', 'kedu_identity_provider_identities',
   'kedu_identity_scopes', 'kedu_identity_memberships', 'kedu_identity_permissions',
@@ -73,13 +74,17 @@ test('removes inherited server-role write grants from bootstrap state and indexe
   assert.doesNotMatch(aclHardeningMigration, /grant [^;]+\b(insert|update|delete)\b[^;]*kedu_identity_bootstrap_state/i);
 });
 
-test('makes the bootstrap atomic, exact-email, Google-only, scoped, and auditable', () => {
+test('makes the bootstrap atomic, exact-email, provider-neutral, scoped, and auditable', () => {
   assert.match(bootstrapMigration, /pg_advisory_xact_lock/i);
   assert.match(bootstrapMigration, /eodenyire@gmail\.com/i);
   assert.match(bootstrapMigration, /p_provider_key\s+is distinct from\s+'google'/i);
   assert.match(bootstrapMigration, /kedu_identity_scopes\s*\([^)]*scope_type[^)]*\)[\s\S]+values\s*\(v_tenant_id,\s*null,\s*'tenant'/i);
   assert.match(bootstrapMigration, /identity\.bootstrap\.completed/i);
   assert.match(bootstrapMigration, /kedu_identity_role_assignments/i);
+  assert.match(authMethodsMigration, /kedu_identity_bootstrap_first_admin\(uuid,text,text,text,text\)/i);
+  assert.match(authMethodsMigration, /kedu_identity_accept_invitation\(text,uuid,text,text,text\)/i);
+  assert.match(authMethodsMigration, /replace\(v_definition, '''google''', '''supabase_auth'''\)/i);
+  assert.match(authMethodsMigration, /pg_get_functiondef/i);
 });
 
 test('invitation lifecycle is atomic, server-only, email-bound, expiring, and auditable', () => {

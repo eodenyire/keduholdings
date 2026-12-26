@@ -1,52 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIRST_ADMIN_EMAIL, firstAdminDisplayName, hasVerifiedGoogleEmail, isEligibleFirstAdmin } from './bootstrap.mjs';
+import { FIRST_ADMIN_EMAIL, firstAdminDisplayName, hasConfirmedAccountEmail, isEligibleFirstAdmin } from './bootstrap.mjs';
 
 const validUser = {
   id: 'auth-user-uuid',
   email: FIRST_ADMIN_EMAIL,
   email_confirmed_at: '2026-12-26T12:00:00.000Z',
-  identities: [{
-    provider: 'google',
-    identity_data: { email: FIRST_ADMIN_EMAIL, email_verified: true },
-  }],
+  app_metadata: { provider: 'email' },
 };
 
-test('accepts only the confirmed first-admin email backed by a verified Google identity', () => {
+test('allows the exact first-admin email after Supabase confirms ownership, regardless of auth provider', () => {
   assert.equal(isEligibleFirstAdmin(validUser), true);
-  assert.equal(isEligibleFirstAdmin({
-    ...validUser,
-    email: 'EODENYIRE@GMAIL.COM',
-    identities: [{ provider: 'google', identity_data: { email: 'EODENYIRE@GMAIL.COM', email_verified: true } }],
-  }), true);
+  assert.equal(isEligibleFirstAdmin({ ...validUser, email: 'EODENYIRE@GMAIL.COM', app_metadata: { provider: 'google' } }), true);
+  assert.equal(isEligibleFirstAdmin({ ...validUser, identities: [{ provider: 'email' }] }), true);
+  assert.equal(isEligibleFirstAdmin({ ...validUser, identities: [{ provider: 'google' }] }), true);
 });
 
-test('denies wrong, unconfirmed, non-Google, or provider-unverified identities', () => {
+test('denies other addresses, malformed users, and unconfirmed accounts', () => {
   assert.equal(isEligibleFirstAdmin(null), false);
   assert.equal(isEligibleFirstAdmin({ ...validUser, email: 'other@example.com' }), false);
   assert.equal(isEligibleFirstAdmin({ ...validUser, email_confirmed_at: null }), false);
-  assert.equal(isEligibleFirstAdmin({ ...validUser, identities: [] }), false);
-  assert.equal(isEligibleFirstAdmin({
-    ...validUser,
-    identities: [{ provider: 'google', identity_data: { email: FIRST_ADMIN_EMAIL, email_verified: false } }],
-  }), false);
-  assert.equal(isEligibleFirstAdmin({
-    ...validUser,
-    identities: [{ provider: 'email', identity_data: { email: FIRST_ADMIN_EMAIL, email_verified: true } }],
-  }), false);
-  assert.equal(isEligibleFirstAdmin({
-    ...validUser,
-    identities: [{ provider: 'google', identity_data: { email: 'other@example.com', email_verified: true } }],
-  }), false);
+  assert.equal(isEligibleFirstAdmin({ ...validUser, email: '   ' }), false);
+  assert.equal(isEligibleFirstAdmin({ email: FIRST_ADMIN_EMAIL, email_confirmed_at: '2026-12-26T12:00:00.000Z' }), true);
 });
 
-test('invitation acceptance requires a provider-verified Google email matching the confirmed Supabase account', () => {
-  assert.equal(hasVerifiedGoogleEmail(validUser), true);
-  assert.equal(hasVerifiedGoogleEmail({ ...validUser, identities: [] }), false);
-  assert.equal(hasVerifiedGoogleEmail({ ...validUser, identities: [{ provider: 'email', identity_data: { email: FIRST_ADMIN_EMAIL, email_verified: true } }] }), false);
-  assert.equal(hasVerifiedGoogleEmail({ ...validUser, identities: [{ provider: 'google', identity_data: { email: 'other@example.com', email_verified: true } }] }), false);
-  assert.equal(hasVerifiedGoogleEmail({ ...validUser, identities: [{ provider: 'google', identity_data: { email: FIRST_ADMIN_EMAIL, email_verified: false } }] }), false);
-  assert.equal(hasVerifiedGoogleEmail({ ...validUser, email_confirmed_at: null }), false);
+test('requires an email address and Supabase confirmation before the account email is trusted', () => {
+  assert.equal(hasConfirmedAccountEmail(validUser), true);
+  assert.equal(hasConfirmedAccountEmail({ ...validUser, email_confirmed_at: null }), false);
+  assert.equal(hasConfirmedAccountEmail({ ...validUser, email: '' }), false);
+  assert.equal(hasConfirmedAccountEmail({ email: FIRST_ADMIN_EMAIL }), false);
 });
 
 test('sanitizes provider display names and uses a safe fallback', () => {

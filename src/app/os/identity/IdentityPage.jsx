@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -32,6 +32,8 @@ export default function KeduIdentityPage({ context }) {
   const client = getIdentityBrowserClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [formMode, setFormMode] = useState('sign_in');
   const [code, setCode] = useState('');
   const [step, setStep] = useState(context?.mode === 'mfa_required' ? 'checking' : 'sign_in');
   const [factor, setFactor] = useState(null);
@@ -39,6 +41,7 @@ export default function KeduIdentityPage({ context }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
+  const bootstrapAttempted = useRef(false);
 
   useEffect(() => {
     if (context?.mode === 'mfa_required' && client) void prepareMfa();
@@ -89,6 +92,26 @@ export default function KeduIdentityPage({ context }) {
     if (error) return setNotice('We couldn’t sign you in. Check your details or contact your Kedu administrator.', true);
     setPassword('');
     await prepareMfa();
+  }
+
+  async function signUp(event) {
+    event.preventDefault();
+    if (!client) return;
+    if (password.length < 12) return setNotice('Choose a password of at least 12 characters.', true);
+    setBusy(true);
+    setNotice('');
+    const emailRedirectTo = new URL('/OS/identity/auth/callback', window.location.origin).toString();
+    const { data, error } = await client.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo, data: { full_name: fullName.trim() } },
+    });
+    if (data?.session) await client.auth.signOut();
+    setBusy(false);
+    setPassword('');
+    if (error) return setNotice('We could not start account creation. Check the details and try again.', true);
+    setFormMode('sign_in');
+    setNotice('Check your email for a confirmation link. Confirm your address, then return here to sign in and set up MFA.', false);
   }
 
   async function signInWithGoogle() {
@@ -172,6 +195,14 @@ export default function KeduIdentityPage({ context }) {
     setNotice('First administrator setup could not be completed. No access was granted.', true);
   }
 
+  useEffect(() => {
+    if (context?.mode !== 'bootstrap_available' || bootstrapAttempted.current) return;
+    bootstrapAttempted.current = true;
+    void bootstrapFirstAdmin();
+    // The ref makes the one-time client request idempotent across rerenders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [context?.mode]);
+
   const unavailable = context?.mode === 'sign_in_unavailable' || !client;
   const authorized = context?.mode === 'authorized' && context?.principal;
 
@@ -217,15 +248,15 @@ export default function KeduIdentityPage({ context }) {
               <>
                 <span className={styles.stateLabel}>EMAIL VERIFICATION</span>
                 <h2 className={styles.authTitle}>Verify your work email</h2>
-                <p className={styles.authCopy}>Use the verification link sent with your Kedu invitation, then return here. Contact your Kedu administrator if you need a new invitation.</p>
+                <p className={styles.authCopy}>Use the email confirmation link sent to your address, then return here and sign in again. Your access remains protected until verification and MFA are complete.</p>
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>
             ) : context?.mode === 'bootstrap_available' ? (
               <>
                 <span className={styles.stateLabel}>FIRST ADMINISTRATOR SETUP</span>
                 <h2 className={styles.authTitle}>Set up Kedu Identity</h2>
-                <p className={styles.authCopy}>Your verified Google account is eligible to create the first Kedu Identity administrator. This grants access only to Kedu Identity, not to any business application.</p>
-                <button type="button" className={styles.submitButton} disabled={busy} onClick={bootstrapFirstAdmin}>{busy ? 'Setting up…' : 'Create first administrator'}</button>
+                <p className={styles.authCopy}>Your confirmed account for {email || 'eodenyire@gmail.com'} is completing the one-time first administrator setup after MFA. This grants access only to Kedu Identity, not to any business application.</p>
+                {isError && <button type="button" className={styles.submitButton} disabled={busy} onClick={bootstrapFirstAdmin}>{busy ? 'Retrying…' : 'Retry administrator setup'}</button>}
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>
             ) : context?.mode === 'access_pending' ? (
@@ -273,19 +304,24 @@ export default function KeduIdentityPage({ context }) {
             ) : (
               <>
                 <span className={styles.stateLabel}>KEDU IDENTITY</span>
-                <h2 className={styles.authTitle}>Sign in</h2>
-                <p className={styles.authCopy}>Sign in with Google or a Kedu-provided account. Organization access is checked securely on the server.</p>
+                <h2 className={styles.authTitle}>{formMode === 'sign_up' ? 'Create your account' : 'Sign in'}</h2>
+                <p className={styles.authCopy}>Use email and password, or continue with Google. Organization access is granted only through the verified first-admin bootstrap or an invitation.</p>
                 <button type="button" className={styles.googleButton} disabled={busy || !client} onClick={signInWithGoogle}>
                   <span className={styles.googleMark} aria-hidden="true">G</span> Continue with Google
                 </button>
-                <div className={styles.authDivider}><span>OR USE YOUR KEDU ACCOUNT</span></div>
-                <form className={styles.authForm} onSubmit={signIn}>
+                <div className={styles.authDivider}><span>OR USE EMAIL AND PASSWORD</span></div>
+                <form className={styles.authForm} onSubmit={formMode === 'sign_up' ? signUp : signIn}>
+                  {formMode === 'sign_up' && <>
+                    <label htmlFor="identity-full-name">Name</label>
+                    <input id="identity-full-name" type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={160} />
+                  </>}
                   <label htmlFor="identity-email">Work email</label>
                   <input id="identity-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={320} />
                   <label htmlFor="identity-password">Password</label>
-                  <input id="identity-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={256} />
-                  <button className={styles.submitButton} type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Continue securely'}</button>
+                  <input id="identity-password" type="password" autoComplete={formMode === 'sign_up' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={formMode === 'sign_up' ? 12 : 1} maxLength={256} />
+                  <button className={styles.submitButton} type="submit" disabled={busy || !client}>{busy ? 'Please wait…' : formMode === 'sign_up' ? 'Create account' : 'Continue securely'}</button>
                 </form>
+                <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode(formMode === 'sign_up' ? 'sign_in' : 'sign_up'); }}>{formMode === 'sign_up' ? 'Already have an account? Sign in' : 'New to Kedu Identity? Create an account'}</button>
               </>
             )}
             {message && <Message error={isError}>{message}</Message>}

@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
-import { firstAdminDisplayName, hasVerifiedGoogleEmail, isEligibleFirstAdmin } from './bootstrap.mjs';
+import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
 const PUBLISHABLE_KEY_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY';
@@ -151,7 +151,7 @@ export async function getIdentityRequestContext() {
 
 /**
  * Creates the first internal Identity administrator only after the current
- * session has passed the same server-side email, Google, confirmation, and
+ * session has passed the same server-side email confirmation and
  * AAL2 checks as the page context. The database function is atomic and
  * executable only with the server-held Supabase secret key.
  */
@@ -185,7 +185,7 @@ export async function bootstrapFirstAdminFromCurrentSession() {
       p_email: user.email.trim().toLowerCase(),
       p_display_name: firstAdminDisplayName(user),
       p_issuer: `${config.url}/auth/v1`,
-      p_provider_key: 'google',
+      p_provider_key: 'supabase_auth',
     });
     if (bootstrapError?.code === '23505') return { status: 'not_available' };
     if (bootstrapError?.code === '42501') return { status: 'forbidden' };
@@ -308,7 +308,6 @@ export async function acceptInvitationFromCurrentSession(token) {
   if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return { status: 'invalid' };
   const session = await currentVerifiedSession();
   if (session.status !== 'ok') return { status: session.status };
-  if (!hasVerifiedGoogleEmail(session.user)) return { status: 'provider_required' };
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const { data, error } = await session.admin.rpc('kedu_identity_accept_invitation', {
     p_token_hash: tokenHash, p_auth_user_id: session.user.id, p_email: session.user.email,

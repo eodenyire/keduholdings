@@ -28,6 +28,7 @@ export default function KeduOsLandingPage() {
       <div className="os-section-heading"><div><p className="os-eyebrow">PORTALS THAT FIT THE ROLE</p><h2>A shared platform,<br /><em>carefully scoped access.</em></h2></div><p>Each portal shows only the work that role needs. This demo uses sample data and browser-local changes; real accounts and company records are not connected yet.</p></div>
       <div className="os-portal-grid">{portals.map(({ title, text, icon: Icon }, index) => <article className="os-portal-card" key={title}><span className="os-portal-index">0{index + 1}</span><Icon size={21} /><h3>{title}</h3><p>{text}</p></article>)}</div>
       <div className="os-landing-cta"><div><strong>Ready to see how it works?</strong><span>Choose a demo identity and enter its dedicated portal.</span></div><Link className="os-button os-button-navy" href="/os/login">Choose a demo account <ArrowRight size={16} /></Link></div>
+      <div className="os-landing-cta"><div><strong>Explore the foundational service</strong><span>Kedu Identity is being designed for Kedu Holdings first, with an external-client model later.</span></div><Link className="os-button os-button-outline" href="/OS/identity">Kedu Identity <ArrowRight size={16} /></Link></div>
     </section>
     <footer className="os-public-footer"><span>© {new Date().getFullYear()} Kedu Holdings Limited</span><span>Chala Town · Taveta · Taita Taveta, Kenya</span><Link href="/">keduholdings.vercel.app</Link></footer>
   </main>;

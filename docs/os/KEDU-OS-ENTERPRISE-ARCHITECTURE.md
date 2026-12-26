@@ -56,11 +56,13 @@ In this design, **Kedu Connect** is the integration capability named in the OS v
 
 ## Application and deployment boundaries
 
-The existing public website runs in the `keduholdings` Next.js/Vercel project. Kedu OS should use a separate authenticated application and a separate Vercel project or deployment boundary. Give it separate environment variables, callbacks, secrets, logs and release approvals. Do not add staff APIs to the public website project as a shortcut.
+Kedu OS and Kedu Identity will be delivered inside the existing `keduholdings` Next.js/Vercel platform, as directed by the owner. Kedu OS uses the `/os` route family. Kedu Identity is available at `/OS/identity` and `/os/identity`, with its server API under `/api/os/identity`.
 
-The recommended first OS application is a Next.js web app with responsive layouts and progressive web app support for staff phones, tablets and tills. Use server-side handlers for privileged workflows. The client should call domain services through authenticated APIs and must not connect with elevated database credentials.
+The shared application origin does not remove service boundaries. Identity has server-only domain and provider-adapter modules, dedicated tables and migrations, explicit authorization checks, and a documented API. Public pages must not read internal Identity or operating data directly. Do not place privileged database credentials in browser code.
 
-Keep the repository boundary explicit. A separate `kedu-os` repository is the simplest way to isolate releases and credentials from the public site. A monorepo is acceptable later if CI, access, secrets and deployment boundaries remain separate.
+The public site and Kedu OS share one repository and deployment pipeline under this decision. Protect staff routes and APIs independently of public-page behavior. Separate production and non-production secrets, callbacks, data, and release approval remain required. A dedicated Identity database or schema may be selected as part of the provider and environment review; the current Kedu Rides Supabase project is not assumed to be the production Identity store.
+
+Use the existing Next.js App Router for the responsive OS experience. Privileged workflows run through authenticated server handlers. The client calls domain services through APIs and never connects with elevated database credentials.
 
 ## Domain boundaries and ownership
 

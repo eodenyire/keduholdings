@@ -88,6 +88,7 @@ begin
   where public.kedu_identity_memberships.status='invited'
     and (public.kedu_identity_memberships.valid_until is null or public.kedu_identity_memberships.valid_until>pg_catalog.now())
   returning id into v_membership;
+  if v_membership is null then return pg_catalog.jsonb_build_object('status','unavailable'); end if;
   insert into public.kedu_identity_role_assignments(tenant_id,membership_id,role_id,scope_id,status,effective_from,assigned_by_principal_id,reason)
   values(v_inv.tenant_id,v_membership,v_inv.role_id,v_inv.scope_id,'active',pg_catalog.now(),v_inv.invited_by_principal_id,'Accepted Kedu Identity invitation');
   update public.kedu_identity_invitations set status='accepted',accepted_at=pg_catalog.now(),membership_id=v_membership where id=v_inv.id and status='pending';

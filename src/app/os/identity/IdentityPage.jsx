@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Building2, Fingerprint, ShieldCheck } from 'lucide-react';
 import { getIdentityBrowserClient } from '@/lib/kedu-identity/browser';
+import InvitationManager from './InvitationManager';
 import styles from './identity.module.css';
 
 function BrandHeader() {
@@ -196,6 +197,7 @@ export default function KeduIdentityPage({ context }) {
                 <ul className={styles.tenantList}>
                   {context.memberships.map(({ id, tenant }) => <li key={id}><Building2 size={15} /><span>{tenant.displayName}</span></li>)}
                 </ul>
+                {context.memberships.map(({ id, tenant }) => <InvitationManager key={id} tenantId={tenant.id} />)}
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>
             ) : unavailable ? (

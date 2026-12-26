@@ -1,0 +1,55 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import styles from './identity.module.css';
+
+export default function InvitationManager({ tenantId }) {
+  const [data, setData] = useState({ invitations: [], roles: [], scopes: [] });
+  const [email, setEmail] = useState('');
+  const [roleId, setRoleId] = useState('');
+  const [scopeId, setScopeId] = useState('');
+  const [link, setLink] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const response = await fetch(`/api/os/identity/v1/invitations?tenantId=${encodeURIComponent(tenantId)}`, { credentials: 'same-origin', cache: 'no-store' });
+    const result = await response.json();
+    if (!response.ok) { setMessage('Invitation management is unavailable for this account.'); return; }
+    setData(result);
+    if (!roleId && result.roles[0]) setRoleId(result.roles[0].id);
+    if (!scopeId && result.scopes[0]) setScopeId(result.scopes[0].id);
+  }, [tenantId, roleId, scopeId]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void load(); }, [load]);
+  async function create(event) {
+    event.preventDefault(); setBusy(true); setMessage(''); setLink('');
+    try {
+      const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ tenantId, email, roleId, scopeId }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setLink(result.invitation.link); setMessage(`Invitation created for ${result.invitation.email}. This link is shown once; copy it now and send it securely.`); setEmail(''); await load();
+    } catch { setMessage('Could not create the invitation. Check the email and your assigned access, then try again.'); }
+    setBusy(false);
+  }
+  async function revoke(id) {
+    setBusy(true);
+    try {
+      const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ action: 'revoke', tenantId, invitationId: id }) });
+      if (!response.ok) throw new Error();
+      setMessage('Invitation revoked.'); await load();
+    } catch { setMessage('This invitation could not be revoked. It may already have been used or expired.'); }
+    setBusy(false);
+  }
+  return <section className={styles.invitePanel} aria-labelledby="identity-invitations-title">
+    <div className={styles.inviteHeading}><div><span className={styles.stateLabel}>ACCESS MANAGEMENT</span><h2 id="identity-invitations-title">Invitations</h2></div><p>Links expire after 7 days and can be used once by the invited email address.</p></div>
+    <form className={styles.inviteForm} onSubmit={create}>
+      <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={320} required /></label>
+      <label>Role<select value={roleId} onChange={(e) => setRoleId(e.target.value)} required><option value="">Select role</option>{data.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select></label>
+      <label>Scope<select value={scopeId} onChange={(e) => setScopeId(e.target.value)} required><option value="">Select scope</option>{data.scopes.map((s) => <option key={s.id} value={s.id}>{s.display_name} · {s.scope_type}</option>)}</select></label>
+      <button className={styles.submitButton} type="submit" disabled={busy || !roleId || !scopeId}>{busy ? 'Working…' : 'Create invitation'}</button>
+    </form>
+    {link && <div className={styles.inviteLink}><label htmlFor="identity-invite-link">Copy invitation link</label><input id="identity-invite-link" readOnly value={link} onFocus={(e) => e.target.select()} /><button type="button" className={styles.secondaryButton} onClick={() => navigator.clipboard?.writeText(link)}>Copy</button></div>}
+    {message && <p className={styles.statusMessage} role="status">{message}</p>}
+    <div className={styles.inviteList}><h3>Recent invitations</h3>{data.invitations.length === 0 ? <p className={styles.authCopy}>No invitations yet.</p> : data.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><span>{invite.status} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>{invite.status === 'pending' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => revoke(invite.id)}>Revoke</button>}</div>)}</div>
+  </section>;
+}

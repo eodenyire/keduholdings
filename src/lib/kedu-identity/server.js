@@ -3,6 +3,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { createHash, randomBytes } from 'node:crypto';
 import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
@@ -193,4 +194,124 @@ export async function bootstrapFirstAdminFromCurrentSession() {
   } catch {
     return { status: 'unavailable' };
   }
+}
+
+async function currentVerifiedSession() {
+  const config = identityConfig();
+  if (!config) return { status: 'unavailable' };
+  const auth = await identityAuthClient(config);
+  const { data: { user }, error } = await auth.auth.getUser();
+  if (error || !user) return { status: 'unauthenticated' };
+  if (!user.email_confirmed_at || !user.email) return { status: 'forbidden' };
+  const { data: assurance, error: assuranceError } = await auth.auth.mfa.getAuthenticatorAssuranceLevel();
+  const { data: factors, error: factorError } = await auth.auth.mfa.listFactors();
+  if (assuranceError || factorError) return { status: 'unavailable' };
+  if (assurance?.currentLevel !== 'aal2' || ![...(factors?.totp ?? []), ...(factors?.phone ?? [])].some((f) => f.status === 'verified')) return { status: 'mfa_required' };
+  const admin = identityAdminClient(config);
+  return admin ? { status: 'ok', admin, config, user } : { status: 'unavailable' };
+}
+
+async function invitationAuthority(session, tenantId, permission) {
+  const { data: linked, error: linkError } = await session.admin.from('kedu_identity_provider_identities').select('principal_id').eq('issuer', `${session.config.url}/auth/v1`).eq('subject', session.user.id).maybeSingle();
+  if (linkError || !linked) return null;
+  const { data: tenant } = await session.admin.from('kedu_identity_tenants').select('id,status').eq('id', tenantId).maybeSingle();
+  if (tenant?.status !== 'active') return null;
+  const { data: memberships, error } = await session.admin.from('kedu_identity_memberships').select('id,valid_from,valid_until,status').eq('tenant_id', tenantId).eq('principal_id', linked.principal_id).eq('status', 'active');
+  if (error || !memberships?.length) return null;
+  const ids = memberships.map((m) => m.id);
+  const { data: assignments, error: assignmentError } = await session.admin.from('kedu_identity_role_assignments').select('membership_id,role_id,scope_id,status,effective_from,effective_until').eq('tenant_id', tenantId).in('membership_id', ids).eq('status', 'active');
+  if (assignmentError || !assignments?.length) return null;
+  const roleIds = [...new Set(assignments.map((a) => a.role_id))];
+  const { data: rolePermissions, error: rpError } = await session.admin.from('kedu_identity_role_permissions').select('role_id,permission_key').eq('tenant_id', tenantId).in('role_id', roleIds).eq('permission_key', permission);
+  if (rpError || !rolePermissions?.length) return null;
+  const eligible = assignments.filter((a) => rolePermissions.some((rp) => rp.role_id === a.role_id)
+    && a.effective_from && Date.parse(a.effective_from) <= Date.now() && (!a.effective_until || Date.parse(a.effective_until) > Date.now())
+    && memberships.some((m) => m.id === a.membership_id && (!m.valid_from || Date.parse(m.valid_from) <= Date.now()) && (!m.valid_until || Date.parse(m.valid_until) > Date.now())));
+  return eligible.length ? { principalId: linked.principal_id, tenantId, assignments: eligible } : null;
+}
+
+export async function listInvitationsForCurrentSession(tenantId) {
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
+  if (!authority) return { status: 'forbidden' };
+  const scopeIds = authority.assignments.map((a) => a.scope_id);
+  const { data, error } = await session.admin.from('kedu_identity_invitations')
+    .select('id,invitee_email,status,expires_at,created_at,scope_id,role_id')
+    .eq('tenant_id', tenantId).in('scope_id', scopeIds).order('created_at', { ascending: false }).limit(100);
+  return error ? { status: 'unavailable' } : { status: 'ok', invitations: data ?? [] };
+}
+
+export async function getInvitationOptionsForCurrentSession(tenantId) {
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
+  if (!authority) return { status: 'forbidden' };
+  const { data: roles, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,role_key,display_name').eq('tenant_id', tenantId).eq('status', 'active').order('display_name').limit(100);
+  const scopeIds = [...new Set(authority.assignments.map((a) => a.scope_id))];
+  const { data: scopes, error: scopeError } = await session.admin.from('kedu_identity_scopes').select('id,scope_type,display_name').eq('tenant_id', tenantId).eq('status', 'active').in('id', scopeIds).order('display_name').limit(100);
+  if (roleError || scopeError) return { status: 'unavailable' };
+  const eligibleRoles = [];
+  for (const role of roles ?? []) {
+    const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', role.id);
+    if (targetError) return { status: 'unavailable' };
+    let allowed = true;
+    for (const assignment of authority.assignments) {
+      const { data: actorAssignments, error: actorAssignmentError } = await session.admin.from('kedu_identity_role_assignments').select('role_id').eq('tenant_id', tenantId).eq('membership_id', assignment.membership_id).eq('scope_id', assignment.scope_id).eq('status', 'active');
+      if (actorAssignmentError) return { status: 'unavailable' };
+      const actorRoleIds = [...new Set((actorAssignments ?? []).map((row) => row.role_id))];
+      const { data: actorRolePerms, error: actorPermissionError } = actorRoleIds.length
+        ? await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).in('role_id', actorRoleIds)
+        : { data: [], error: null };
+      if (actorPermissionError) return { status: 'unavailable' };
+      const actorPerms = new Set((actorRolePerms ?? []).map((p) => p.permission_key));
+      if ((targetPerms ?? []).some((p) => !actorPerms.has(p.permission_key))) allowed = false;
+    }
+    if (allowed) eligibleRoles.push(role);
+  }
+  return { status: 'ok', roles: eligibleRoles, scopes: scopes ?? [] };
+}
+
+export async function createInvitationForCurrentSession({ tenantId, email, roleId, scopeId, origin }) {
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
+  if (!authority || !authority.assignments.some((a) => a.scope_id === scopeId)) return { status: 'forbidden' };
+  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 320) return { status: 'invalid' };
+  const { data: role, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,status').eq('tenant_id', tenantId).eq('id', roleId).maybeSingle();
+  if (roleError || role?.status !== 'active') return { status: 'invalid' };
+  const token = randomBytes(32).toString('hex');
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const { data: invitationId, error } = await session.admin.rpc('kedu_identity_create_invitation', {
+    p_tenant_id: tenantId, p_email: normalizedEmail, p_token_hash: tokenHash, p_role_id: roleId,
+    p_scope_id: scopeId, p_inviter_id: authority.principalId, p_expires_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+  });
+  if (error || !invitationId) return { status: error?.code === '23505' ? 'duplicate' : 'unavailable' };
+  const safeOrigin = new URL(origin).origin;
+  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, expiresInDays: 7, link: `${safeOrigin}/OS/identity/accept?token=${token}` } };
+}
+
+export async function revokeInvitationForCurrentSession({ tenantId, invitationId }) {
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const authority = await invitationAuthority(session, tenantId, 'identity.invites.revoke');
+  if (!authority) return { status: 'forbidden' };
+  const scopeIds = authority.assignments.map((a) => a.scope_id);
+  const { data: invite, error: lookupError } = await session.admin.from('kedu_identity_invitations').select('scope_id').eq('tenant_id', tenantId).eq('id', invitationId).maybeSingle();
+  if (lookupError || !invite || !scopeIds.includes(invite.scope_id)) return { status: 'forbidden' };
+  const { data, error } = await session.admin.rpc('kedu_identity_revoke_invitation', { p_invitation_id: invitationId, p_tenant_id: tenantId, p_actor_id: authority.principalId });
+  return error ? { status: 'unavailable' } : { status: data ? 'revoked' : 'not_pending' };
+}
+
+export async function acceptInvitationFromCurrentSession(token) {
+  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return { status: 'invalid' };
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const { data, error } = await session.admin.rpc('kedu_identity_accept_invitation', {
+    p_token_hash: tokenHash, p_auth_user_id: session.user.id, p_email: session.user.email,
+    p_issuer: `${session.config.url}/auth/v1`, p_display_name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email,
+  });
+  return error ? { status: error.code === '42501' ? 'invalid' : 'unavailable' } : { status: data?.status === 'accepted' ? 'accepted' : 'invalid' };
 }

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const migration = readFileSync(new URL('../../../supabase/migrations/20261226092618_kedu_identity_foundation.sql', import.meta.url), 'utf8');
 const bootstrapMigration = readFileSync(new URL('../../../supabase/migrations/20261226093615_kedu_identity_first_admin_bootstrap.sql', import.meta.url), 'utf8');
 const aclHardeningMigration = readFileSync(new URL('../../../supabase/migrations/20261226093806_kedu_identity_bootstrap_state_acl_hardening.sql', import.meta.url), 'utf8');
+const invitationMigration = readFileSync(new URL('../../../supabase/migrations/20261226130700_kedu_identity_invitations.sql', import.meta.url), 'utf8');
 const tables = [
   'kedu_identity_tenants', 'kedu_identity_principals', 'kedu_identity_provider_identities',
   'kedu_identity_scopes', 'kedu_identity_memberships', 'kedu_identity_permissions',
@@ -79,4 +80,19 @@ test('makes the bootstrap atomic, exact-email, Google-only, scoped, and auditabl
   assert.match(bootstrapMigration, /kedu_identity_scopes\s*\([^)]*scope_type[^)]*\)[\s\S]+values\s*\(v_tenant_id,\s*null,\s*'tenant'/i);
   assert.match(bootstrapMigration, /identity\.bootstrap\.completed/i);
   assert.match(bootstrapMigration, /kedu_identity_role_assignments/i);
+});
+
+test('invitation lifecycle is atomic, server-only, email-bound, expiring, and auditable', () => {
+  assert.match(invitationMigration, /kedu_identity_create_invitation/i);
+  assert.match(invitationMigration, /kedu_identity_revoke_invitation/i);
+  assert.match(invitationMigration, /kedu_identity_accept_invitation/i);
+  assert.match(invitationMigration, /for update/i);
+  assert.match(invitationMigration, /lower\(pg_catalog\.btrim\(p_email\)\) <> pg_catalog\.lower\(v_inv\.invitee_email\)/i);
+  assert.match(invitationMigration, /status='expired'/i);
+  assert.match(invitationMigration, /identity\.invite\.accepted/i);
+  assert.match(invitationMigration, /identity\.invite\.revoked/i);
+  assert.match(invitationMigration, /identity\.invite\.accept_denied/i);
+  assert.match(invitationMigration, /revoke all on function public\.kedu_identity_accept_invitation[\s\S]+from public,anon,authenticated/i);
+  assert.match(invitationMigration, /grant execute on function public\.kedu_identity_accept_invitation[\s\S]+to service_role/i);
+  assert.doesNotMatch(invitationMigration, /grant [^;]+ to (anon|authenticated)\b/i);
 });

@@ -13,9 +13,30 @@ const STAFF_ROLE_KEYS = new Set([
 ]);
 const APARTMENTS_PERMISSIONS = new Set([
   'apartments.staff.read', 'apartments.staff.invite', 'apartments.staff.assign', 'apartments.staff.suspend',
-  'apartments.work.read', 'apartments.work.update', 'apartments.security.incidents.read',
+  'apartments.work.read', 'apartments.work.update', 'apartments.work.assign', 'apartments.security.incidents.read',
   'apartments.security.incidents.record', 'apartments.finance.read', 'apartments.finance.verify',
 ]);
+const PAGE_SIZE = 1000;
+const MAX_AUTH_ROWS = 100000;
+
+async function fetchAllRows(queryFactory, order = ['id']) {
+  const rows = [];
+  for (let start = 0; start < MAX_AUTH_ROWS; start += PAGE_SIZE) {
+    let query = queryFactory();
+    for (const column of order) query = query.order(column, { ascending: true });
+    const { data, error } = await query.range(start, start + PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    rows.push(...(data || []));
+    if ((data || []).length < PAGE_SIZE) return { data: rows, error: null };
+  }
+  return { data: null, error: new Error('Identity result exceeded the safe pagination ceiling.') };
+}
+
+function pageParams(pageValue, sizeValue) {
+  const page = Math.max(1, Math.min(10000, Number.parseInt(pageValue, 10) || 1));
+  const pageSize = Math.max(1, Math.min(100, Number.parseInt(sizeValue, 10) || 50));
+  return { page, pageSize, from: (page - 1) * pageSize };
+}
 
 function config() {
   const url = process.env.NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL;
@@ -61,22 +82,23 @@ async function getSession(cfg) {
   if (tenantError) return { status: 'unavailable' };
   if (!tenant || tenant.status !== 'active') return { status: 'forbidden' };
   const { data: memberships, error: membershipError } = await admin.from('kedu_identity_memberships')
-    .select('id,status,valid_from,valid_until').eq('tenant_id', tenant.id).eq('principal_id', principal.id).eq('status', 'active').limit(5);
+    .select('id,status,valid_from,valid_until').eq('tenant_id', tenant.id).eq('principal_id', principal.id).eq('status', 'active').maybeSingle();
   if (membershipError) return { status: 'unavailable' };
   const now = Date.now();
-  const membership = (memberships || []).find((row) => (!row.valid_from || Date.parse(row.valid_from) <= now) && (!row.valid_until || Date.parse(row.valid_until) > now));
+  const membership = memberships && (!memberships.valid_from || Date.parse(memberships.valid_from) <= now)
+    && (!memberships.valid_until || Date.parse(memberships.valid_until) > now) ? memberships : null;
   if (!membership) return { status: 'forbidden' };
 
   const [scopeResult, roleResult, assignmentResult, permissionResult] = await Promise.all([
-    admin.from('kedu_identity_scopes').select('id,parent_scope_id,scope_type,scope_key,display_name,status').eq('tenant_id', tenant.id).limit(1000),
-    admin.from('kedu_identity_roles').select('id,role_key,display_name,status').eq('tenant_id', tenant.id).eq('status', 'active').limit(500),
-    admin.from('kedu_identity_role_assignments').select('id,membership_id,role_id,scope_id,status,effective_from,effective_until').eq('tenant_id', tenant.id).eq('membership_id', membership.id).eq('status', 'active').limit(1000),
-    admin.from('kedu_identity_role_permissions').select('role_id,permission_key').eq('tenant_id', tenant.id).limit(5000),
+    fetchAllRows(() => admin.from('kedu_identity_scopes').select('id,parent_scope_id,scope_type,scope_key,display_name,status').eq('tenant_id', tenant.id)),
+    fetchAllRows(() => admin.from('kedu_identity_roles').select('id,role_key,display_name,status').eq('tenant_id', tenant.id).eq('status', 'active')),
+    fetchAllRows(() => admin.from('kedu_identity_role_assignments').select('id,membership_id,role_id,scope_id,status,effective_from,effective_until').eq('tenant_id', tenant.id).eq('status', 'active')),
+    fetchAllRows(() => admin.from('kedu_identity_role_permissions').select('role_id,permission_key').eq('tenant_id', tenant.id), ['role_id', 'permission_key']),
   ]);
   if (scopeResult.error || roleResult.error || assignmentResult.error || permissionResult.error) return { status: 'unavailable' };
   const scopes = scopeResult.data || [];
   const roles = roleResult.data || [];
-  const assignments = (assignmentResult.data || []).filter((a) => Date.parse(a.effective_from) <= now && (!a.effective_until || Date.parse(a.effective_until) > now));
+  const assignments = (assignmentResult.data || []).filter((a) => a.membership_id === membership.id && Date.parse(a.effective_from) <= now && (!a.effective_until || Date.parse(a.effective_until) > now));
   const roleById = new Map(roles.map((role) => [role.id, role]));
   const scopeById = new Map(scopes.map((scope) => [scope.id, scope]));
   const permissionsByRole = new Map();
@@ -111,40 +133,63 @@ async function getSession(cfg) {
 }
 
 function safeOrigin(origin) {
-  const allowed = (process.env.KEDU_IDENTITY_ALLOWED_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean);
+  const allowed = [
+    'https://keduholdings.vercel.app',
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+    ...(process.env.KEDU_IDENTITY_ALLOWED_ORIGINS || '').split(',').map((value) => value.trim()),
+  ].filter(Boolean).map((value) => { try { return new URL(value).origin; } catch { return null; } }).filter(Boolean);
   try {
     const parsed = new URL(origin);
-    if (parsed.protocol !== 'https:' && parsed.hostname !== 'localhost') return null;
-    if (allowed.length && !allowed.includes(parsed.origin)) return null;
+    const localAllowed = process.env.NODE_ENV !== 'production' && parsed.hostname === 'localhost' && parsed.protocol === 'http:';
+    if (parsed.protocol !== 'https:' && !localAllowed) return null;
+    if (!allowed.includes(parsed.origin) && !localAllowed) return null;
     return parsed.origin;
   } catch { return null; }
 }
 
-export async function listApartmentsStaffForCurrentSession() {
+async function fetchByIds(admin, table, columns, key, ids) {
+  const rows = [];
+  for (let index = 0; index < ids.length; index += 100) {
+    const batch = ids.slice(index, index + 100);
+    const result = await fetchAllRows(() => admin.from(table).select(columns).in(key, batch));
+    if (result.error) return result;
+    rows.push(...result.data);
+  }
+  return { data: rows, error: null };
+}
+
+export async function listApartmentsStaffForCurrentSession({ page: pageValue = 1, pageSize: pageSizeValue = 50, invitationPage: invitePageValue = 1, search = '' } = {}) {
   const cfg = config();
   if (!cfg) return { status: 'unavailable' };
   try {
     const context = await getSession(cfg);
     if (context.status !== 'ok') return { status: context.status };
-    if (!context.assignments.some((assignment) => context.can('apartments.staff.read', assignment.scope_id))) return { status: 'forbidden' };
-    const [{ data: memberships, error: membershipError }, { data: invitations, error: invitationError }] = await Promise.all([
-      context.admin.from('kedu_identity_memberships').select('id,principal_id,status,valid_from,valid_until').eq('tenant_id', context.tenant.id).limit(1000),
-      context.admin.from('kedu_identity_invitations').select('id,invitee_email,status,expires_at,created_at,scope_id,role_id').eq('tenant_id', context.tenant.id).order('created_at', { ascending: false }).limit(100),
-    ]);
-    if (membershipError || invitationError) return { status: 'unavailable' };
-    const membershipById = new Map((memberships || []).map((m) => [m.id, m]));
-    const principalIds = [...new Set((memberships || []).map((m) => m.principal_id))];
-    const { data: principals, error: principalError } = principalIds.length
-      ? await context.admin.from('kedu_identity_principals').select('id,display_name,primary_email,status').in('id', principalIds).limit(1000)
-      : { data: [], error: null };
-    if (principalError) return { status: 'unavailable' };
-    const principalById = new Map((principals || []).map((p) => [p.id, p]));
-    const { data: allAssignments, error: assignmentError } = await context.admin.from('kedu_identity_role_assignments')
-      .select('id,membership_id,role_id,scope_id,status,effective_from,effective_until').eq('tenant_id', context.tenant.id).eq('status', 'active').limit(3000);
-    if (assignmentError) return { status: 'unavailable' };
+    const { page, pageSize, from } = pageParams(pageValue, pageSizeValue);
+    const { page: invitationPage, from: invitationFrom } = pageParams(invitePageValue, pageSizeValue);
+    const readableScopes = context.scopes.filter((scope) => scope.status === 'active' && context.inApartmentsTree(scope.id) && context.can('apartments.staff.read', scope.id));
+    if (!readableScopes.length) return { status: 'forbidden' };
+    const scopeIds = readableScopes.map((scope) => scope.id);
+    const staffRoleIds = context.roles.map((role) => role.id);
+    const assignmentRows = staffRoleIds.length ? await fetchAllRows(() => context.admin.from('kedu_identity_role_assignments')
+      .select('id,membership_id,role_id,scope_id,status,effective_from,effective_until').eq('tenant_id', context.tenant.id)
+      .eq('status', 'active').in('scope_id', scopeIds).in('role_id', staffRoleIds)) : { data: [], error: null };
+    const allAssignments = assignmentRows.data || [];
+    if (assignmentRows.error) return { status: 'unavailable' };
+    const membershipIds = [...new Set(allAssignments.map((assignment) => assignment.membership_id))];
+    const membershipResult = await fetchByIds(context.admin, 'kedu_identity_memberships', 'id,principal_id,status,valid_from,valid_until', 'id', membershipIds);
+    if (membershipResult.error) return { status: 'unavailable' };
+    const membershipById = new Map(membershipResult.data.map((member) => [member.id, member]));
+    const principalIds = [...new Set(membershipResult.data.map((member) => member.principal_id))];
+    const principalResult = await fetchByIds(context.admin, 'kedu_identity_principals', 'id,display_name,primary_email,status', 'id', principalIds);
+    if (principalResult.error) return { status: 'unavailable' };
+    const principalById = new Map(principalResult.data.map((principal) => [principal.id, principal]));
+    const invitationResult = await fetchAllRows(() => context.admin.from('kedu_identity_invitations')
+      .select('id,invitee_email,status,expires_at,created_at,scope_id,role_id').eq('tenant_id', context.tenant.id).in('scope_id', scopeIds), ['created_at', 'id']);
+    if (invitationResult.error) return { status: 'unavailable' };
     const result = [];
     const now = Date.now();
-    for (const assignment of allAssignments || []) {
+    for (const assignment of allAssignments) {
       const member = membershipById.get(assignment.membership_id);
       const role = context.roleById.get(assignment.role_id);
       const scope = context.scopeById.get(assignment.scope_id);
@@ -154,6 +199,9 @@ export async function listApartmentsStaffForCurrentSession() {
       const principal = principalById.get(member.principal_id);
       result.push({ principalId: member.principal_id, assignmentId: assignment.id, displayName: principal?.display_name || '', email: principal?.primary_email || '', roleKey: role.role_key, roleLabel: role.display_name, scopeKey: scope.scope_key, scopeName: scope.display_name, status: principal?.status === 'active' ? 'active' : 'suspended', canAssign: context.can('apartments.staff.assign', scope.id), canSuspend: context.can('apartments.staff.suspend', scope.id) });
     }
+    result.sort((a, b) => `${a.scopeKey}:${a.displayName}:${a.assignmentId}`.localeCompare(`${b.scopeKey}:${b.displayName}:${b.assignmentId}`));
+    const filterText = typeof search === 'string' ? search.trim().slice(0, 120).toLowerCase() : '';
+    const filteredStaff = filterText ? result.filter((person) => `${person.displayName} ${person.email} ${person.roleLabel} ${person.scopeName}`.toLowerCase().includes(filterText)) : result;
     const grantableScopes = context.scopes.filter((scope) => scope.status === 'active' && context.inApartmentsTree(scope.id)
       && (context.can('apartments.staff.invite', scope.id) || context.can('apartments.staff.assign', scope.id)));
     const grantableRoles = [];
@@ -163,12 +211,16 @@ export async function listApartmentsStaffForCurrentSession() {
       if (grantableScopes.some((scope) => context.can('apartments.staff.invite', scope.id) && [...perms].every((permission) => context.can(permission, scope.id)))) grantableRoles.push({ id: role.id, roleKey: role.role_key, displayName: role.display_name });
     }
     const scopedOptions = grantableScopes.map((scope) => ({ id: scope.id, scopeKey: scope.scope_key, scopeType: scope.scope_type, displayName: scope.display_name }));
+    const invitations = invitationResult.data.filter((invite) => context.inApartmentsTree(invite.scope_id)).map((invite) => ({ ...invite, role: context.roleById.get(invite.role_id)?.display_name || 'Apartments staff', scope: context.scopeById.get(invite.scope_id)?.display_name || '' }));
+    invitations.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || a.id.localeCompare(b.id));
     return {
-      status: 'ok', staff: result, roles: grantableRoles, scopes: scopedOptions,
+      status: 'ok', staff: filteredStaff.slice(from, from + pageSize), roles: grantableRoles, scopes: scopedOptions,
+      pagination: { page, pageSize, total: filteredStaff.length, hasMore: from + pageSize < filteredStaff.length },
       canInvite: context.scopes.some((scope) => context.inApartmentsTree(scope.id) && context.can('apartments.staff.invite', scope.id)),
       canAssign: context.scopes.some((scope) => context.inApartmentsTree(scope.id) && context.can('apartments.staff.assign', scope.id)),
       canSuspend: context.scopes.some((scope) => context.inApartmentsTree(scope.id) && context.can('apartments.staff.suspend', scope.id)),
-      invitations: (invitations || []).filter((invite) => context.inApartmentsTree(invite.scope_id)).map((invite) => ({ ...invite, role: context.roleById.get(invite.role_id)?.display_name || 'Apartments staff', scope: context.scopeById.get(invite.scope_id)?.display_name || '' })),
+      invitations: invitations.slice(invitationFrom, invitationFrom + pageSize),
+      invitationPagination: { page: invitationPage, pageSize, total: invitations.length, hasMore: invitationFrom + pageSize < invitations.length },
       principal: { id: context.principal.id, displayName: context.principal.display_name },
     };
   } catch { return { status: 'unavailable' }; }
@@ -192,16 +244,12 @@ export async function createApartmentsStaffInvitation({ email, roleId, scopeId, 
     if (!safe) return { status: 'forbidden' };
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const { data: invitationId, error } = await context.admin.rpc('kedu_identity_create_invitation', {
+    const { data: invitationId, error } = await context.admin.rpc('kedu_identity_apartments_invite_staff', {
       p_tenant_id: context.tenant.id, p_email: normalizedEmail, p_token_hash: tokenHash, p_role_id: role.id,
       p_scope_id: scope.id, p_inviter_id: context.principal.id, p_expires_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+      p_reason: cleanReason,
     });
     if (error || !invitationId) return { status: error?.code === '23505' ? 'duplicate' : 'unavailable' };
-    await context.admin.from('kedu_identity_audit_events').insert({
-      tenant_id: context.tenant.id, actor_principal_id: context.principal.id, event_key: 'apartments.staff.invited',
-      target_type: 'invitation', target_id: invitationId, scope_id: scope.id, reason: cleanReason,
-      source: 'kedu-apartments-staff-api', details: { role_key: role.role_key },
-    });
     return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, role: role.display_name, scope: scope.display_name, expiresInDays: 7, link: `${safe}/OS/identity/accept?token=${token}` } };
   } catch { return { status: 'unavailable' }; }
 }
@@ -224,6 +272,33 @@ export async function getApartmentsWorkerContext() {
   } catch { return { status: 'unavailable' }; }
 }
 
+export async function getApartmentsServerAuthorizationContext() {
+  const cfg = config();
+  if (!cfg) return { status: 'unavailable' };
+  try {
+    const context = await getSession(cfg);
+    if (context.status !== 'ok') return { status: context.status };
+    return {
+      status: 'ok', admin: context.admin, tenantId: context.tenant.id,
+      principal: { id: context.principal.id, displayName: context.principal.display_name, email: context.principal.primary_email },
+      scopes: context.scopes.filter((scope) => scope.status === 'active' && context.inApartmentsTree(scope.id)).map((scope) => ({ id: scope.id, key: scope.scope_key, name: scope.display_name, type: scope.scope_type, parentId: scope.parent_scope_id })),
+      assignments: context.assignments.map((assignment) => {
+        const role = context.roleById.get(assignment.role_id);
+        const scope = context.scopeById.get(assignment.scope_id);
+        return role && scope ? { roleKey: role.role_key, roleLabel: role.display_name, scopeId: scope.id, scopeKey: scope.scope_key, scopeName: scope.display_name, permissions: [...(context.permissionsByRole.get(role.id) || [])] } : null;
+      }).filter(Boolean),
+      can(permission, scopeKey) {
+        const scope = context.scopes.find((item) => item.scope_key === scopeKey && item.status === 'active');
+        return Boolean(scope && context.inApartmentsTree(scope.id) && context.can(permission, scope.id));
+      },
+      scopeByKey(key) {
+        const scope = context.scopes.find((item) => item.scope_key === key && item.status === 'active' && context.inApartmentsTree(item.id));
+        return scope ? { id: scope.id, key: scope.scope_key, name: scope.display_name, type: scope.scope_type, parentId: scope.parent_scope_id } : null;
+      },
+    };
+  } catch { return { status: 'unavailable' }; }
+}
+
 export async function assignApartmentsRole({ principalId, roleId, scopeId, reason }) {
   const cfg = config();
   if (!cfg) return { status: 'unavailable' };
@@ -241,23 +316,12 @@ export async function assignApartmentsRole({ principalId, roleId, scopeId, reaso
     if (membershipError) return { status: 'unavailable' };
     const now = Date.now();
     if (!targetMembership || targetMembership.status !== 'active' || (targetMembership.valid_from && Date.parse(targetMembership.valid_from) > now) || (targetMembership.valid_until && Date.parse(targetMembership.valid_until) <= now)) return { status: 'invalid' };
-    const { data: existing, error: existingError } = await context.admin.from('kedu_identity_role_assignments')
-      .select('id,status,effective_from,effective_until').eq('tenant_id', context.tenant.id).eq('membership_id', targetMembership.id)
-      .eq('role_id', role.id).eq('scope_id', scope.id).eq('status', 'active').limit(10);
-    if (existingError) return { status: 'unavailable' };
-    if ((existing || []).some((row) => Date.parse(row.effective_from) <= now && (!row.effective_until || Date.parse(row.effective_until) > now))) return { status: 'duplicate' };
-    const { data: assignment, error } = await context.admin.from('kedu_identity_role_assignments').insert({
-      tenant_id: context.tenant.id, membership_id: targetMembership.id, role_id: role.id, scope_id: scope.id,
-      status: 'active', effective_from: new Date().toISOString(), assigned_by_principal_id: context.principal.id, reason: cleanReason,
-    }).select('id').single();
-    if (error || !assignment) return { status: 'unavailable' };
-    const audit = await context.admin.from('kedu_identity_audit_events').insert({
-      tenant_id: context.tenant.id, actor_principal_id: context.principal.id, event_key: 'apartments.staff.role_assigned',
-      target_type: 'role_assignment', target_id: assignment.id, scope_id: scope.id, reason: cleanReason,
-      source: 'kedu-apartments-staff-api', details: { target_principal_id: principalId, role_key: role.role_key },
+    const { data: assignmentId, error } = await context.admin.rpc('kedu_identity_apartments_assign_staff', {
+      p_tenant_id: context.tenant.id, p_target_principal_id: principalId, p_role_id: role.id,
+      p_scope_id: scope.id, p_actor_id: context.principal.id, p_reason: cleanReason,
     });
-    if (audit.error) return { status: 'unavailable' };
-    return { status: 'assigned', assignmentId: assignment.id };
+    if (error || !assignmentId) return { status: error?.code === '23505' ? 'duplicate' : error?.code === '42501' ? 'forbidden' : 'unavailable' };
+    return { status: 'assigned', assignmentId };
   } catch { return { status: 'unavailable' }; }
 }
 
@@ -280,15 +344,11 @@ export async function suspendApartmentsAssignment({ principalId, assignmentId, r
     if (memberError) return { status: 'unavailable' };
     if (!member || member.principal_id !== principalId) return { status: 'forbidden' };
     if (assignment.status !== 'active') return { status: 'duplicate' };
-    const { error: updateError } = await context.admin.from('kedu_identity_role_assignments').update({ status: 'suspended', effective_until: new Date().toISOString() })
-      .eq('tenant_id', context.tenant.id).eq('id', assignment.id).eq('status', 'active');
-    if (updateError) return { status: 'unavailable' };
-    const audit = await context.admin.from('kedu_identity_audit_events').insert({
-      tenant_id: context.tenant.id, actor_principal_id: context.principal.id, event_key: 'apartments.staff.assignment_suspended',
-      target_type: 'role_assignment', target_id: assignment.id, scope_id: scope.id, reason: cleanReason,
-      source: 'kedu-apartments-staff-api', details: { target_principal_id: principalId, role_key: role.role_key },
+    const { error: updateError } = await context.admin.rpc('kedu_identity_apartments_suspend_staff', {
+      p_tenant_id: context.tenant.id, p_target_principal_id: principalId, p_assignment_id: assignment.id,
+      p_actor_id: context.principal.id, p_reason: cleanReason,
     });
-    if (audit.error) return { status: 'unavailable' };
+    if (updateError) return { status: updateError.code === '42501' ? 'forbidden' : updateError.code === 'P0002' ? 'duplicate' : 'unavailable' };
     return { status: 'suspended' };
   } catch { return { status: 'unavailable' }; }
 }

@@ -22,6 +22,7 @@ declare
     jsonb_build_object('permission_key','apartments.staff.suspend','description','Suspend Apartments role assignments within authorized property scopes.','risk_level','sensitive'),
     jsonb_build_object('permission_key','apartments.work.read','description','Read assigned Apartments work items at authorized sites.','risk_level','standard'),
     jsonb_build_object('permission_key','apartments.work.update','description','Update assigned Apartments work items at authorized sites.','risk_level','standard'),
+    jsonb_build_object('permission_key','apartments.work.assign','description','Create and assign Apartments work items within authorized property scopes.','risk_level','sensitive'),
     jsonb_build_object('permission_key','apartments.security.incidents.read','description','Read permitted security incidents at authorized sites.','risk_level','sensitive'),
     jsonb_build_object('permission_key','apartments.security.incidents.record','description','Record a security incident at an authorized site.','risk_level','sensitive'),
     jsonb_build_object('permission_key','apartments.finance.read','description','Read Apartments finance records within authorized scopes.','risk_level','sensitive'),
@@ -71,8 +72,8 @@ begin
     and r.role_key in ('apartments_admin','apartments_manager','apartments_finance','apartments_caretaker','apartments_cleaner','apartments_security');
 
   for v_grant in select * from (values
-    ('apartments_admin','apartments.staff.read'),('apartments_admin','apartments.staff.invite'),('apartments_admin','apartments.staff.assign'),('apartments_admin','apartments.staff.suspend'),('apartments_admin','apartments.work.read'),('apartments_admin','apartments.work.update'),('apartments_admin','apartments.security.incidents.read'),('apartments_admin','apartments.security.incidents.record'),('apartments_admin','apartments.finance.read'),('apartments_admin','apartments.finance.verify'),
-    ('apartments_manager','apartments.staff.read'),('apartments_manager','apartments.staff.invite'),('apartments_manager','apartments.staff.assign'),('apartments_manager','apartments.work.read'),('apartments_manager','apartments.work.update'),('apartments_manager','apartments.security.incidents.read'),('apartments_manager','apartments.security.incidents.record'),
+    ('apartments_admin','apartments.staff.read'),('apartments_admin','apartments.staff.invite'),('apartments_admin','apartments.staff.assign'),('apartments_admin','apartments.staff.suspend'),('apartments_admin','apartments.work.read'),('apartments_admin','apartments.work.update'),('apartments_admin','apartments.work.assign'),('apartments_admin','apartments.security.incidents.read'),('apartments_admin','apartments.security.incidents.record'),('apartments_admin','apartments.finance.read'),('apartments_admin','apartments.finance.verify'),
+    ('apartments_manager','apartments.staff.read'),('apartments_manager','apartments.staff.invite'),('apartments_manager','apartments.staff.assign'),('apartments_manager','apartments.work.read'),('apartments_manager','apartments.work.update'),('apartments_manager','apartments.work.assign'),('apartments_manager','apartments.security.incidents.read'),('apartments_manager','apartments.security.incidents.record'),
     ('apartments_finance','apartments.work.read'),('apartments_finance','apartments.finance.read'),('apartments_finance','apartments.finance.verify'),
     ('apartments_caretaker','apartments.work.read'),('apartments_caretaker','apartments.work.update'),
     ('apartments_cleaner','apartments.work.read'),('apartments_cleaner','apartments.work.update'),

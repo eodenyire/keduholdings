@@ -22,6 +22,10 @@ export default function StaffAccessManager() {
   const [reason, setReason] = useState('');
   const [inviteLink, setInviteLink] = useState('');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [invitePage, setInvitePage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 25, total: 0, hasMore: false });
+  const [invitationPagination, setInvitationPagination] = useState({ page: 1, pageSize: 25, total: 0, hasMore: false });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,19 +36,21 @@ export default function StaffAccessManager() {
     setLoading(true);
     try {
       const [staff, allowed] = await Promise.all([
-        call('/api/os/apartments/v1/staff'),
+        call(`/api/os/apartments/v1/staff?page=${page}&invitePage=${invitePage}&pageSize=25&q=${encodeURIComponent(query)}`),
         call('/api/os/apartments/v1/staff?view=options'),
       ]);
       setDirectory({ staff: staff.staff || [], invitations: staff.invitations || [] });
+      setPagination(staff.pagination || { page, pageSize: 25, total: 0, hasMore: false });
+      setInvitationPagination(staff.invitationPagination || { page: invitePage, pageSize: 25, total: 0, hasMore: false });
       setOptions(allowed);
       setRoleId((current) => current || allowed.roles?.[0]?.id || '');
       setScopeId((current) => current || allowed.scopes?.[0]?.id || '');
     } catch (loadError) { setError(loadError.message); }
     finally { setLoading(false); }
-  }, []);
+  }, [invitePage, page, query]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void refresh(); }, 0);
+    const timer = window.setTimeout(() => { void refresh(); }, 250);
     return () => window.clearTimeout(timer);
   }, [refresh]);
 
@@ -96,11 +102,11 @@ export default function StaffAccessManager() {
     catch { setError('Clipboard access is unavailable; select and copy the link manually.'); }
   }
 
-  const visible = directory.staff.filter((person) => `${person.displayName} ${person.email} ${person.roleLabel} ${person.scopeName}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = directory.staff;
   const chosenRole = options.roles.find((role) => role.id === roleId);
   const chosenScope = options.scopes.find((scope) => scope.id === scopeId);
 
-  return <main className={styles.page}>
+  return <div className={styles.page}>
     <header className={styles.header}>
       <div><p className={styles.kicker}>KEDU APARTMENTS · KEDU IDENTITY</p><h1>Staff access</h1><p>Invite staff to sign in with their own Kedu Identity account and grant only the role and property they need.</p></div>
       <nav><Link href="/OS/identity">Identity</Link><Link href="/os/apartments-staff">Staff home</Link></nav>
@@ -128,8 +134,9 @@ export default function StaffAccessManager() {
       {loading ? <p className={styles.empty}>Loading staff…</p> : visible.length === 0 ? <p className={styles.empty}>No staff assignments found for this view.</p> : <div className={styles.tableWrap}><table><thead><tr><th>Staff</th><th>Role</th><th>Property</th><th>Status</th><th>Actions</th></tr></thead><tbody>
         {visible.map((person) => <tr key={`${person.principalId}:${person.assignmentId}`}><td><strong>{person.displayName || 'Staff member'}</strong><small>{person.email}</small></td><td>{person.roleLabel}</td><td>{person.scopeName}</td><td><span className={person.status === 'active' ? styles.active : styles.inactive}>{person.status}</span></td><td className={styles.actions}>{person.canAssign && person.status === 'active' && <button type="button" className={styles.quiet} onClick={() => openAssign(person)}>Assign role</button>}{person.canSuspend && person.status === 'active' && <button type="button" className={styles.danger} onClick={() => suspend(person)}>Suspend</button>}</td></tr>)}
       </tbody></table></div>}
+      <div className={styles.pagination}><span>{pagination.total} assignments · page {pagination.page}</span><div><button type="button" className={styles.secondary} disabled={loading || page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</button><button type="button" className={styles.secondary} disabled={loading || !pagination.hasMore} onClick={() => setPage((current) => current + 1)}>Next</button></div></div>
     </section>
 
-    <section className={styles.card}><h2>Pending invitations</h2>{directory.invitations.length ? directory.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><small>{invite.role} · {invite.scope}</small></div><span>{invite.status} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>) : <p className={styles.empty}>No invitations to display.</p>}</section>
-  </main>;
+    <section className={styles.card}><h2>Invitation history</h2>{directory.invitations.length ? directory.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><small>{invite.role} · {invite.scope}</small></div><span>{invite.status} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>) : <p className={styles.empty}>No invitations to display.</p>}<div className={styles.pagination}><span>{invitationPagination.total} invitations · page {invitationPagination.page}</span><div><button type="button" className={styles.secondary} disabled={loading || invitePage <= 1} onClick={() => setInvitePage((current) => Math.max(1, current - 1))}>Previous</button><button type="button" className={styles.secondary} disabled={loading || !invitationPagination.hasMore} onClick={() => setInvitePage((current) => current + 1)}>Next</button></div></div></section>
+  </div>;
 }

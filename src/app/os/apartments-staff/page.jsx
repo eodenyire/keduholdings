@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getApartmentsWorkerContext } from '@/lib/kedu-identity/apartments-staff';
 import StaffAccessManager from './StaffAccessManager';
+import WorkQueue from './WorkQueue';
+import LegacyAccountLinker from './LegacyAccountLinker';
 import styles from './staff.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +22,8 @@ export default async function ApartmentsStaffPage() {
   return <main className={styles.page}>
     <header className={styles.header}><div><p className={styles.kicker}>KEDU APARTMENTS · STAFF PORTAL</p><h1>Welcome, {context.principal.displayName}</h1><p>You are signed in with Kedu Identity. Your access is limited to the assigned properties and duties below.</p></div><nav><Link href="/OS/identity">Kedu Identity</Link></nav></header>
     <section className={styles.card}><h2>Your active assignments</h2>{context.assignments.map((assignment) => <div className={styles.inviteRow} key={`${assignment.roleKey}:${assignment.scopeKey}`}><div><strong>{assignment.roleLabel}</strong><small>{assignment.scopeName}</small></div><span>{assignment.permissions.length} permitted actions</span></div>)}</section>
-    <section className={styles.card}><h2>Your work area</h2><p>Your account and scoped Apartments access are active. Work queues are being added next; until then, this portal confirms the role and property access assigned to your Identity account.</p><p>For safety, this staff portal does not expose booking customer details, payment records, or finance data unless a separate authorized workflow is implemented.</p></section>
+    <WorkQueue />
+    <LegacyAccountLinker />
     {isManager && <StaffAccessManager />}
   </main>;
 }

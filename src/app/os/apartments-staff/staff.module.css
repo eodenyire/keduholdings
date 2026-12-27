@@ -36,7 +36,20 @@
 .error, .success { border-radius: 10px; padding: 12px 15px; }
 .error { color: #8c2020; border: 1px solid #efc1bd; background: #fff6f5; }
 .success { color: #165845; border: 1px solid #b9ddd1; background: #f3fbf8; }
+.warning { border-left: 3px solid #bb7b19; background: #fff9ed; padding: 10px 12px; color: #614719; line-height: 1.5; }
+.pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; color: #617174; font-size: .9rem; }
+.pagination > div { display: flex; gap: 8px; }
+.taskList { display: grid; gap: 12px; }
+.taskCard { border: 1px solid #e1e9e7; border-radius: 12px; padding: 16px; background: #fbfdfc; }
+.taskHeading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.taskHeading h3 { margin: 5px 0; font-size: 1.05rem; }
+.taskMeta { color: #617174; font-size: .84rem; text-transform: capitalize; }
+.checklist { display: grid; gap: 9px; margin: 14px 0; }
+.checklist label { display: flex; align-items: flex-start; gap: 9px; line-height: 1.4; }
+.checklist input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #075c57; }
+.taskActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.primary:focus-visible, .secondary:focus-visible, .danger:focus-visible, .quiet:focus-visible, .form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible, .header a:focus-visible { outline: 3px solid #2f8e83; outline-offset: 2px; }
 .linkCard > div { display: flex; gap: 8px; }
 .linkCard input { flex: 1; min-width: 0; font: .85rem ui-monospace, monospace; }
 .linkCard button { background: #233e40; color: white; }
-@media (max-width: 700px) { .page { width: calc(100% - 20px); padding-top: 24px; } .header { flex-direction: column; } .header nav { width: 100%; } .card, .linkCard { padding: 15px; } .cardHeading { flex-direction: column; align-items: stretch; } .linkCard > div { flex-direction: column; } .tableWrap th, .tableWrap td { padding: 9px 6px; font-size: .84rem; } .actions { display: grid; gap: 5px; white-space: normal; } .inviteRow { flex-direction: column; } }
+@media (max-width: 700px) { .page { width: calc(100% - 20px); padding-top: 24px; } .header { flex-direction: column; } .header nav { width: 100%; } .card, .linkCard { padding: 15px; } .cardHeading { flex-direction: column; align-items: stretch; } .linkCard > div { flex-direction: column; } .tableWrap th, .tableWrap td { padding: 9px 6px; font-size: .84rem; } .actions { display: grid; gap: 5px; white-space: normal; } .inviteRow { flex-direction: column; } .pagination { align-items: flex-start; flex-direction: column; } .taskHeading { flex-direction: column; gap: 4px; } .taskActions > button { flex: 1 1 auto; } }

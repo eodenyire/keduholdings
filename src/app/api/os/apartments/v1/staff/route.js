@@ -16,11 +16,12 @@ async function readBody(request) {
 }
 
 export async function GET(request) {
-  const result = await listApartmentsStaffForCurrentSession();
+  const params = new URL(request.url).searchParams;
+  const result = await listApartmentsStaffForCurrentSession({ page: params.get('page'), pageSize: params.get('pageSize'), invitationPage: params.get('invitePage'), search: params.get('q') || '' });
   if (result.status !== 'ok') return json({ error: { code: errorCode(result.status), message: 'Staff access could not be loaded for this account.' } }, statusCode(result.status));
-  const optionsOnly = new URL(request.url).searchParams.get('view') === 'options';
+  const optionsOnly = params.get('view') === 'options';
   if (optionsOnly) return json({ roles: result.roles, scopes: result.scopes, canInvite: result.canInvite, canAssign: result.canAssign, canSuspend: result.canSuspend });
-  return json({ staff: result.staff, invitations: result.invitations, principal: result.principal });
+  return json({ staff: result.staff, invitations: result.invitations, principal: result.principal, pagination: result.pagination, invitationPagination: result.invitationPagination });
 }
 
 export async function POST(request) {

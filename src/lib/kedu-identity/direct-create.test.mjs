@@ -30,7 +30,10 @@ test('direct-create RPC is service-role only and creates the full identity atomi
   assert.match(migration, /insert into public\.kedu_identity_provider_identities/i);
   assert.match(migration, /insert into public\.kedu_identity_memberships[\s\S]+'active'/i);
   assert.match(migration, /insert into public\.kedu_identity_role_assignments/i);
-  assert.match(migration, /identity\.principal\.created_by_admin/i);
+  // Event key must satisfy kedu_identity_audit_event_key_format
+  // (^[a-z][a-z0-9]*([.][a-z][a-z0-9]*){1,6}$): no underscores.
+  assert.match(migration, /identity\.principal\.createdbyadmin/i);
+  assert.doesNotMatch(migration, /identity\.principal\.created_by_admin/i);
   assert.match(migration, /insert into public\.kedu_identity_audit_events/i);
 });
 
@@ -73,6 +76,12 @@ test('admin UI offers direct creation alongside invitations', () => {
   assert.match(manager, /Temporary password/);
   assert.match(manager, /Reason for creating this account/);
   assert.match(manager, /change it and set up an authenticator on first sign-in/);
+  // Failures must surface the specific reason, not a generic message.
+  assert.match(manager, /identity_already_exists: 'An account or identity already exists/);
+  assert.match(manager, /invalid_request: 'Some details are not valid/);
+  assert.match(manager, /access_denied: 'Your administrator session is not permitted/);
+  assert.match(manager, /identity_unavailable: 'Identity service is temporarily unavailable/);
+  assert.match(manager, /role_label \|\| roleById\.get\(invite\.role_id\)/);
 });
 
 test('first sign-in forces a password change before MFA or access', () => {

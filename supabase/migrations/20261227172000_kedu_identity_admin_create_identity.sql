@@ -105,7 +105,7 @@ begin
   ) values (
     p_tenant_id,
     p_actor_principal_id,
-    'identity.principal.created_by_admin',
+    'identity.principal.createdbyadmin',
     'principal',
     v_principal_id::text,
     p_scope_id,

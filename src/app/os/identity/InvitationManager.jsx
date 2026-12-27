@@ -77,11 +77,20 @@ export default function InvitationManager({ tenantId }) {
     try {
       const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ action: 'create_identity', tenantId, email, displayName, password: initialPassword, roleId, scopeId, reason }) });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+      if (!response.ok) {
+        const reasons = {
+          identity_already_exists: 'An account or identity already exists for this email address. Use a different email, or ask the person to sign in to Kedu Identity.',
+          invalid_request: 'Some details are not valid. Check the full name, email, temporary password (at least 12 characters), role, property, and reason (at least 5 characters), then try again.',
+          access_denied: 'Your administrator session is not permitted to create this account at the selected property. Make sure you completed the authenticator check, then try again.',
+          authentication_required: 'Your session has expired. Sign in to Kedu Identity again (including the authenticator check), then retry.',
+          identity_unavailable: 'Identity service is temporarily unavailable. No account was created — please wait a moment and try again.',
+        };
+        throw new Error(reasons[result.error] || 'This account could not be created. Please try again.');
+      }
       const created = result.identity;
       setMessage(`${activeType.label} account created for ${created.displayName} (${created.email}) as ${created.roleLabel || created.roleKey}. Give them the temporary password you set through a secure channel — they will be asked to change it and set up an authenticator on first sign-in. A confirmation email ${created.confirmationSent ? 'was sent to them' : 'could not be sent automatically — please tell them to sign in at Kedu Identity'}; membership is active immediately.`);
       setEmail(''); setDisplayName(''); setInitialPassword(''); setReason('');
-    } catch { setMessage('Could not create this account. Check the name, email, role, property and reason, then try again. The email may already have an account.'); }
+    } catch (error) { setMessage(error?.message || 'This account could not be created. Please try again.'); }
     setBusy(false);
   }
 
@@ -174,7 +183,7 @@ export default function InvitationManager({ tenantId }) {
       {link && <div className={styles.inviteLink}><label htmlFor="identity-invite-link">Copy invitation link</label><input id="identity-invite-link" readOnly value={link} onFocus={(e) => e.target.select()} /><button type="button" className={styles.secondaryButton} onClick={() => navigator.clipboard?.writeText(link)}>Copy</button></div>}
       {message && <p className={styles.statusMessage} role="status">{message}</p>}
 
-      <div className={styles.inviteList}><h3>Pending &amp; recent invitations</h3>{data.invitations.length === 0 ? <p className={styles.authCopy}>No invitations yet. Create your first tenant or staff invitation above.</p> : data.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><span>{invite.status} · {roleById.get(invite.role_id)?.display_name || ''} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>{invite.status === 'pending' && <span><button type="button" className={styles.textButton} disabled={busy} onClick={() => resend(invite.id)}>Resend</button>{' '}<button type="button" className={styles.textButton} disabled={busy} onClick={() => revoke(invite.id)}>Revoke</button></span>}</div>)}</div>
+      <div className={styles.inviteList}><h3>Pending &amp; recent invitations</h3>{data.invitations.length === 0 ? <p className={styles.authCopy}>No invitations yet. Create your first tenant or staff invitation above.</p> : data.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><span>{invite.status} · {invite.role_label || roleById.get(invite.role_id)?.display_name || 'Role'} · {invite.scope_label ? ` · ${invite.scope_label}` : ''} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>{invite.status === 'pending' && <span><button type="button" className={styles.textButton} disabled={busy} onClick={() => resend(invite.id)}>Resend</button>{' '}<button type="button" className={styles.textButton} disabled={busy} onClick={() => revoke(invite.id)}>Revoke</button></span>}</div>)}</div>
     </>}
 
     <p className={styles.authCopy}>Staff for Kedu Apartments can also be managed in the <Link href="/os/apartments-staff">Apartments staff portal</Link>.</p>

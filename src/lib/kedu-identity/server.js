@@ -300,7 +300,26 @@ export async function listInvitationsForCurrentSession(tenantId) {
   const { data, error } = await session.admin.from('kedu_identity_invitations')
     .select('id,invitee_email,status,expires_at,created_at,scope_id,role_id')
     .eq('tenant_id', tenantId).in('scope_id', scopeIds).order('created_at', { ascending: false }).limit(100);
-  return error ? { status: 'unavailable' } : { status: 'ok', invitations: data ?? [] };
+  if (error) return { status: 'unavailable' };
+  // Resolve role/scope display names for every listed invitation, not
+  // only grantable roles, so tenant invites never render a blank role.
+  const invitations = data ?? [];
+  const roleIds = [...new Set(invitations.map((i) => i.role_id).filter(Boolean))];
+  const [{ data: roles }, { data: scopes }] = await Promise.all([
+    roleIds.length ? session.admin.from('kedu_identity_roles').select('id,role_key,display_name').eq('tenant_id', tenantId).in('id', roleIds) : Promise.resolve({ data: [] }),
+    session.admin.from('kedu_identity_scopes').select('id,display_name').eq('tenant_id', tenantId).in('id', scopeIds),
+  ]);
+  const roleById = new Map((roles ?? []).map((r) => [r.id, r]));
+  const scopeById = new Map((scopes ?? []).map((s) => [s.id, s]));
+  return {
+    status: 'ok',
+    invitations: invitations.map((invite) => ({
+      ...invite,
+      role_key: roleById.get(invite.role_id)?.role_key ?? null,
+      role_label: roleById.get(invite.role_id)?.display_name ?? null,
+      scope_label: scopeById.get(invite.scope_id)?.display_name ?? null,
+    })),
+  };
 }
 
 export async function getInvitationOptionsForCurrentSession(tenantId) {

@@ -27,7 +27,7 @@ function Message({ children, error = false }) {
   return <p role={error ? 'alert' : 'status'} className={error ? styles.errorMessage : styles.statusMessage}>{children}</p>;
 }
 
-export default function KeduIdentityPage({ context }) {
+export default function KeduIdentityPage({ context, recoveryCallback = false, recoveryError = false, recoveryDone = false, oauthError = false }) {
   const router = useRouter();
   const client = getIdentityBrowserClient();
   const [email, setEmail] = useState('');
@@ -35,29 +35,31 @@ export default function KeduIdentityPage({ context }) {
   const [fullName, setFullName] = useState('');
   const [formMode, setFormMode] = useState('sign_in');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState(context?.mode === 'mfa_required' ? 'checking' : 'sign_in');
+  const [step, setStep] = useState(recoveryCallback ? 'recover_password' : context?.mode === 'mfa_required' ? 'checking' : 'sign_in');
   const [factor, setFactor] = useState(null);
   const [enrollment, setEnrollment] = useState(null);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const [isError, setIsError] = useState(false);
+  const [message, setMessage] = useState(recoveryError
+    ? 'That password-reset link could not be verified or has expired. Request a new link and try again.'
+    : recoveryDone
+      ? 'Your password has been reset. Sign in with the new password and complete your security check.'
+      : oauthError ? 'Google sign-in could not be completed. Please try again.' : '');
+  const [isError, setIsError] = useState(recoveryError || oauthError);
   const bootstrapAttempted = useRef(false);
 
   useEffect(() => {
-    if (context?.mode === 'mfa_required' && client) void prepareMfa();
+    if (context?.mode === 'mfa_required' && client && !recoveryCallback) void prepareMfa();
     // The server mode changes only on a route refresh; this effect prepares the verified factor challenge.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context?.mode]);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('oauth') === 'error') {
-      setNotice('Google sign-in could not be completed. Please try again.', true);
+    if (recoveryCallback || recoveryError || recoveryDone || oauthError) {
       window.history.replaceState(null, '', window.location.pathname + window.location.hash);
     }
-  }, []);
+  }, [oauthError, recoveryCallback, recoveryDone, recoveryError]);
 
   function setNotice(text, error = false) {
     setMessage(text);
@@ -118,6 +120,41 @@ export default function KeduIdentityPage({ context }) {
     if (error) return setNotice('We couldn’t sign you in. Check your details or contact your Kedu administrator.', true);
     setPassword('');
     await prepareMfa();
+  }
+
+  async function requestPasswordReset(event) {
+    event.preventDefault();
+    if (!client) return;
+    setBusy(true);
+    setNotice('');
+    const redirectTo = new URL('/OS/identity/auth/callback?mode=recovery', window.location.origin).toString();
+    const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+    setBusy(false);
+    if (error) return setNotice('We couldn’t send a reset link right now. Please try again later or contact your Kedu administrator.', true);
+    setFormMode('sign_in');
+    setNotice('If an account exists for that email, password-reset instructions have been sent. Check your inbox and follow the link to continue.', false);
+  }
+
+  async function finishPasswordRecovery(event) {
+    event.preventDefault();
+    if (!client) return;
+    if (newPassword.length < 12) return setNotice('Choose a new password of at least 12 characters.', true);
+    if (newPassword !== confirmPassword) return setNotice('The new passwords do not match.', true);
+    setBusy(true);
+    setNotice('');
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (error) {
+      setBusy(false);
+      return setNotice('Your password could not be reset. Request a fresh link and try again.', true);
+    }
+    await client.auth.signOut({ scope: 'local' });
+    setBusy(false);
+    setNewPassword('');
+    setConfirmPassword('');
+    setStep('sign_in');
+    setFormMode('sign_in');
+    setNotice('Your password has been reset. Sign in with the new password and complete your security check.', false);
+    router.refresh();
   }
 
   async function signUp(event) {
@@ -246,7 +283,20 @@ export default function KeduIdentityPage({ context }) {
           </div>
 
           <aside className={styles.authCard}>
-            {authorized ? (
+            {step === 'recover_password' ? (
+              <>
+                <span className={styles.stateLabel}><ShieldCheck size={13} /> ACCOUNT RECOVERY</span>
+                <h2 className={styles.authTitle}>Choose a new password</h2>
+                <p className={styles.authCopy}>Set a new password of at least 12 characters. Afterward, sign in again and complete your usual MFA security check before opening a Kedu portal.</p>
+                <form className={styles.authForm} onSubmit={finishPasswordRecovery}>
+                  <label htmlFor="identity-recovery-password">New password</label>
+                  <input id="identity-recovery-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={12} maxLength={256} />
+                  <label htmlFor="identity-recovery-confirm-password">Confirm new password</label>
+                  <input id="identity-recovery-confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={12} maxLength={256} />
+                  <button className={styles.submitButton} type="submit" disabled={busy || !client}>{busy ? 'Updating…' : 'Reset password'}</button>
+                </form>
+              </>
+            ) : authorized ? (
               <>
                 <span className={styles.stateLabel}>SIGNED IN</span>
                 <h2 className={styles.authTitle}>Welcome, {context.principal.displayName}</h2>
@@ -349,7 +399,7 @@ export default function KeduIdentityPage({ context }) {
             ) : (
               <>
                 <span className={styles.stateLabel}>KEDU IDENTITY</span>
-                <h2 className={styles.authTitle}>{formMode === 'sign_up' ? 'Create your account' : 'Sign in to Kedu Identity'}</h2>
+                <h2 className={styles.authTitle}>{formMode === 'sign_up' ? 'Create your account' : formMode === 'reset_password' ? 'Reset your password' : 'Sign in to Kedu Identity'}</h2>
                 <p className={styles.authCopy}>Tenants and staff: sign in here with the email and temporary password your Kedu administrator gave you — this one sign-in opens your tenant or staff portal.</p>
                 {formMode === 'sign_in' && <ol className={styles.firstSignInSteps}>
                   <li>First, confirm your email if you received a confirmation link.</li>
@@ -357,23 +407,30 @@ export default function KeduIdentityPage({ context }) {
                   <li>Choose a new password (at least 12 characters), then set up an authenticator app.</li>
                   <li>Open your portal from the welcome page after verification.</li>
                 </ol>}
-                <p className={styles.authCopy}>Use email and password, or continue with Google. Organization access is granted only through the verified first-admin bootstrap or an invitation.</p>
-                <button type="button" className={styles.googleButton} disabled={busy || !client} onClick={signInWithGoogle}>
-                  <span className={styles.googleMark} aria-hidden="true">G</span> Continue with Google
-                </button>
-                <div className={styles.authDivider}><span>OR USE EMAIL AND PASSWORD</span></div>
-                <form className={styles.authForm} onSubmit={formMode === 'sign_up' ? signUp : signIn}>
+                {formMode === 'reset_password' ? (
+                  <p className={styles.authCopy}>Enter the email address on your Kedu Identity account. If it matches an account, we’ll send a secure reset link.</p>
+                ) : <>
+                  <p className={styles.authCopy}>Use email and password, or continue with Google. Organization access is granted only through the verified first-admin bootstrap or an invitation.</p>
+                  <button type="button" className={styles.googleButton} disabled={busy || !client} onClick={signInWithGoogle}>
+                    <span className={styles.googleMark} aria-hidden="true">G</span> Continue with Google
+                  </button>
+                  <div className={styles.authDivider}><span>OR USE EMAIL AND PASSWORD</span></div>
+                </>}
+                <form className={styles.authForm} onSubmit={formMode === 'sign_up' ? signUp : formMode === 'reset_password' ? requestPasswordReset : signIn}>
                   {formMode === 'sign_up' && <>
                     <label htmlFor="identity-full-name">Name</label>
                     <input id="identity-full-name" type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={160} />
                   </>}
                   <label htmlFor="identity-email">Work email</label>
                   <input id="identity-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={320} />
-                  <label htmlFor="identity-password">Password</label>
-                  <input id="identity-password" type="password" autoComplete={formMode === 'sign_up' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={formMode === 'sign_up' ? 12 : 1} maxLength={256} />
-                  <button className={styles.submitButton} type="submit" disabled={busy || !client}>{busy ? 'Please wait…' : formMode === 'sign_up' ? 'Create account' : 'Continue securely'}</button>
+                  {formMode !== 'reset_password' && <>
+                    <label htmlFor="identity-password">Password</label>
+                    <input id="identity-password" type="password" autoComplete={formMode === 'sign_up' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={formMode === 'sign_up' ? 12 : 1} maxLength={256} />
+                  </>}
+                  <button className={styles.submitButton} type="submit" disabled={busy || !client}>{busy ? 'Please wait…' : formMode === 'sign_up' ? 'Create account' : formMode === 'reset_password' ? 'Send reset link' : 'Continue securely'}</button>
                 </form>
-                <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode(formMode === 'sign_up' ? 'sign_in' : 'sign_up'); }}>{formMode === 'sign_up' ? 'Already have an account? Sign in' : 'New to Kedu Identity? Create an account'}</button>
+                {formMode === 'sign_in' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode('reset_password'); }}>Forgot password?</button>}
+                {formMode !== 'sign_in' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode('sign_in'); }}>Back to sign in</button>}
                 {formMode === 'sign_in' && <p className={styles.authCopy}>Already have an account created for you? Stay on Sign in — do not create a new account.</p>}
               </>
             )}

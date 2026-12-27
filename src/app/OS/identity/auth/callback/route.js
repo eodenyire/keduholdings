@@ -21,17 +21,19 @@ function identityConfig() {
   }
 }
 
-function returnToIdentity(request, failed = false) {
+function returnToIdentity(request, failed = false, recovery = false) {
   const target = new URL('/OS/identity', request.url);
-  if (failed) target.searchParams.set('oauth', 'error');
+  if (recovery) target.searchParams.set(failed ? 'recovery_error' : 'recovery', '1');
+  else if (failed) target.searchParams.set('oauth', 'error');
   return NextResponse.redirect(target, { headers: NO_STORE });
 }
 
 export async function GET(request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
+  const recovery = requestUrl.searchParams.get('mode') === 'recovery';
   const config = identityConfig();
-  if (!code || requestUrl.searchParams.has('error') || !config) return returnToIdentity(request, true);
+  if (!code || requestUrl.searchParams.has('error') || !config) return returnToIdentity(request, true, recovery);
 
   try {
     const cookieStore = await cookies();
@@ -46,9 +48,9 @@ export async function GET(request) {
       },
     });
     const { error } = await client.auth.exchangeCodeForSession(code);
-    if (error) return returnToIdentity(request, true);
-    return returnToIdentity(request);
+    if (error) return returnToIdentity(request, true, recovery);
+    return returnToIdentity(request, false, recovery);
   } catch {
-    return returnToIdentity(request, true);
+    return returnToIdentity(request, true, recovery);
   }
 }

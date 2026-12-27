@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const tenantPortal = readFileSync(new URL('../kedu-apartments/tenant-portal.js', import.meta.url), 'utf8');
 const apartmentsStaff = readFileSync(new URL('./apartments-staff.js', import.meta.url), 'utf8');
 const identityPage = readFileSync(new URL('../../app/os/identity/IdentityPage.jsx', import.meta.url), 'utf8');
+const identityCallback = readFileSync(new URL('../../app/OS/identity/auth/callback/route.js', import.meta.url), 'utf8');
 const staffPage = readFileSync(new URL('../../app/os/apartments-staff/page.jsx', import.meta.url), 'utf8');
 const tenantPage = readFileSync(new URL('../../app/os/apartments-tenant/page.jsx', import.meta.url), 'utf8');
 
@@ -36,6 +37,18 @@ test('signed-in Identity profile links into the tenant and staff portals', () =>
   assert.match(identityPage, /href="\/os\/apartments-tenant">Open Kedu Apartments tenant portal/);
   assert.match(identityPage, /href="\/os\/apartments-staff">Open Kedu Apartments staff portal/);
   assert.match(identityPage, /Your Kedu Identity account opens the Kedu businesses you are assigned to/);
+});
+
+test('Identity password recovery uses a verified callback, generic reset response, and local sign-out', () => {
+  assert.match(identityPage, /resetPasswordForEmail\(email\.trim\(\), \{ redirectTo \}\)/);
+  assert.match(identityPage, /auth\/callback\?mode=recovery/);
+  assert.match(identityPage, /If an account exists for that email, password-reset instructions have been sent/);
+  assert.match(identityPage, /auth\.updateUser\(\{ password: newPassword \}\)/);
+  assert.match(identityPage, /signOut\(\{ scope: 'local' \}\)/);
+  assert.match(identityPage, /complete your usual MFA security check/);
+  assert.match(identityCallback, /exchangeCodeForSession\(code\)/);
+  assert.match(identityCallback, /searchParams\.get\('mode'\) === 'recovery'/);
+  assert.match(identityCallback, /recovery_error/);
 });
 
 test('staff portal creation card points back to central Kedu Identity management', () => {

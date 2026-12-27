@@ -8,7 +8,15 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function CanonicalIdentityPage() {
-  const context = await getIdentityRequestContext();
-  return <IdentityPage context={context} />;
+export default async function CanonicalIdentityPage({ searchParams }) {
+  const [context, params] = await Promise.all([getIdentityRequestContext(), searchParams]);
+  return (
+    <IdentityPage
+      context={context}
+      recoveryCallback={params?.recovery === '1'}
+      recoveryError={params?.recovery_error === '1'}
+      recoveryDone={params?.recovery_done === '1'}
+      oauthError={params?.oauth === 'error'}
+    />
+  );
 }

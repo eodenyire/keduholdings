@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
 import { sendInvitationEmail } from './invitation-email.mjs';
+import { buildIdentityAuthCallbackLink, sendIdentityActionEmail } from './admin-action-email.mjs';
 import { APARTMENTS_TENANT_ROLE_KEY } from './invitation-roles.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
@@ -133,7 +134,8 @@ export async function getIdentityRequestContext() {
         .eq('id', membership.tenant_id)
         .maybeSingle();
       if (error || !tenant || tenant.status !== 'active') return null;
-      return { id: membership.id, tenant: { id: tenant.id, slug: tenant.slug, displayName: tenant.display_name } };
+      const directoryAccess = await invitationAuthority({ admin, config, user }, tenant.id, 'identity.members.read');
+      return { id: membership.id, tenant: { id: tenant.id, slug: tenant.slug, displayName: tenant.display_name, canViewDirectory: Boolean(directoryAccess) } };
     }));
     const activeMemberships = tenantResults.filter(Boolean);
     if (activeMemberships.length === 0) {
@@ -544,4 +546,302 @@ export async function acceptInvitationFromCurrentSession(token) {
     p_issuer: `${session.config.url}/auth/v1`, p_display_name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email,
   });
   return error ? { status: error.code === '42501' ? 'invalid' : 'unavailable' } : { status: data?.status === 'accepted' ? 'accepted' : 'invalid' };
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function withinWindow(start, end, now = Date.now()) {
+  const from = start ? Date.parse(start) : null;
+  const until = end ? Date.parse(end) : null;
+  return (from === null || (Number.isFinite(from) && from <= now))
+    && (until === null || (Number.isFinite(until) && until > now));
+}
+
+async function scopedDirectoryAuthority(session, tenantId, permission) {
+  const authority = await invitationAuthority(session, tenantId, permission);
+  if (!authority) return null;
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  return coverage ? { authority, coverage } : null;
+}
+
+async function principalVisibleInCoverage(session, tenantId, principalId, coverage) {
+  const { data: memberships, error: membershipError } = await session.admin
+    .from('kedu_identity_memberships')
+    .select('id,status,valid_from,valid_until')
+    .eq('tenant_id', tenantId).eq('principal_id', principalId).eq('status', 'active').limit(20);
+  if (membershipError || !memberships?.length) return null;
+  const eligibleMemberships = memberships.filter((m) => withinWindow(m.valid_from, m.valid_until));
+  if (!eligibleMemberships.length) return null;
+  const { data: assignments, error: assignmentError } = await session.admin
+    .from('kedu_identity_role_assignments')
+    .select('membership_id,scope_id,effective_from,effective_until,status')
+    .eq('tenant_id', tenantId).in('membership_id', eligibleMemberships.map((m) => m.id)).eq('status', 'active').limit(250);
+  if (assignmentError) return null;
+  const assignment = (assignments ?? []).find((a) => coverage.coveredIds.has(a.scope_id)
+    && withinWindow(a.effective_from, a.effective_until));
+  return assignment ? { membership: eligibleMemberships.find((m) => m.id === assignment.membership_id), scopeId: assignment.scope_id } : null;
+}
+
+export async function getIdentityDirectoryForCurrentSession(tenantId) {
+  if (typeof tenantId !== 'string' || !UUID_PATTERN.test(tenantId)) return { status: 'invalid' };
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const readAccess = await scopedDirectoryAuthority(session, tenantId, 'identity.members.read');
+  if (!readAccess) return { status: 'forbidden' };
+  const [manageAccess, emailAccess, resetAccess] = await Promise.all([
+    scopedDirectoryAuthority(session, tenantId, 'identity.members.manage'),
+    scopedDirectoryAuthority(session, tenantId, 'identity.members.email.manage'),
+    scopedDirectoryAuthority(session, tenantId, 'identity.credentials.reset'),
+  ]);
+  const coveredScopeIds = [...readAccess.coverage.coveredIds];
+  if (!coveredScopeIds.length) return { status: 'forbidden' };
+
+  const { data: memberships, error: membershipError } = await session.admin
+    .from('kedu_identity_memberships')
+    .select('id,principal_id,status,valid_from,valid_until')
+    .eq('tenant_id', tenantId).limit(500);
+  if (membershipError) return { status: 'unavailable' };
+  const membershipIds = (memberships ?? []).map((m) => m.id);
+  if (!membershipIds.length) return { status: 'ok', members: [], permissions: { edit: Boolean(manageAccess), changeEmail: Boolean(emailAccess), resetPassword: Boolean(resetAccess) } };
+
+  const now = Date.now();
+  const { data: assignments, error: assignmentError } = await session.admin
+    .from('kedu_identity_role_assignments')
+    .select('membership_id,role_id,scope_id,status,effective_from,effective_until')
+    .eq('tenant_id', tenantId).in('membership_id', membershipIds).eq('status', 'active').limit(2000);
+  if (assignmentError) return { status: 'unavailable' };
+  const membershipById = new Map((memberships ?? []).map((m) => [m.id, m]));
+  const visibleAssignments = (assignments ?? []).filter((a) => readAccess.coverage.coveredIds.has(a.scope_id)
+    && withinWindow(a.effective_from, a.effective_until, now)
+    && withinWindow(membershipById.get(a.membership_id)?.valid_from, membershipById.get(a.membership_id)?.valid_until, now));
+  const visibleMembershipIds = new Set(visibleAssignments.map((a) => a.membership_id));
+  const visibleMemberships = (memberships ?? []).filter((m) => visibleMembershipIds.has(m.id));
+  const principalIds = [...new Set(visibleMemberships.map((m) => m.principal_id))];
+  if (!principalIds.length) return { status: 'ok', members: [], permissions: { edit: Boolean(manageAccess), changeEmail: Boolean(emailAccess), resetPassword: Boolean(resetAccess) } };
+
+  const [{ data: principals, error: principalError }, { data: providers, error: providerError }, { data: roleRows, error: roleError }, { data: scopes, error: scopeError }] = await Promise.all([
+    session.admin.from('kedu_identity_principals').select('id,display_name,primary_email,status,email_verified_at').in('id', principalIds).limit(500),
+    session.admin.from('kedu_identity_provider_identities').select('principal_id,issuer,subject').eq('issuer', `${session.config.url}/auth/v1`).in('principal_id', principalIds).limit(500),
+    session.admin.from('kedu_identity_roles').select('id,role_key,display_name').eq('tenant_id', tenantId).in('id', [...new Set(visibleAssignments.map((a) => a.role_id))]).limit(500),
+    session.admin.from('kedu_identity_scopes').select('id,display_name').eq('tenant_id', tenantId).in('id', coveredScopeIds).limit(500),
+  ]);
+  if (principalError || providerError || roleError || scopeError) return { status: 'unavailable' };
+  const principalById = new Map((principals ?? []).map((p) => [p.id, p]));
+  const providerByPrincipal = new Map((providers ?? []).map((p) => [p.principal_id, p]));
+  const roleById = new Map((roleRows ?? []).map((r) => [r.id, r]));
+  const scopeById = new Map((scopes ?? []).map((s) => [s.id, s.display_name]));
+  const members = await Promise.all(principalIds.map(async (principalId) => {
+    const principal = principalById.get(principalId);
+    if (!principal) return null;
+    const memberRows = visibleMemberships.filter((m) => m.principal_id === principalId);
+    const memberAssignments = visibleAssignments.filter((a) => memberRows.some((m) => m.id === a.membership_id));
+    const provider = providerByPrincipal.get(principalId);
+    let authEmail = null;
+    let emailConfirmed = false;
+    if (provider) {
+      const { data: authData, error } = await session.admin.auth.admin.getUserById(provider.subject);
+      if (!error && authData?.user) {
+        authEmail = typeof authData.user.email === 'string' ? authData.user.email : null;
+        emailConfirmed = Boolean(authData.user.email_confirmed_at);
+      }
+    }
+    const uniqueRoles = [...new Set(memberAssignments.map((a) => a.role_id))].map((id) => roleById.get(id)).filter(Boolean);
+    const uniqueScopes = [...new Set(memberAssignments.map((a) => a.scope_id))].map((id) => scopeById.get(id)).filter(Boolean);
+    return {
+      principalId,
+      displayName: principal.display_name,
+      email: principal.primary_email,
+      status: principal.status,
+      emailConfirmed,
+      authEmail,
+      roles: uniqueRoles.map((r) => ({ key: r.role_key, label: r.display_name })),
+      scopes: uniqueScopes,
+      permissions: {
+        edit: Boolean(manageAccess && memberAssignments.some((a) => manageAccess.coverage.coveredIds.has(a.scope_id))),
+        changeEmail: Boolean(emailAccess && memberAssignments.some((a) => emailAccess.coverage.coveredIds.has(a.scope_id))),
+        resetPassword: Boolean(resetAccess && memberAssignments.some((a) => resetAccess.coverage.coveredIds.has(a.scope_id))),
+      },
+    };
+  }));
+  return {
+    status: 'ok',
+    members: members.filter(Boolean).sort((a, b) => a.displayName.localeCompare(b.displayName)),
+    permissions: { edit: Boolean(manageAccess), changeEmail: Boolean(emailAccess), resetPassword: Boolean(resetAccess) },
+    truncated: principalIds.length >= 500,
+  };
+}
+
+async function directoryTargetContext(session, tenantId, principalId, permission) {
+  const scoped = await scopedDirectoryAuthority(session, tenantId, permission);
+  if (!scoped) return { status: 'forbidden' };
+  const target = await principalVisibleInCoverage(session, tenantId, principalId, scoped.coverage);
+  return target ? { status: 'ok', actorId: scoped.authority.principalId, scopeId: target.scopeId } : { status: 'forbidden' };
+}
+
+async function providerForPrincipal(session, principalId) {
+  const { data, error } = await session.admin.from('kedu_identity_provider_identities')
+    .select('subject').eq('principal_id', principalId).eq('issuer', `${session.config.url}/auth/v1`).maybeSingle();
+  return error || !data?.subject ? null : data;
+}
+
+async function recordDirectoryAction(session, { tenantId, principalId, actorId, eventKey, outcome }) {
+  const { error } = await session.admin.rpc('kedu_identity_admin_record_action', {
+    p_tenant_id: tenantId,
+    p_principal_id: principalId,
+    p_actor_id: actorId,
+    p_event_key: eventKey,
+    p_outcome: outcome,
+  });
+  return !error;
+}
+
+function trustedIdentityOrigin(value) {
+  try {
+    const requestOrigin = new URL(value);
+    const configuredOrigin = new URL(process.env.KEDU_IDENTITY_APP_ORIGIN || 'https://keduholdings.vercel.app');
+    if (configuredOrigin.protocol !== 'https:' && configuredOrigin.hostname !== 'localhost') return null;
+    if (requestOrigin.origin === configuredOrigin.origin) return configuredOrigin.origin;
+    if (requestOrigin.protocol === 'http:' && requestOrigin.hostname === 'localhost') return requestOrigin.origin;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function actionLinkFrom(data, redirectTo) {
+  let origin;
+  try { origin = new URL(redirectTo).origin; } catch { return null; }
+  return buildIdentityAuthCallbackLink({
+    origin,
+    tokenHash: data?.properties?.hashed_token,
+    verificationType: data?.properties?.verification_type,
+  });
+}
+
+async function createAndDeliverLink(session, { tenantId, principalId, actorId, user, type, newEmail, redirectTo, action, eventKey }) {
+  const params = type === 'email_change_new'
+    ? { type, email: user.email, newEmail, options: { redirectTo } }
+    : { type, email: user.email, options: { redirectTo } };
+  const { data, error } = await session.admin.auth.admin.generateLink(params);
+  if (error) {
+    await recordDirectoryAction(session, { tenantId, principalId, actorId, eventKey, outcome: 'generation_failed' });
+    return { status: error.code === 'email_exists' ? 'duplicate' : 'unavailable' };
+  }
+  const link = actionLinkFrom(data, redirectTo);
+  if (!link) {
+    await recordDirectoryAction(session, { tenantId, principalId, actorId, eventKey, outcome: 'generation_failed' });
+    return { status: 'unavailable' };
+  }
+  if (!await recordDirectoryAction(session, { tenantId, principalId, actorId, eventKey, outcome: 'link_generated' })) return { status: 'unavailable' };
+  const delivery = await sendIdentityActionEmail({ to: newEmail || user.email, link, action });
+  const outcome = delivery.delivered ? 'email_sent' : 'email_unavailable';
+  await recordDirectoryAction(session, { tenantId, principalId, actorId, eventKey, outcome });
+  return {
+    status: 'link_created',
+    destination: newEmail || user.email,
+    emailDelivered: delivery.delivered,
+    actionLink: delivery.delivered ? null : link,
+  };
+}
+
+export async function updateIdentityProfileForCurrentSession({ tenantId, principalId, displayName }) {
+  if (!UUID_PATTERN.test(tenantId || '') || !UUID_PATTERN.test(principalId || '')) return { status: 'invalid' };
+  const name = typeof displayName === 'string' ? displayName.trim() : '';
+  if (!name || name.length > 160) return { status: 'invalid' };
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const target = await directoryTargetContext(session, tenantId, principalId, 'identity.members.manage');
+  if (target.status !== 'ok') return target;
+  const { error } = await session.admin.rpc('kedu_identity_admin_update_principal', {
+    p_tenant_id: tenantId, p_principal_id: principalId, p_actor_id: target.actorId, p_display_name: name,
+  });
+  return error ? { status: error.code === '42501' ? 'forbidden' : 'unavailable' } : { status: 'updated' };
+}
+
+export async function requestIdentityEmailChangeForCurrentSession({ tenantId, principalId, email, origin }) {
+  if (!UUID_PATTERN.test(tenantId || '') || !UUID_PATTERN.test(principalId || '')) return { status: 'invalid' };
+  const newEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail) || newEmail.length > 320) return { status: 'invalid' };
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const target = await directoryTargetContext(session, tenantId, principalId, 'identity.members.email.manage');
+  if (target.status !== 'ok') return target;
+  const provider = await providerForPrincipal(session, principalId);
+  if (!provider) return { status: 'unavailable' };
+  const { data: userData, error: userError } = await session.admin.auth.admin.getUserById(provider.subject);
+  const user = userData?.user;
+  if (userError || !user?.email) return { status: 'unavailable' };
+  const safeOrigin = trustedIdentityOrigin(origin);
+  if (!safeOrigin) return { status: 'invalid' };
+  if (user.email.toLowerCase() === newEmail) {
+    if (user.email_confirmed_at) return { status: 'unchanged', destination: newEmail };
+    return createAndDeliverLink(session, {
+      tenantId, principalId, actorId: target.actorId, user, type: 'signup',
+      redirectTo: `${safeOrigin}/OS/identity/auth/callback`, action: 'email_verification',
+      eventKey: 'identity.member.email_verification_resent',
+    });
+  }
+  return createAndDeliverLink(session, {
+    tenantId, principalId, actorId: target.actorId, user, type: 'email_change_new', newEmail,
+    redirectTo: `${safeOrigin}/OS/identity/auth/callback`, action: 'email_change',
+    eventKey: 'identity.member.email_change_requested',
+  });
+}
+
+export async function resendIdentityEmailVerificationForCurrentSession({ tenantId, principalId, origin }) {
+  if (!UUID_PATTERN.test(tenantId || '') || !UUID_PATTERN.test(principalId || '')) return { status: 'invalid' };
+  const safeOrigin = trustedIdentityOrigin(origin);
+  if (!safeOrigin) return { status: 'invalid' };
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const target = await directoryTargetContext(session, tenantId, principalId, 'identity.members.email.manage');
+  if (target.status !== 'ok') return target;
+  const provider = await providerForPrincipal(session, principalId);
+  if (!provider) return { status: 'unavailable' };
+  const { data, error } = await session.admin.auth.admin.getUserById(provider.subject);
+  if (error || !data?.user?.email) return { status: 'unavailable' };
+  if (data.user.email_confirmed_at) return { status: 'already_verified', destination: data.user.email };
+  return createAndDeliverLink(session, {
+    tenantId, principalId, actorId: target.actorId, user: data.user, type: 'signup',
+    redirectTo: `${safeOrigin}/OS/identity/auth/callback`, action: 'email_verification',
+    eventKey: 'identity.member.email_verification_resent',
+  });
+}
+
+export async function requestIdentityPasswordResetForCurrentSession({ tenantId, principalId, origin }) {
+  if (!UUID_PATTERN.test(tenantId || '') || !UUID_PATTERN.test(principalId || '')) return { status: 'invalid' };
+  const safeOrigin = trustedIdentityOrigin(origin);
+  if (!safeOrigin) return { status: 'invalid' };
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const target = await directoryTargetContext(session, tenantId, principalId, 'identity.credentials.reset');
+  if (target.status !== 'ok') return target;
+  const provider = await providerForPrincipal(session, principalId);
+  if (!provider) return { status: 'unavailable' };
+  const { data, error } = await session.admin.auth.admin.getUserById(provider.subject);
+  if (error || !data?.user?.email) return { status: 'unavailable' };
+  return createAndDeliverLink(session, {
+    tenantId, principalId, actorId: target.actorId, user: data.user, type: 'recovery',
+    redirectTo: `${safeOrigin}/OS/identity/auth/callback?mode=recovery`, action: 'password_reset',
+    eventKey: 'identity.credentials.reset_link_requested',
+  });
+}
+
+/** Sync the profile email only after Supabase Auth confirms the linked subject. */
+export async function syncVerifiedIdentityEmail(authUser) {
+  if (!authUser?.id || !authUser?.email || !authUser?.email_confirmed_at) return false;
+  const config = identityConfig();
+  const admin = identityAdminClient(config);
+  if (!admin) return false;
+  const issuer = `${config.url}/auth/v1`;
+  const { data: linked, error: linkError } = await admin.from('kedu_identity_provider_identities')
+    .select('principal_id').eq('issuer', issuer).eq('subject', authUser.id).maybeSingle();
+  if (linkError || !linked) return false;
+  const normalizedEmail = authUser.email.trim().toLowerCase();
+  const { data, error } = await admin.rpc('kedu_identity_sync_verified_email', {
+    p_principal_id: linked.principal_id,
+    p_email: normalizedEmail,
+    p_verified_at: authUser.email_confirmed_at,
+  });
+  return !error && data === true;
 }

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Building2, Fingerprint, ShieldCheck } from 'lucide-react';
 import { getIdentityBrowserClient } from '@/lib/kedu-identity/browser';
 import InvitationManager from './InvitationManager';
+import IdentityDirectory from './IdentityDirectory';
 import styles from './identity.module.css';
 
 function BrandHeader() {
@@ -45,7 +46,7 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
     ? 'That password-reset link could not be verified or has expired. Request a new link and try again.'
     : recoveryDone
       ? 'Your password has been reset. Sign in with the new password and complete your security check.'
-      : oauthError ? 'Google sign-in could not be completed. Please try again.' : '');
+      : oauthError ? 'That sign-in or email-confirmation link could not be completed. Please try again or request a fresh link.' : '');
   const [isError, setIsError] = useState(recoveryError || oauthError);
   const bootstrapAttempted = useRef(false);
 
@@ -310,7 +311,12 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
                   <p className={styles.authCopy}><Link href="/os/apartments-tenant">Open Kedu Apartments tenant portal</Link></p>
                   <p className={styles.authCopy}><Link href="/os/apartments-staff">Open Kedu Apartments staff portal</Link></p>
                 </div>
-                {context.memberships.map(({ id, tenant }) => <InvitationManager key={id} tenantId={tenant.id} />)}
+                {context.memberships.map(({ id, tenant }) => (
+                  <div key={id}>
+                    {tenant.canViewDirectory && <IdentityDirectory tenantId={tenant.id} />}
+                    {tenant.canViewDirectory && <InvitationManager tenantId={tenant.id} />}
+                  </div>
+                ))}
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>
             ) : unavailable ? (

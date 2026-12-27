@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { syncVerifiedIdentityEmail } from '@/lib/kedu-identity/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,9 +32,17 @@ function returnToIdentity(request, failed = false, recovery = false) {
 export async function GET(request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
-  const recovery = requestUrl.searchParams.get('mode') === 'recovery';
+  const tokenHash = requestUrl.searchParams.get('token_hash');
+  const verificationType = requestUrl.searchParams.get('type');
+  const allowedTypes = new Set(['signup', 'email', 'email_change', 'recovery']);
+  const recovery = requestUrl.searchParams.get('mode') === 'recovery' || verificationType === 'recovery';
   const config = identityConfig();
-  if (!code || requestUrl.searchParams.has('error') || !config) return returnToIdentity(request, true, recovery);
+  const invalidTokenHash = tokenHash && (!/^[A-Za-z0-9_-]{20,256}$/.test(tokenHash)
+    || !allowedTypes.has(verificationType)
+    || ((verificationType === 'recovery') !== recovery));
+  if ((!code && !tokenHash) || invalidTokenHash || requestUrl.searchParams.has('error') || !config) {
+    return returnToIdentity(request, true, recovery);
+  }
 
   try {
     const cookieStore = await cookies();
@@ -47,8 +56,11 @@ export async function GET(request) {
         },
       },
     });
-    const { error } = await client.auth.exchangeCodeForSession(code);
+    const { data, error } = tokenHash
+      ? await client.auth.verifyOtp({ token_hash: tokenHash, type: verificationType })
+      : await client.auth.exchangeCodeForSession(code);
     if (error) return returnToIdentity(request, true, recovery);
+    if (!recovery && data?.user?.email_confirmed_at) await syncVerifiedIdentityEmail(data.user);
     return returnToIdentity(request, false, recovery);
   } catch {
     return returnToIdentity(request, true, recovery);

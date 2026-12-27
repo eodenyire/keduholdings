@@ -7,6 +7,7 @@ const bootstrapMigration = readFileSync(new URL('../../../supabase/migrations/20
 const aclHardeningMigration = readFileSync(new URL('../../../supabase/migrations/20261226093806_kedu_identity_bootstrap_state_acl_hardening.sql', import.meta.url), 'utf8');
 const invitationMigration = readFileSync(new URL('../../../supabase/migrations/20261226143421_kedu_identity_invitations.sql', import.meta.url), 'utf8');
 const authMethodsMigration = readFileSync(new URL('../../../supabase/migrations/20261226202018_kedu_identity_auth_methods.sql', import.meta.url), 'utf8');
+const directoryMigration = readFileSync(new URL('../../../supabase/migrations/20261227221500_kedu_identity_admin_directory.sql', import.meta.url), 'utf8');
 const tables = [
   'kedu_identity_tenants', 'kedu_identity_principals', 'kedu_identity_provider_identities',
   'kedu_identity_scopes', 'kedu_identity_memberships', 'kedu_identity_permissions',
@@ -100,4 +101,28 @@ test('invitation lifecycle is atomic, server-only, email-bound, expiring, and au
   assert.match(invitationMigration, /revoke all on function public\.kedu_identity_accept_invitation[\s\S]+from public,anon,authenticated/i);
   assert.match(invitationMigration, /grant execute on function public\.kedu_identity_accept_invitation[\s\S]+to service_role/i);
   assert.doesNotMatch(invitationMigration, /grant [^;]+ to (anon|authenticated)\b/i);
+});
+
+test('grants email and password recovery permissions only to the scoped Identity administrator role', () => {
+  assert.match(directoryMigration, /identity\.members\.email\.manage/i);
+  assert.match(directoryMigration, /identity\.credentials\.reset/i);
+  assert.match(directoryMigration, /where t\.slug = 'kedu-holdings'/i);
+  assert.match(directoryMigration, /r\.role_key = 'identity_administrator'/i);
+  assert.doesNotMatch(directoryMigration, /grant [^;]+ to (anon|authenticated)\b/i);
+});
+
+test('profile edits are atomic with audit, and admin audit actions are allowlisted and server-only', () => {
+  assert.match(directoryMigration, /create or replace function public\.kedu_identity_admin_update_principal/i);
+  assert.match(directoryMigration, /security definer\s+set search_path = pg_catalog/i);
+  assert.match(directoryMigration, /identity\.member\.profile_updated/i);
+  assert.match(directoryMigration, /insert into public\.kedu_identity_audit_events/i);
+  assert.match(directoryMigration, /create or replace function public\.kedu_identity_admin_record_action/i);
+  assert.match(directoryMigration, /identity\.credentials\.reset_link_requested/i);
+  assert.match(directoryMigration, /revoke all on function public\.kedu_identity_admin_update_principal[\s\S]+from public, anon, authenticated/i);
+  assert.match(directoryMigration, /grant execute on function public\.kedu_identity_admin_update_principal[\s\S]+to service_role/i);
+  assert.match(directoryMigration, /grant execute on function public\.kedu_identity_admin_record_action[\s\S]+to service_role/i);
+  assert.match(directoryMigration, /create or replace function public\.kedu_identity_sync_verified_email/i);
+  assert.match(directoryMigration, /identity\.member\.email_verified/i);
+  assert.match(directoryMigration, /grant execute on function public\.kedu_identity_sync_verified_email[\s\S]+to service_role/i);
+  assert.doesNotMatch(directoryMigration, /auth\.users|password_hash|refresh_token/i);
 });

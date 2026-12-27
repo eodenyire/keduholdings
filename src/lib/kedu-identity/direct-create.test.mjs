@@ -51,7 +51,8 @@ test('server direct-create requires verified admin, grant coverage and rollback 
   assert.match(server, /invitationAuthority\(session, tenantId, 'identity\.invites\.create'\)/);
   assert.match(server, /actorScopeCoverage\(session, tenantId, authority\)/);
   assert.match(server, /coverage\.coveredIds\.has\(scopeId\)/);
-  assert.match(server, /coverage\.canGrantAt/);
+  assert.match(server, /coverage\.canGrantRoleAt/);
+  assert.match(server, /return canGrantAt\(targetPerms, scopeId\)/);
   assert.match(server, /password\.length < 12/);
   assert.match(server, /cleanReason\.length < 5/);
   assert.match(server, /auth\.admin\.createUser/);
@@ -113,4 +114,22 @@ test('direct-create can grant an optional second role at the same scope', () => 
   assert.match(manager, /Second role \(optional\)/);
   assert.match(manager, /secondRoleId: secondRoleId \|\| null/);
   assert.match(manager, /plus \$\{created\.secondRoleLabel\}/);
+});
+
+test('tenant self-service role is grantable by an identity administrator without tenant permissions', () => {
+  // Regression: the Apartments Tenant role carries tenant-only
+  // permissions (apartments.tenant.portal/.maintenance) that no staff
+  // or identity-admin role holds, so strict permission containment
+  // filtered it out of the role picker entirely ("Select role" only).
+  assert.match(server, /APARTMENTS_TENANT_ROLE_KEY/);
+  assert.match(server, /function canGrantRoleAt\(roleKey, targetPerms, scopeId\)/);
+  assert.match(server, /roleKey === APARTMENTS_TENANT_ROLE_KEY\) return coverageHasInviteAt\(scopeId\)/);
+  assert.match(server, /permissionsCovering\(scopeId\)\.has\('identity\.invites\.create'\)/);
+  // All other roles keep strict containment, and every grant path
+  // (options list, invitation, direct-create primary + second role)
+  // goes through canGrantRoleAt.
+  assert.match(server, /return canGrantAt\(targetPerms, scopeId\)/);
+  assert.match(server, /coverage\.canGrantRoleAt\(role\.role_key, keys, scope\.id\)/);
+  assert.match(server, /coverage\.canGrantRoleAt\(role\.role_key,/);
+  assert.match(server, /coverage\.canGrantRoleAt\(second\.role_key,/);
 });

@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
 import { sendInvitationEmail } from './invitation-email.mjs';
+import { APARTMENTS_TENANT_ROLE_KEY } from './invitation-roles.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
 const PUBLISHABLE_KEY_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY';
@@ -286,7 +287,23 @@ async function actorScopeCoverage(session, tenantId, authority) {
     const held = permissionsCovering(scopeId);
     return (targetPerms ?? []).every((p) => held.has(p));
   }
-  return { scopes: covered, coveredIds: new Set(covered.map((s) => s.id)), permissionsCovering, canGrantAt };
+  // The Apartments Tenant role is a self-service portal role: its
+  // permissions (apartments.tenant.portal / .maintenance) belong to the
+  // tenant, not to staff. An actor holding identity.invites.create at an
+  // ancestor scope must be able to grant it without personally holding
+  // tenant permissions; otherwise the tenant role can never be offered
+  // by an administrator. This exception applies ONLY to that role —
+  // every other role still requires full permission containment above,
+  // and the actor must still hold identity.invites.create (checked by
+  // invitationAuthority) at a scope covering the target.
+  function canGrantRoleAt(roleKey, targetPerms, scopeId) {
+    if (roleKey === APARTMENTS_TENANT_ROLE_KEY) return coverageHasInviteAt(scopeId);
+    return canGrantAt(targetPerms, scopeId);
+  }
+  function coverageHasInviteAt(scopeId) {
+    return permissionsCovering(scopeId).has('identity.invites.create');
+  }
+  return { scopes: covered, coveredIds: new Set(covered.map((s) => s.id)), permissionsCovering, canGrantAt, canGrantRoleAt, coverageHasInviteAt };
 }
 
 export async function listInvitationsForCurrentSession(tenantId) {
@@ -336,7 +353,7 @@ export async function getInvitationOptionsForCurrentSession(tenantId) {
     const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', role.id);
     if (targetError) return { status: 'unavailable' };
     const keys = (targetPerms ?? []).map((p) => p.permission_key);
-    if (coverage.scopes.some((scope) => coverage.canGrantAt(keys, scope.id))) eligibleRoles.push(role);
+    if (coverage.scopes.some((scope) => coverage.canGrantRoleAt(role.role_key, keys, scope.id))) eligibleRoles.push(role);
   }
   const scopes = coverage.scopes
     .map((s) => ({ id: s.id, scope_type: s.scope_type, display_name: s.display_name }))
@@ -358,7 +375,7 @@ export async function createInvitationForCurrentSession({ tenantId, email, roleI
   if (roleError || role?.status !== 'active') return { status: 'invalid' };
   const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', roleId);
   if (targetError) return { status: 'unavailable' };
-  if (!coverage.canGrantAt((targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
+  if (!coverage.canGrantRoleAt(role.role_key, (targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const { data: invitationId, error } = await session.admin.rpc('kedu_identity_create_invitation', {
@@ -404,7 +421,7 @@ export async function createIdentityForCurrentSession({ tenantId, email, display
   if (roleError || role?.status !== 'active') return { status: 'invalid' };
   const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', roleId);
   if (targetError) return { status: 'unavailable' };
-  if (!coverage.canGrantAt((targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
+  if (!coverage.canGrantRoleAt(role.role_key, (targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
   // Optional second role at the SAME scope (e.g. Tenant + Finance so one
   // identity can use both the tenant and staff portals). The actor must
   // be permitted to grant this role at the scope too.
@@ -414,7 +431,7 @@ export async function createIdentityForCurrentSession({ tenantId, email, display
     if (secondError || second?.status !== 'active') return { status: 'invalid' };
     const { data: secondPerms, error: secondPermError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', cleanSecondRoleId);
     if (secondPermError) return { status: 'unavailable' };
-    if (!coverage.canGrantAt((secondPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
+    if (!coverage.canGrantRoleAt(second.role_key, (secondPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
     secondRole = second;
   }
   const { data: existing } = await session.admin.from('kedu_identity_principals').select('id').ilike('primary_email', normalizedEmail).maybeSingle();

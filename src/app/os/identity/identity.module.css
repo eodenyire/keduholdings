@@ -163,3 +163,6 @@
 @media (max-width: 540px) { .inviteHeading { display: block; } .inviteHeading>p { margin-top: 9px; } .inviteForm { grid-template-columns: 1fr; } .inviteRow { align-items: flex-start; } .acceptCard { margin: 38px auto; padding: 22px; } }
 .portalLinks { margin: 0 0 14px; padding: 12px; background: #f5f7f8; border: 1px solid var(--line); }
 .portalLinks .authCopy { margin: 4px 0; }
+.firstSignInSteps { margin: 0 0 14px; padding: 12px 12px 12px 30px; background: #fcf9f2; border: 1px solid #eadfc8; color: #536574; font-size: 11px; line-height: 1.7; }
+.firstSignInSteps li { margin: 3px 0; }
+.signedInNote { margin: 0 0 14px; padding: 12px; background: #fcf9f2; border: 1px solid #eadfc8; color: #806942; font-size: 11px; line-height: 1.65; }

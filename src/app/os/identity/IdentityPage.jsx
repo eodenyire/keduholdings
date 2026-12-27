@@ -250,6 +250,7 @@ export default function KeduIdentityPage({ context }) {
               <>
                 <span className={styles.stateLabel}>SIGNED IN</span>
                 <h2 className={styles.authTitle}>Welcome, {context.principal.displayName}</h2>
+                <p className={styles.signedInNote}>You are signed in as the Kedu Identity administrator, so you see this dashboard instead of the sign-in form. Tenants and staff who are signed out see the “Sign in to Kedu Identity” form on this same page. To preview it yourself, sign out below or open this page in a private/incognito browser window.</p>
                 <p className={styles.authCopy}>Your account has active access to:</p>
                 <ul className={styles.tenantList}>
                   {context.memberships.map(({ id, tenant }) => <li key={id}><Building2 size={15} /><span>{tenant.displayName}</span></li>)}
@@ -348,7 +349,14 @@ export default function KeduIdentityPage({ context }) {
             ) : (
               <>
                 <span className={styles.stateLabel}>KEDU IDENTITY</span>
-                <h2 className={styles.authTitle}>{formMode === 'sign_up' ? 'Create your account' : 'Sign in'}</h2>
+                <h2 className={styles.authTitle}>{formMode === 'sign_up' ? 'Create your account' : 'Sign in to Kedu Identity'}</h2>
+                <p className={styles.authCopy}>Tenants and staff: sign in here with the email and temporary password your Kedu administrator gave you — this one sign-in opens your tenant or staff portal.</p>
+                {formMode === 'sign_in' && <ol className={styles.firstSignInSteps}>
+                  <li>First, confirm your email if you received a confirmation link.</li>
+                  <li>Sign in below with your temporary password.</li>
+                  <li>Choose a new password (at least 12 characters), then set up an authenticator app.</li>
+                  <li>Open your portal from the welcome page after verification.</li>
+                </ol>}
                 <p className={styles.authCopy}>Use email and password, or continue with Google. Organization access is granted only through the verified first-admin bootstrap or an invitation.</p>
                 <button type="button" className={styles.googleButton} disabled={busy || !client} onClick={signInWithGoogle}>
                   <span className={styles.googleMark} aria-hidden="true">G</span> Continue with Google
@@ -366,6 +374,7 @@ export default function KeduIdentityPage({ context }) {
                   <button className={styles.submitButton} type="submit" disabled={busy || !client}>{busy ? 'Please wait…' : formMode === 'sign_up' ? 'Create account' : 'Continue securely'}</button>
                 </form>
                 <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode(formMode === 'sign_up' ? 'sign_in' : 'sign_up'); }}>{formMode === 'sign_up' ? 'Already have an account? Sign in' : 'New to Kedu Identity? Create an account'}</button>
+                {formMode === 'sign_in' && <p className={styles.authCopy}>Already have an account created for you? Stay on Sign in — do not create a new account.</p>}
               </>
             )}
             {message && <Message error={isError}>{message}</Message>}

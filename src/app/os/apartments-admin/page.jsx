@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import ApartmentAdminDashboard from './dashboard';
-import { getApartmentAdminContext } from '@/lib/kedu-apartments/server';
+import ApartmentAdminDashboard from './IdentityDashboard';
+import { getApartmentsIdentityAdminContext } from '@/lib/kedu-apartments/server';
 import styles from './admin.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -19,16 +19,17 @@ function AccessState({ title, message, action }) {
 }
 
 export default async function ApartmentsAdminPage() {
-  const access = await getApartmentAdminContext();
-  if (!access.configured) {
-    return <AccessState title="Admin services are not configured" message="This private dashboard needs the Kedu Supabase authentication and server database credentials before it can load. No demo data is shown here." />;
+  const access = await getApartmentsIdentityAdminContext();
+  if (access.status === 'unauthenticated') redirect('/OS/identity?next=/os/apartments-admin');
+  if (access.status === 'mfa_required') {
+    return <AccessState title="Complete your Kedu Identity security check" message="Use your Kedu Identity authenticator check (AAL2) before opening Apartments operations." action={<Link className={styles.secondaryButton} href="/OS/identity?next=/os/apartments-admin">Continue to Kedu Identity</Link>} />;
   }
-  if (!access.authenticated) redirect('/os/apartments-admin/login');
-  if (access.reason === 'staff_access_unavailable') {
-    return <AccessState title="Admin setup is incomplete" message="The Apartments staff-access table is unavailable. Apply the reviewed Apartments database migration and explicitly grant access to authorized staff before using this dashboard." />;
+  if (access.status === 'forbidden') {
+    return <AccessState title="Apartments operations access required" message="This dashboard requires active Kedu Identity permissions for the Kedu Apartments scope. Ask an Identity administrator to review your existing assignment; no legacy staff account can grant access." action={<Link className={styles.secondaryButton} href="/os/apartments-staff">Open staff portal</Link>} />;
   }
-  if (!access.staff) {
-    return <AccessState title="Staff access required" message="This authenticated account has not been granted Kedu Apartments access. Contact a group administrator to provision an authorized staff role." action={<Link className={styles.secondaryButton} href="/os/apartments-admin/login">Return to sign in</Link>} />;
+  if (access.status !== 'ok') {
+    return <AccessState title="Apartments operations is temporarily unavailable" message="The Identity authorization or Kedu Holdings database service could not be verified. Try again later or contact the system administrator." />;
   }
-  return <ApartmentAdminDashboard staff={{ displayName: access.staff.display_name, role: access.staff.role }} />;
+  const role = access.assignments.map((assignment) => assignment.roleLabel).filter(Boolean).join(', ') || 'Apartments staff';
+  return <ApartmentAdminDashboard staff={{ displayName: access.principal.displayName, role }} />;
 }

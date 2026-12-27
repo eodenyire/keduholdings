@@ -28,7 +28,7 @@ function Message({ children, error = false }) {
   return <p role={error ? 'alert' : 'status'} className={error ? styles.errorMessage : styles.statusMessage}>{children}</p>;
 }
 
-export default function KeduIdentityPage({ context, recoveryCallback = false, recoveryError = false, recoveryDone = false, oauthError = false }) {
+export default function KeduIdentityPage({ context, nextPath = '', recoveryCallback = false, recoveryError = false, recoveryDone = false, oauthError = false }) {
   const router = useRouter();
   const client = getIdentityBrowserClient();
   const [email, setEmail] = useState('');
@@ -270,6 +270,11 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
   const unavailable = context?.mode === 'sign_in_unavailable' || !client;
   const authorized = context?.mode === 'authorized' && context?.principal;
   const canOpenAnyApartmentsPortal = (context?.memberships ?? []).some(({ tenant }) => tenant.canOpenApartmentsTenant || tenant.canOpenApartmentsStaff);
+  const safeNextPath = ['/businesses/kedu-apartments', '/os/apartments-admin'].includes(nextPath) ? nextPath : '';
+
+  useEffect(() => {
+    if (authorized && safeNextPath) router.replace(safeNextPath);
+  }, [authorized, router, safeNextPath]);
 
   return (
     <main className={styles.page}>

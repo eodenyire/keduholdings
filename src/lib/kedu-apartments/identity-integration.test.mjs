@@ -98,8 +98,11 @@ test('customer APIs require an email-confirmed MFA AAL2 Identity session and kee
   assert.match(auth, /currentLevel !== 'aal2'/);
   assert.match(customerApi, /p_identity_auth_user_id: context\.user\.id/);
   assert.match(customerApi, /\.eq\('identity_auth_user_id', context\.user\.id\)/);
-  assert.match(adminApi, /propertyManagerAccess\s*\?\s*db\.from\('kedu_apartments_customer_profiles'\)/);
-  assert.match(adminApi, /\['payment_submitted', 'confirmed'\]/);
+  assert.match(adminApi, /getApartmentsIdentityAdminContext\(\)/);
+  assert.match(adminApi, /permissions\.canReviewCustomers\s*\?\s*db\.from\('kedu_apartments_customer_profiles'\)/);
+  assert.match(adminApi, /kedu_apartments_customer_booking_requests/);
+  assert.doesNotMatch(adminApi, /kedu_apartments_(?:payments|expenses|bookings|finance_summary)/);
+  assert.match(adminApi, /This legacy or unsupported Apartments action is not available/);
   assert.match(identityUi, /Create a customer account/);
   assert.match(identityUi, /does not grant tenant or staff access/);
   assert.match(identityUi, /Continue to Kedu Apartments/);

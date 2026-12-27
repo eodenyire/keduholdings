@@ -272,7 +272,9 @@ export async function getApartmentsWorkerContext() {
     // Apartments-scoped assignments appear in the directory above.
     const canCreateIdentities = context.can('apartments.staff.invite', context.apartmentScope.id)
       || context.assignments.some((assignment) => context.roleById.get(assignment.role_id)?.role_key === 'identity_administrator');
-    return { status: 'ok', principal: { id: context.principal.id, displayName: context.principal.display_name, email: context.principal.primary_email }, assignments: myAssignments, canCreateIdentities };
+    const canOpenOperationsDashboard = context.can('apartments.dashboard.read', context.apartmentScope.id)
+      && context.can('apartments.inventory.read', context.apartmentScope.id);
+    return { status: 'ok', principal: { id: context.principal.id, displayName: context.principal.display_name, email: context.principal.primary_email }, assignments: myAssignments, canCreateIdentities, canOpenOperationsDashboard };
   } catch { return { status: 'unavailable' }; }
 }
 

@@ -11,7 +11,7 @@ export const metadata = {
 export default async function CanonicalIdentityPage({ searchParams }) {
   const [context, params] = await Promise.all([getIdentityRequestContext(), searchParams]);
   const requestedNext = typeof params?.next === 'string' ? params.next : '';
-  const nextPath = requestedNext === '/businesses/kedu-apartments' ? requestedNext : '';
+  const nextPath = ['/businesses/kedu-apartments', '/os/apartments-admin'].includes(requestedNext) ? requestedNext : '';
   return (
     <IdentityPage
       context={context}

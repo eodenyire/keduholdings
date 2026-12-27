@@ -22,6 +22,7 @@ export default async function ApartmentsStaffPage() {
   const canCreate = Boolean(context.canCreateIdentities) || isManager;
   return <main className={styles.page}>
     <header className={styles.header}><div><p className={styles.kicker}>KEDU APARTMENTS · STAFF PORTAL</p><h1>Welcome, {context.principal.displayName}</h1><p>You are signed in with Kedu Identity. Your access is limited to the assigned properties and duties below.</p></div><nav><Link href="/OS/identity">Kedu Identity</Link></nav></header>
+    {context.canOpenOperationsDashboard && <section className={styles.card}><h2>Apartments customer operations</h2><p>Review customer applications and booking requests, and manage configured inventory where your role allows.</p><p><Link href="/os/apartments-admin">Open Apartments operations dashboard</Link></p></section>}
     {canCreate && <section className={styles.card}><h2>Create a tenant or staff identity</h2><p>Create a tenant or staff account directly in Kedu Identity, or send them an invitation. Accounts are managed in one place and work across Kedu businesses.</p><p><Link href="/OS/identity">Open Kedu Identity admin</Link></p></section>}
     <section className={styles.card}><h2>Your active assignments</h2>{context.assignments.map((assignment) => <div className={styles.inviteRow} key={`${assignment.roleKey}:${assignment.scopeKey}`}><div><strong>{assignment.roleLabel}</strong><small>{assignment.scopeName}</small></div><span>{assignment.permissions.length} permitted actions</span></div>)}</section>
     <WorkQueue />

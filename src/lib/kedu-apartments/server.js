@@ -3,6 +3,8 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { databaseReady, getServiceClient } from '@/lib/kwetu-connect/server';
+import { getApartmentsServerAuthorizationContext } from '@/lib/kedu-identity/apartments-staff';
+import { deriveApartmentsAdminPermissions } from './identity-admin.mjs';
 export {
   APARTMENT_STAFF_ROLES,
   canManageApartmentFinance,
@@ -11,6 +13,27 @@ export {
   isApartmentStaff,
   summarizeApartmentOperations,
 } from './operations.mjs';
+
+export async function getApartmentsIdentityAdminContext() {
+  const identity = await getApartmentsServerAuthorizationContext();
+  if (identity.status !== 'ok') return identity;
+
+  const permissions = deriveApartmentsAdminPermissions(identity);
+  if (!permissions.canViewDashboard) return { status: 'forbidden' };
+  if (!databaseReady()) return { status: 'unavailable' };
+
+  try {
+    return {
+      status: 'ok',
+      db: getServiceClient(),
+      principal: identity.principal,
+      assignments: identity.assignments,
+      permissions,
+    };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
 
 export async function getApartmentAdminContext() {
   if (!databaseReady()) {

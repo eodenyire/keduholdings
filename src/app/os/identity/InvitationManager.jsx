@@ -33,6 +33,7 @@ export default function InvitationManager({ tenantId }) {
   const [initialPassword, setInitialPassword] = useState('');
   const [reason, setReason] = useState('');
   const [roleId, setRoleId] = useState('');
+  const [secondRoleId, setSecondRoleId] = useState('');
   const [scopeId, setScopeId] = useState('');
   const [link, setLink] = useState('');
   const [message, setMessage] = useState('');
@@ -75,7 +76,7 @@ export default function InvitationManager({ tenantId }) {
   async function createIdentity(event) {
     event.preventDefault(); setBusy(true); setMessage(''); setLink('');
     try {
-      const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ action: 'create_identity', tenantId, email, displayName, password: initialPassword, roleId, scopeId, reason }) });
+      const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ action: 'create_identity', tenantId, email, displayName, password: initialPassword, roleId, secondRoleId: secondRoleId || null, scopeId, reason }) });
       const result = await response.json();
       if (!response.ok) {
         const reasons = {
@@ -88,8 +89,8 @@ export default function InvitationManager({ tenantId }) {
         throw new Error(reasons[result.error] || 'This account could not be created. Please try again.');
       }
       const created = result.identity;
-      setMessage(`${activeType.label} account created for ${created.displayName} (${created.email}) as ${created.roleLabel || created.roleKey}. Give them the temporary password you set through a secure channel — they will be asked to change it and set up an authenticator on first sign-in. A confirmation email ${created.confirmationSent ? 'was sent to them' : 'could not be sent automatically — please tell them to sign in at Kedu Identity'}; membership is active immediately.`);
-      setEmail(''); setDisplayName(''); setInitialPassword(''); setReason('');
+      setMessage(`${activeType.label} account created for ${created.displayName} (${created.email}) as ${created.roleLabel || created.roleKey}${created.secondRoleLabel ? ` plus ${created.secondRoleLabel}` : ''}. Give them the temporary password you set through a secure channel — they will be asked to change it and set up an authenticator on first sign-in. A confirmation email ${created.confirmationSent ? 'was sent to them' : 'could not be sent automatically — please tell them to sign in at Kedu Identity'}; membership is active immediately.`);
+      setEmail(''); setDisplayName(''); setInitialPassword(''); setReason(''); setSecondRoleId('');
     } catch (error) { setMessage(error?.message || 'This account could not be created. Please try again.'); }
     setBusy(false);
   }
@@ -159,6 +160,11 @@ export default function InvitationManager({ tenantId }) {
           <option value="">Select role</option>
           {typeRoles.map((r) => <option key={r.id} value={r.id}>{roleOptionLabel(r)}</option>)}
         </select></label>
+        <label>Second role (optional)<select value={secondRoleId} onChange={(e) => setSecondRoleId(e.target.value)} aria-label="Second identity role">
+          <option value="">No second role</option>
+          {data.roles.filter((r) => r.id !== roleId).map((r) => <option key={r.id} value={r.id}>{roleOptionLabel(r)}{isTenantRole(r) ? ' — tenant portal' : isAdministratorRole(r) ? '' : ' — staff portal'}</option>)}
+        </select></label>
+        <p className={styles.authCopy}>Use a second role only when one person needs two kinds of access at the same property — for example Apartments Tenant plus Apartments Finance, so they can use both the tenant portal and the staff portal with one Kedu Identity.</p>
         <label>Property / scope<select value={scopeId} onChange={(e) => setScopeId(e.target.value)} required aria-label="Identity scope">
           <option value="">Select property</option>
           {data.scopes.map((s) => <option key={s.id} value={s.id}>{s.display_name} · {s.scope_type.replace('_', ' ')}</option>)}

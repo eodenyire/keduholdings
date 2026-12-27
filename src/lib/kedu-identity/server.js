@@ -383,7 +383,7 @@ export async function createInvitationForCurrentSession({ tenantId, email, roleI
  * verified before sign-in. Requires the same verified admin session
  * and grant checks as invitation creation.
  */
-export async function createIdentityForCurrentSession({ tenantId, email, displayName, password, roleId, scopeId, reason, origin }) {
+export async function createIdentityForCurrentSession({ tenantId, email, displayName, password, roleId, secondRoleId, scopeId, reason, origin }) {
   const session = await currentVerifiedSession();
   if (session.status !== 'ok') return { status: session.status };
   const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
@@ -398,11 +398,25 @@ export async function createIdentityForCurrentSession({ tenantId, email, display
   if (!cleanName || cleanName.length > 160) return { status: 'invalid' };
   if (typeof password !== 'string' || password.length < 12 || password.length > 256) return { status: 'invalid' };
   if (cleanReason.length < 5 || cleanReason.length > 1000) return { status: 'invalid' };
+  const cleanSecondRoleId = typeof secondRoleId === 'string' && secondRoleId ? secondRoleId : null;
+  if (cleanSecondRoleId && cleanSecondRoleId === roleId) return { status: 'invalid' };
   const { data: role, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,role_key,display_name,status').eq('tenant_id', tenantId).eq('id', roleId).maybeSingle();
   if (roleError || role?.status !== 'active') return { status: 'invalid' };
   const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', roleId);
   if (targetError) return { status: 'unavailable' };
   if (!coverage.canGrantAt((targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
+  // Optional second role at the SAME scope (e.g. Tenant + Finance so one
+  // identity can use both the tenant and staff portals). The actor must
+  // be permitted to grant this role at the scope too.
+  let secondRole = null;
+  if (cleanSecondRoleId) {
+    const { data: second, error: secondError } = await session.admin.from('kedu_identity_roles').select('id,role_key,display_name,status').eq('tenant_id', tenantId).eq('id', cleanSecondRoleId).maybeSingle();
+    if (secondError || second?.status !== 'active') return { status: 'invalid' };
+    const { data: secondPerms, error: secondPermError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', cleanSecondRoleId);
+    if (secondPermError) return { status: 'unavailable' };
+    if (!coverage.canGrantAt((secondPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
+    secondRole = second;
+  }
   const { data: existing } = await session.admin.from('kedu_identity_principals').select('id').ilike('primary_email', normalizedEmail).maybeSingle();
   if (existing) return { status: 'duplicate' };
 
@@ -427,6 +441,7 @@ export async function createIdentityForCurrentSession({ tenantId, email, display
     p_role_id: roleId,
     p_scope_id: scopeId,
     p_reason: cleanReason,
+    p_second_role_id: cleanSecondRoleId,
   });
   if (rpcError || !result) {
     // Roll back the orphaned auth account so the email stays reusable.
@@ -456,6 +471,8 @@ export async function createIdentityForCurrentSession({ tenantId, email, display
       displayName: cleanName,
       roleKey: role.role_key,
       roleLabel: role.display_name,
+      secondRoleKey: secondRole?.role_key ?? null,
+      secondRoleLabel: secondRole?.display_name ?? null,
       scopeId,
       confirmationSent,
       passwordChangeRequired: true,

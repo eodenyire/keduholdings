@@ -41,7 +41,7 @@ export async function POST(request) {
       if (Number(request.headers.get('content-length') || 0) > 20_000) return json({ error: 'invalid_request' }, 413);
       result = await createIdentityForCurrentSession({
         tenantId: body.tenantId, email: body.email, displayName: body.displayName, password: body.password,
-        roleId: body.roleId, scopeId: body.scopeId, reason: body.reason, origin: new URL(request.url).origin,
+        roleId: body.roleId, secondRoleId: body.secondRoleId, scopeId: body.scopeId, reason: body.reason, origin: new URL(request.url).origin,
       });
       if (result.status === 'created') return json({ identity: result.identity }, 201);
       if (result.status === 'duplicate') return json({ error: 'identity_already_exists' }, 409);

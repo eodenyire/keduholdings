@@ -90,3 +90,23 @@ test('first sign-in forces a password change before MFA or access', () => {
   assert.match(identityPage, /auth\.updateUser\(\{ password: newPassword, data: \{ kedu_password_change_required: false \} \}\)/);
   assert.match(identityPage, /Change your temporary password/);
 });
+
+const secondRoleMigration = readFileSync(
+  new URL('../../../supabase/migrations/20261227174000_kedu_identity_admin_create_identity_second_role.sql', import.meta.url),
+  'utf8',
+);
+
+test('direct-create can grant an optional second role at the same scope', () => {
+  assert.match(secondRoleMigration, /p_second_role_id uuid default null/i);
+  assert.match(secondRoleMigration, /p_second_role_id = p_role_id/i);
+  assert.match(secondRoleMigration, /if p_second_role_id is not null then[\s\S]+insert into public\.kedu_identity_role_assignments/i);
+  assert.match(secondRoleMigration, /'second_role_id', p_second_role_id/i);
+  assert.match(secondRoleMigration, /revoke all on function public\.kedu_identity_admin_create_identity[\s\S]+to service_role/i);
+  assert.match(server, /secondRoleId/);
+  assert.match(server, /p_second_role_id: cleanSecondRoleId/);
+  assert.match(server, /secondRoleLabel/);
+  assert.match(route, /secondRoleId: body\.secondRoleId/);
+  assert.match(manager, /Second role \(optional\)/);
+  assert.match(manager, /secondRoleId: secondRoleId \|\| null/);
+  assert.match(manager, /plus \$\{created\.secondRoleLabel\}/);
+});

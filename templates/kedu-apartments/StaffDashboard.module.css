@@ -1,0 +1,123 @@
+.shell {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 36px 0 64px;
+  color: #172126;
+}
+
+.header,
+.directoryHeader,
+.formHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.header { margin-bottom: 24px; }
+.header h1 { margin: 5px 0 8px; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.1; }
+.eyebrow { margin: 0; color: #4e666a; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.subheading,
+.directoryHeader p,
+.formHeading p { margin: 0; color: #5d6c70; line-height: 1.5; }
+
+.primaryButton,
+.secondaryButton,
+.textButton,
+.dangerButton,
+.copyRow button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primaryButton { background: #075c57; color: white; }
+.secondaryButton { background: #edf2f1; color: #203b3d; }
+.textButton { padding: 5px 8px; background: transparent; color: #075c57; }
+.dangerButton { padding: 5px 8px; background: transparent; color: #a22e2e; }
+.primaryButton:disabled,
+.secondaryButton:disabled { cursor: wait; opacity: .6; }
+
+.error,
+.notice,
+.inviteLink,
+.formCard,
+.directory {
+  margin: 16px 0;
+  border: 1px solid #dce5e3;
+  border-radius: 14px;
+  background: white;
+}
+.error,
+.notice { padding: 12px 15px; }
+.error { border-color: #efc1bd; background: #fff6f5; color: #8c2020; }
+.notice { border-color: #b9ddd1; background: #f3fbf8; color: #165845; }
+.inviteLink,
+.formCard,
+.directory { padding: 20px; box-shadow: 0 8px 30px rgb(21 48 44 / 4%); }
+.inviteLink h2,
+.formCard h2,
+.directory h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.inviteLink p { color: #526267; line-height: 1.5; }
+.copyRow { display: flex; gap: 8px; }
+.copyRow input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
+.copyRow button { background: #233e40; color: white; }
+
+.form { display: grid; gap: 15px; margin-top: 18px; }
+.form label,
+.filters label { display: grid; gap: 7px; color: #273d40; font-size: .9rem; font-weight: 700; }
+.form input,
+.form select,
+.form textarea,
+.filters input,
+.filters select,
+.copyRow input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #cdd8d5;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: white;
+  color: #172126;
+  font: inherit;
+}
+.form textarea { resize: vertical; }
+.form small { color: #617174; font-weight: 400; }
+.dateGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.permissionPreview { display: grid; gap: 5px; border-left: 3px solid #74aaa0; padding: 9px 12px; background: #f4f8f7; }
+.permissionPreview small { color: #526267; }
+.formActions { display: flex; justify-content: flex-end; gap: 9px; }
+
+.directory { margin-top: 24px; }
+.directoryHeader { align-items: center; margin-bottom: 16px; }
+.filters { display: grid; grid-template-columns: 1fr minmax(220px, .55fr); gap: 12px; margin: 18px 0; }
+.tableWrap { overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: left; }
+.tableWrap th,
+.tableWrap td { border-top: 1px solid #e6ecea; padding: 12px 10px; vertical-align: middle; }
+.tableWrap th { color: #5d6c70; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.tableWrap td small { display: block; margin-top: 4px; color: #687679; }
+.rowActions { white-space: nowrap; text-align: right; }
+.status { display: inline-block; border-radius: 999px; padding: 4px 9px; font-size: .78rem; font-weight: 700; text-transform: capitalize; }
+.active { background: #e1f3eb; color: #176846; }
+.pending { background: #fff0d3; color: #805300; }
+.empty { padding: 22px 0; color: #667578; text-align: center; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 680px) {
+  .shell { width: min(100% - 20px, 1120px); padding-top: 24px; }
+  .header { flex-direction: column; }
+  .header > button { width: 100%; }
+  .formHeading { align-items: center; }
+  .filters,
+  .dateGrid { grid-template-columns: 1fr; }
+  .directory,
+  .formCard,
+  .inviteLink { padding: 15px; }
+  .copyRow { flex-direction: column; }
+  .tableWrap th,
+  .tableWrap td { padding: 10px 7px; font-size: .85rem; }
+  .rowActions { display: grid; gap: 5px; }
+}

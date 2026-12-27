@@ -1,0 +1,42 @@
+.page { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 38px 0 64px; color: #172126; }
+.header, .cardHeading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.header { margin-bottom: 24px; }
+.header h1 { margin: 6px 0 8px; font-size: clamp(2rem, 4vw, 2.7rem); }
+.header p:not(.kicker), .cardHeading p { color: #59696d; line-height: 1.5; margin: 0; }
+.header nav { display: flex; gap: 14px; white-space: nowrap; }
+.header nav a { color: #075c57; font-weight: 700; text-decoration: none; }
+.kicker { color: #52706c; font-size: .75rem; letter-spacing: .11em; font-weight: 800; margin: 0; }
+.card, .linkCard { margin: 18px 0; padding: 20px; background: #fff; border: 1px solid #dce5e3; border-radius: 14px; box-shadow: 0 8px 30px rgb(21 48 44 / 4%); }
+.card h2, .linkCard h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.cardHeading { align-items: center; margin-bottom: 16px; }
+.form { display: grid; gap: 14px; max-width: 700px; }
+.form label { display: grid; gap: 7px; color: #273d40; font-size: .9rem; font-weight: 700; }
+.form input, .form select, .form textarea, .search, .linkCard input { width: 100%; min-height: 42px; border: 1px solid #cdd8d5; border-radius: 8px; padding: 9px 11px; background: white; color: #172126; font: inherit; }
+.form textarea { resize: vertical; }
+.preview { display: grid; gap: 5px; padding: 10px 12px; border-left: 3px solid #74aaa0; background: #f4f8f7; }
+.preview small, .linkCard p { color: #526267; line-height: 1.5; }
+.primary, .secondary, .linkCard button { border: 0; border-radius: 9px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.primary { color: #fff; background: #075c57; }
+.secondary, .quiet { color: #203b3d; background: #edf2f1; }
+.quiet, .danger { border: 0; border-radius: 8px; padding: 7px 9px; font: inherit; font-weight: 700; cursor: pointer; }
+.danger { color: #a22e2e; background: transparent; }
+.primary:disabled, .secondary:disabled { opacity: .6; cursor: wait; }
+.search { max-width: 420px; margin: 0 0 14px; }
+.tableWrap { overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: left; }
+.tableWrap th, .tableWrap td { padding: 12px 9px; border-top: 1px solid #e5ecea; vertical-align: middle; }
+.tableWrap th { color: #617174; font-size: .77rem; text-transform: uppercase; letter-spacing: .06em; }
+.tableWrap td small, .inviteRow small { display: block; color: #667679; margin-top: 4px; }
+.actions { text-align: right; white-space: nowrap; }
+.active, .inactive { display: inline-block; border-radius: 999px; padding: 4px 9px; background: #e1f3eb; color: #176846; font-size: .78rem; font-weight: 700; text-transform: capitalize; }
+.inactive { background: #f4e9e8; color: #8b3a36; }
+.inviteRow { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #e5ecea; }
+.inviteRow > span { color: #617174; font-size: .85rem; }
+.empty { padding: 18px 0; text-align: center; color: #657477; }
+.error, .success { border-radius: 10px; padding: 12px 15px; }
+.error { color: #8c2020; border: 1px solid #efc1bd; background: #fff6f5; }
+.success { color: #165845; border: 1px solid #b9ddd1; background: #f3fbf8; }
+.linkCard > div { display: flex; gap: 8px; }
+.linkCard input { flex: 1; min-width: 0; font: .85rem ui-monospace, monospace; }
+.linkCard button { background: #233e40; color: white; }
+@media (max-width: 700px) { .page { width: calc(100% - 20px); padding-top: 24px; } .header { flex-direction: column; } .header nav { width: 100%; } .card, .linkCard { padding: 15px; } .cardHeading { flex-direction: column; align-items: stretch; } .linkCard > div { flex-direction: column; } .tableWrap th, .tableWrap td { padding: 9px 6px; font-size: .84rem; } .actions { display: grid; gap: 5px; white-space: normal; } .inviteRow { flex-direction: column; } }

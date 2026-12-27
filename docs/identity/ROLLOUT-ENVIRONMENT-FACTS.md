@@ -50,3 +50,13 @@ Observed through authenticated Supabase and Vercel project operations on 2026-12
 - A live staff-invitation RPC smoke test used the real first administrator, caretaker role, and Chala Town scope inside a transaction explicitly rolled back. No test invitation, audit event, account, or email persisted.
 - A live work-queue RPC smoke test used a synthetic actor in a rollback-only transaction. Task creation, accept/start, incomplete-checklist denial, checklist update, and completion behaved as expected; test work items and audit rows were rolled back.
 - Prior application checks passed: `npm test` 87/87, lint, typecheck, and production build. These checks used no real staff onboarding or legacy account data.
+
+
+## Kedu People production schema (2026-12-27)
+
+- After the user's explicit production authorization, additive migrations were applied only to Kedu Holdings (`hjvbuknlrtcwpjvdtdwk`): `kedu_people_timesheets_leave_payroll` (`20261227124049`) and `kedu_people_privilege_and_event_key_hardening` (`20261227124154`). Kedu Identity (`ykelnvkbdsmmtqlppxex`) was not changed.
+- The migrations create nine tables: `kedu_people_staff_profiles`, `kedu_people_timesheets`, `kedu_people_timesheet_entries`, `kedu_people_leave_requests`, `kedu_people_salary_advance_requests`, `kedu_people_payroll_runs`, `kedu_people_payslips`, `kedu_people_payslip_items`, and `kedu_people_audit_events`. The pre-existing `kedu_apartments_staff_payroll_profiles` table is separate and was not modified.
+- Live catalog verification confirmed RLS is enabled on all nine tables; each `anon`/`authenticated` policy is deny-all; service_role has only SELECT/INSERT on audit events and cannot UPDATE, DELETE, or TRUNCATE them; other new tables have the intended SELECT/INSERT/UPDATE/DELETE grants and no TRUNCATE. The audit event-key check uses literal dot-separated segments, and the immutable-audit trigger is installed. No rows were inserted.
+- No disposable Supabase branch was available on the current Free plan. The migration was additive and directly authorized by the user; post-apply catalog checks verified the resulting security state.
+- These are database tables only. There are no matching authenticated timesheet, leave, advance, payroll, or payslip APIs/UI, no payroll calculation or statutory-rule implementation, and no automatic disbursement. The tenant portal still lacks authenticated invoice/receipt workflows. Do not treat these migrations as delivering those user-facing features.
+- The opt-in Playwright runner is checked in as a read-only test, but was not executed because secure administrator/staff/tenant test accounts and credentials are not configured in this workspace.

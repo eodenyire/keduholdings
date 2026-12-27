@@ -49,6 +49,19 @@ test('role permission snapshots use role ID and arrays; duplicate comparison is 
   assert.equal(sameSyncEvent({ ...existing, payload: { ...existing.payload, status: 'inactive' } }, incoming), false);
 });
 
+test('public Apartments experience uses Kedu Identity and does not fabricate bookings or payment documents', async () => {
+  const component = await readFile(new URL('../../components/KeduApartmentsExperience.jsx', import.meta.url), 'utf8');
+  const marketing = await readFile(new URL('../../components/KeduSite.jsx', import.meta.url), 'utf8');
+  assert.match(component, /href="\/os\/apartments-tenant"/);
+  assert.match(component, /Kedu Identity/);
+  assert.match(component, /does not create bookings, accept payments, or issue invoices or receipts/);
+  assert.doesNotMatch(component, /customer@kedu\.demo|Kedu-Customer-Demo-2026|\/api\/os\/demo-(?:login|session)|simulate(?:Payment|Confirmation)|INVOICE & RECEIPT|BOOKING SLIP/);
+  assert.doesNotMatch(component, /localStorage\.(?:getItem|setItem)/);
+  assert.match(component, /removeItem\(LEGACY_DEMO_HISTORY_KEY\)/);
+  assert.match(marketing, /Kedu Identity/);
+  assert.match(marketing, /does not create bookings, process payments, or issue invoices or receipts/);
+});
+
 test('database enforces checklist-only transactions and prevents incomplete completion', async () => {
   const sql = await readFile(new URL('../../../supabase/kedu-apartments-migrations/20261227100000_kedu_apartments_staff_work_and_identity_bridge.sql', import.meta.url), 'utf8');
   assert.match(sql, /p_action not in \('accept','start','complete','cancel','checklist'\)/);

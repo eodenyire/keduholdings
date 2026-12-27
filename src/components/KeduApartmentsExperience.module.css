@@ -249,9 +249,6 @@
 .consent { display: flex; align-items: flex-start; gap: 8px; color: #717a70; font-size: 9px; line-height: 1.55; }
 .consent input { margin: 1px 0 0; accent-color: #315c43; }
 .form .primaryButton { width: 100%; }
-.demoAccount { display: grid; gap: 5px; margin: 15px 0; padding: 12px; background: #f5f6f1; }
-.demoAccount small { color: #8c784d; font-size: 8px; font-weight: 800; letter-spacing: .14em; }
-.demoAccount strong { color: #314639; font-size: 11px; }
 .warning { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; padding: 10px; border: 1px solid #e6ddc3; background: #fbf8ee; color: #756844; font-size: 9px; line-height: 1.55; }
 .warning svg { flex: 0 0 auto; color: #927c47; }
 .dialog > .primaryButton,

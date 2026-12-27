@@ -4,17 +4,13 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
+import { isApartmentsRolePermissionSetAllowed } from './apartments-permissions.mjs';
 
 const TENANT_SLUG = 'kedu-holdings';
 const APP_SCOPE_KEY = 'kedu-apartments';
 const STAFF_ROLE_KEYS = new Set([
   'apartments_admin', 'apartments_manager', 'apartments_finance',
   'apartments_caretaker', 'apartments_cleaner', 'apartments_security',
-]);
-const APARTMENTS_PERMISSIONS = new Set([
-  'apartments.staff.read', 'apartments.staff.invite', 'apartments.staff.assign', 'apartments.staff.suspend',
-  'apartments.work.read', 'apartments.work.update', 'apartments.work.assign', 'apartments.security.incidents.read',
-  'apartments.security.incidents.record', 'apartments.finance.read', 'apartments.finance.verify',
 ]);
 const PAGE_SIZE = 1000;
 const MAX_AUTH_ROWS = 100000;
@@ -207,7 +203,7 @@ export async function listApartmentsStaffForCurrentSession({ page: pageValue = 1
     const grantableRoles = [];
     for (const role of context.roles) {
       const perms = context.permissionsByRole.get(role.id) || new Set();
-      if (![...perms].every((permission) => APARTMENTS_PERMISSIONS.has(permission))) continue;
+      if (!isApartmentsRolePermissionSetAllowed([...perms])) continue;
       if (grantableScopes.some((scope) => context.can('apartments.staff.invite', scope.id) && [...perms].every((permission) => context.can(permission, scope.id)))) grantableRoles.push({ id: role.id, roleKey: role.role_key, displayName: role.display_name });
     }
     const scopedOptions = grantableScopes.map((scope) => ({ id: scope.id, scopeKey: scope.scope_key, scopeType: scope.scope_type, displayName: scope.display_name }));
@@ -236,7 +232,7 @@ export async function createApartmentsStaffInvitation({ email, roleId, scopeId, 
     const role = context.roles.find((item) => item.id === roleId);
     if (!scope || !role || !context.inApartmentsTree(scope.id) || !context.can('apartments.staff.invite', scope.id)) return { status: 'forbidden' };
     const targetPermissions = context.permissionsByRole.get(role.id) || new Set();
-    if (![...targetPermissions].every((permission) => APARTMENTS_PERMISSIONS.has(permission) && context.can(permission, scope.id))) return { status: 'forbidden' };
+    if (!isApartmentsRolePermissionSetAllowed([...targetPermissions]) || ![...targetPermissions].every((permission) => context.can(permission, scope.id))) return { status: 'forbidden' };
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     const cleanReason = typeof reason === 'string' ? reason.trim() : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 320 || cleanReason.length < 5 || cleanReason.length > 1000) return { status: 'invalid' };
@@ -310,7 +306,7 @@ export async function assignApartmentsRole({ principalId, roleId, scopeId, reaso
     const cleanReason = typeof reason === 'string' ? reason.trim() : '';
     if (!scope || !role || !context.inApartmentsTree(scope.id) || cleanReason.length < 5 || cleanReason.length > 1000) return { status: 'invalid' };
     const targetPermissions = context.permissionsByRole.get(role.id) || new Set();
-    if (!context.can('apartments.staff.assign', scope.id) || ![...targetPermissions].every((permission) => APARTMENTS_PERMISSIONS.has(permission) && context.can(permission, scope.id))) return { status: 'forbidden' };
+    if (!context.can('apartments.staff.assign', scope.id) || !isApartmentsRolePermissionSetAllowed([...targetPermissions]) || ![...targetPermissions].every((permission) => context.can(permission, scope.id))) return { status: 'forbidden' };
     const { data: targetMembership, error: membershipError } = await context.admin.from('kedu_identity_memberships')
       .select('id,status,valid_from,valid_until').eq('tenant_id', context.tenant.id).eq('principal_id', principalId).maybeSingle();
     if (membershipError) return { status: 'unavailable' };

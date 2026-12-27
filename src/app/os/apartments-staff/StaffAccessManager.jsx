@@ -79,8 +79,8 @@ export default function StaffAccessManager() {
     try {
       if (mode === 'invite') {
         const result = await call('/api/os/apartments/v1/staff', { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase(), roleId, scopeId, reason: reason.trim() }) });
-        setInviteLink(result.invitation?.link || '');
-        setMessage(`Invitation created for ${result.invitation?.email}. The link is one-time and expires in seven days.`);
+        setInviteLink(result.invitation?.emailDelivered ? '' : (result.invitation?.link || ''));
+        setMessage(result.invitation?.emailDelivered ? `Invitation emailed to ${result.invitation?.email}. The link is one-time and expires in seven days.` : `Invitation created for ${result.invitation?.email}. Email delivery is not configured, so copy the one-time link below and send it privately. It expires in seven days.`);
         setEmail('');
       } else {
         await call('/api/os/apartments/v1/staff', { method: 'POST', body: JSON.stringify({ action: 'assign', principalId: target.principalId, roleId, scopeId, reason: reason.trim() }) });

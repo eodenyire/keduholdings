@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { getApartmentsServerAuthorizationContext } from '@/lib/kedu-identity/apartments-staff';
+import { sendInvitationEmail } from '@/lib/kedu-identity/invitation-email.mjs';
 
 function safeOrigin(origin) {
   const allowed = ['https://keduholdings.vercel.app', process.env.NEXT_PUBLIC_APP_URL, process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null].filter(Boolean).map((value) => { try { return new URL(value).origin; } catch { return null; } }).filter(Boolean);
@@ -21,5 +22,7 @@ export async function createApartmentsTenantInvitation({ email, scopeId, reason,
   const token = randomBytes(32).toString('hex'); const tokenHash = createHash('sha256').update(token).digest('hex');
   const { data: invitationId, error } = await context.admin.rpc('kedu_identity_apartments_invite_tenant', { p_tenant_id: context.tenantId, p_email: normalizedEmail, p_token_hash: tokenHash, p_role_id: role.id, p_scope_id: scope.id, p_inviter_id: context.principal.id, p_expires_at: new Date(Date.now() + 7 * 86400000).toISOString(), p_reason: cleanReason });
   if (error || !invitationId) return { status: error?.code === '23505' ? 'duplicate' : error?.code === '42501' ? 'forbidden' : 'unavailable' };
-  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, scope: scope.name, expiresInDays: 7, link: `${safe}/OS/identity/accept?token=${token}` } };
+  const link = `${safe}/OS/identity/accept?token=${token}`;
+  const delivery = await sendInvitationEmail({ to: normalizedEmail, link, roleLabel: role.display_name, scopeLabel: scope.name });
+  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, scope: scope.name, expiresInDays: 7, link, emailDelivered: delivery.delivered } };
 }

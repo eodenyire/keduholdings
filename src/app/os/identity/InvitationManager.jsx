@@ -37,8 +37,22 @@ export default function InvitationManager({ tenantId }) {
       const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ tenantId, email, roleId, scopeId }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
-      setLink(result.invitation.link); setMessage(`Invitation created for ${result.invitation.email}. This link is shown once; copy it now and send it securely.`); setEmail(''); await load();
+      setLink(result.invitation.emailDelivered ? '' : result.invitation.link);
+      setMessage(result.invitation.emailDelivered ? `Invitation emailed to ${result.invitation.email}. It expires in seven days.` : `Invitation created for ${result.invitation.email}. Email delivery is not configured, so copy this one-time link now and send it securely.`);
+      setEmail(''); await load();
     } catch { setMessage('Could not create the invitation. Check the email and your assigned access, then try again.'); }
+    setBusy(false);
+  }
+  async function resend(id) {
+    setBusy(true); setMessage(''); setLink('');
+    try {
+      const response = await fetch('/api/os/identity/v1/invitations', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ action: 'resend', tenantId, invitationId: id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setLink(result.emailDelivered ? '' : result.link);
+      setMessage(result.emailDelivered ? `Invitation re-emailed to ${result.email}. The previous link no longer works.` : `New link created for ${result.email}. Email delivery is not configured, so copy this link now and send it securely. The previous link no longer works.`);
+      await load();
+    } catch { setMessage('This invitation could not be resent. It may already have been used, revoked, or expired.'); }
     setBusy(false);
   }
   async function revoke(id) {
@@ -64,6 +78,6 @@ export default function InvitationManager({ tenantId }) {
     {chosenRole && isAdministratorRole(chosenRole) && <p className={styles.adminWarning} role="alert">You are about to invite an administrator. This grants elevated access — only continue if that is intentional.</p>}
     {link && <div className={styles.inviteLink}><label htmlFor="identity-invite-link">Copy invitation link</label><input id="identity-invite-link" readOnly value={link} onFocus={(e) => e.target.select()} /><button type="button" className={styles.secondaryButton} onClick={() => navigator.clipboard?.writeText(link)}>Copy</button></div>}
     {message && <p className={styles.statusMessage} role="status">{message}</p>}
-    <div className={styles.inviteList}><h3>Recent invitations</h3>{data.invitations.length === 0 ? <p className={styles.authCopy}>No invitations yet.</p> : data.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><span>{invite.status} · {roleById.get(invite.role_id)?.display_name || scopeById.get(invite.scope_id)?.display_name || ''} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>{invite.status === 'pending' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => revoke(invite.id)}>Revoke</button>}</div>)}</div>
+    <div className={styles.inviteList}><h3>Recent invitations</h3>{data.invitations.length === 0 ? <p className={styles.authCopy}>No invitations yet.</p> : data.invitations.map((invite) => <div className={styles.inviteRow} key={invite.id}><div><strong>{invite.invitee_email}</strong><span>{invite.status} · {roleById.get(invite.role_id)?.display_name || scopeById.get(invite.scope_id)?.display_name || ''} · expires {new Date(invite.expires_at).toLocaleDateString()}</span></div>{invite.status === 'pending' && <span><button type="button" className={styles.textButton} disabled={busy} onClick={() => resend(invite.id)}>Resend</button>{' '}<button type="button" className={styles.textButton} disabled={busy} onClick={() => revoke(invite.id)}>Revoke</button></span>}</div>)}</div>
   </section>;
 }

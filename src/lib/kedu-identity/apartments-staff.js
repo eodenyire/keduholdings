@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { isApartmentsRolePermissionSetAllowed } from './apartments-permissions.mjs';
+import { sendInvitationEmail } from './invitation-email.mjs';
 
 const TENANT_SLUG = 'kedu-holdings';
 const APP_SCOPE_KEY = 'kedu-apartments';
@@ -246,7 +247,9 @@ export async function createApartmentsStaffInvitation({ email, roleId, scopeId, 
       p_reason: cleanReason,
     });
     if (error || !invitationId) return { status: error?.code === '23505' ? 'duplicate' : 'unavailable' };
-    return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, role: role.display_name, scope: scope.display_name, expiresInDays: 7, link: `${safe}/OS/identity/accept?token=${token}` } };
+    const link = `${safe}/OS/identity/accept?token=${token}`;
+    const delivery = await sendInvitationEmail({ to: normalizedEmail, link, roleLabel: role.display_name, scopeLabel: scope.display_name });
+    return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, role: role.display_name, scope: scope.display_name, expiresInDays: 7, link, emailDelivered: delivery.delivered } };
   } catch { return { status: 'unavailable' }; }
 }
 

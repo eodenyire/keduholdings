@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
+import { sendInvitationEmail } from './invitation-email.mjs';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
 const PUBLISHABLE_KEY_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY';
@@ -347,7 +348,9 @@ export async function createInvitationForCurrentSession({ tenantId, email, roleI
   });
   if (error || !invitationId) return { status: error?.code === '23505' ? 'duplicate' : 'unavailable' };
   const safeOrigin = new URL(origin).origin;
-  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, roleId, roleKey: role.role_key, scopeId, expiresInDays: 7, link: `${safeOrigin}/OS/identity/accept?token=${token}` } };
+  const link = `${safeOrigin}/OS/identity/accept?token=${token}`;
+  const delivery = await sendInvitationEmail({ to: normalizedEmail, link });
+  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, roleId, roleKey: role.role_key, scopeId, expiresInDays: 7, link, emailDelivered: delivery.delivered } };
 }
 
 export async function revokeInvitationForCurrentSession({ tenantId, invitationId }) {
@@ -361,6 +364,30 @@ export async function revokeInvitationForCurrentSession({ tenantId, invitationId
   if (lookupError || !invite || !coverage.coveredIds.has(invite.scope_id)) return { status: 'forbidden' };
   const { data, error } = await session.admin.rpc('kedu_identity_revoke_invitation', { p_invitation_id: invitationId, p_tenant_id: tenantId, p_actor_id: authority.principalId });
   return error ? { status: 'unavailable' } : { status: data ? 'revoked' : 'not_pending' };
+}
+
+export async function resendInvitationForCurrentSession({ tenantId, invitationId, origin }) {
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
+  if (!authority) return { status: 'forbidden' };
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  if (!coverage) return { status: 'unavailable' };
+  const { data: invite, error: lookupError } = await session.admin.from('kedu_identity_invitations')
+    .select('id,invitee_email,status,scope_id,expires_at').eq('tenant_id', tenantId).eq('id', invitationId).maybeSingle();
+  if (lookupError || !invite || invite.status !== 'pending' || !coverage.coveredIds.has(invite.scope_id)) return { status: 'not_pending' };
+  // Rotate the token: the previously issued link (which may never have
+  // reached the invitee) stops working and a fresh 7-day link is emailed.
+  const token = randomBytes(32).toString('hex');
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const { error } = await session.admin.from('kedu_identity_invitations')
+    .update({ token_hash: tokenHash, expires_at: new Date(Date.now() + 7 * 86400000).toISOString() })
+    .eq('tenant_id', tenantId).eq('id', invitationId).eq('status', 'pending');
+  if (error) return { status: 'unavailable' };
+  const safeOrigin = new URL(origin).origin;
+  const link = `${safeOrigin}/OS/identity/accept?token=${token}`;
+  const delivery = await sendInvitationEmail({ to: invite.invitee_email, link });
+  return { status: 'resent', email: invite.invitee_email, link, emailDelivered: delivery.delivered };
 }
 
 export async function acceptInvitationFromCurrentSession(token) {

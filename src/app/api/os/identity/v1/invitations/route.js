@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createInvitationForCurrentSession, getInvitationOptionsForCurrentSession, listInvitationsForCurrentSession, revokeInvitationForCurrentSession } from '@/lib/kedu-identity/server';
+import { createInvitationForCurrentSession, getInvitationOptionsForCurrentSession, listInvitationsForCurrentSession, resendInvitationForCurrentSession, revokeInvitationForCurrentSession } from '@/lib/kedu-identity/server';
 
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'private, no-store, max-age=0', Vary: 'Cookie', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
@@ -32,6 +32,10 @@ export async function POST(request) {
     if (body.action === 'revoke') {
       result = await revokeInvitationForCurrentSession({ tenantId: body.tenantId, invitationId: body.invitationId });
       if (result.status === 'revoked') return json({ ok: true });
+      if (result.status === 'not_pending') return json({ error: 'invitation_unavailable' }, 409);
+    } else if (body.action === 'resend') {
+      result = await resendInvitationForCurrentSession({ tenantId: body.tenantId, invitationId: body.invitationId, origin: new URL(request.url).origin });
+      if (result.status === 'resent') return json({ ok: true, email: result.email, link: result.link, emailDelivered: result.emailDelivered }, 200);
       if (result.status === 'not_pending') return json({ error: 'invitation_unavailable' }, 409);
     } else {
       const origin = new URL(request.url).origin;

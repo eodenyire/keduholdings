@@ -38,6 +38,8 @@ export default function KeduIdentityPage({ context }) {
   const [step, setStep] = useState(context?.mode === 'mfa_required' ? 'checking' : 'sign_in');
   const [factor, setFactor] = useState(null);
   const [enrollment, setEnrollment] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
@@ -66,6 +68,14 @@ export default function KeduIdentityPage({ context }) {
     if (!client) return;
     setBusy(true);
     setNotice('');
+    // Admin-created accounts carry a temporary password that must be
+    // changed before MFA enrollment or any other access is granted.
+    const { data: sessionData } = await client.auth.getUser();
+    if (sessionData?.user?.user_metadata?.kedu_password_change_required === true) {
+      setBusy(false);
+      setStep('change_password');
+      return;
+    }
     const { data, error } = await client.auth.mfa.listFactors();
     setBusy(false);
     if (error) return setNotice('We could not continue securely. Please try again or contact your administrator.', true);
@@ -80,6 +90,22 @@ export default function KeduIdentityPage({ context }) {
     if (challengeError || !challengeData?.id) return setNotice('We could not start your security check. Please try again.', true);
     setEnrollment((current) => ({ ...current, challengeId: challengeData.id }));
     setStep('mfa');
+  }
+
+  async function changeTemporaryPassword(event) {
+    event.preventDefault();
+    if (!client) return;
+    if (newPassword.length < 12) return setNotice('Choose a new password of at least 12 characters.', true);
+    if (newPassword !== confirmPassword) return setNotice('The new passwords do not match.', true);
+    setBusy(true);
+    setNotice('');
+    const { error } = await client.auth.updateUser({ password: newPassword, data: { kedu_password_change_required: false } });
+    setBusy(false);
+    if (error) return setNotice('Your password could not be changed. Please try again.', true);
+    setNewPassword('');
+    setConfirmPassword('');
+    setNotice('Password changed. Now set up your authenticator to finish securing your account.', false);
+    await prepareMfa();
   }
 
   async function signIn(event) {
@@ -284,6 +310,19 @@ export default function KeduIdentityPage({ context }) {
                     <button className={styles.submitButton} type="submit" disabled={busy}>{busy ? 'Verifying…' : 'Verify and continue'}</button>
                   </form>
                 )}
+              </>
+            ) : step === 'change_password' ? (
+              <>
+                <span className={styles.stateLabel}><ShieldCheck size={13} /> ACCOUNT SECURITY</span>
+                <h2 className={styles.authTitle}>Change your temporary password</h2>
+                <p className={styles.authCopy}>Your Kedu administrator created this account with a temporary password. Choose your own new password to continue — it must be at least 12 characters.</p>
+                <form className={styles.authForm} onSubmit={changeTemporaryPassword}>
+                  <label htmlFor="identity-new-password">New password</label>
+                  <input id="identity-new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={12} maxLength={256} />
+                  <label htmlFor="identity-confirm-password">Confirm new password</label>
+                  <input id="identity-confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={12} maxLength={256} />
+                  <button className={styles.submitButton} type="submit" disabled={busy}>{busy ? 'Changing…' : 'Change password and continue'}</button>
+                </form>
               </>
             ) : step === 'checking' ? (
               <>

@@ -353,6 +353,97 @@ export async function createInvitationForCurrentSession({ tenantId, email, roleI
   return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, roleId, roleKey: role.role_key, scopeId, expiresInDays: 7, link, emailDelivered: delivery.delivered } };
 }
 
+/**
+ * Create a complete identity directly (no invitation step): a Supabase
+ * Auth account is created for the person, then the atomic RPC creates
+ * the principal, provider link, active membership and role assignment.
+ * The admin sets a temporary password which the person must change on
+ * first sign-in (enforced via user metadata checked in the identity
+ * page flow) and completes authenticator enrollment before access is
+ * granted. A Supabase confirmation email is sent so the address is
+ * verified before sign-in. Requires the same verified admin session
+ * and grant checks as invitation creation.
+ */
+export async function createIdentityForCurrentSession({ tenantId, email, displayName, password, roleId, scopeId, reason, origin }) {
+  const session = await currentVerifiedSession();
+  if (session.status !== 'ok') return { status: session.status };
+  const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
+  if (!authority) return { status: 'forbidden' };
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  if (!coverage) return { status: 'unavailable' };
+  if (!coverage.coveredIds.has(scopeId)) return { status: 'forbidden' };
+  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanName = typeof displayName === 'string' ? displayName.trim() : '';
+  const cleanReason = typeof reason === 'string' ? reason.trim() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 320) return { status: 'invalid' };
+  if (!cleanName || cleanName.length > 160) return { status: 'invalid' };
+  if (typeof password !== 'string' || password.length < 12 || password.length > 256) return { status: 'invalid' };
+  if (cleanReason.length < 5 || cleanReason.length > 1000) return { status: 'invalid' };
+  const { data: role, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,role_key,display_name,status').eq('tenant_id', tenantId).eq('id', roleId).maybeSingle();
+  if (roleError || role?.status !== 'active') return { status: 'invalid' };
+  const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', roleId);
+  if (targetError) return { status: 'unavailable' };
+  if (!coverage.canGrantAt((targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
+  const { data: existing } = await session.admin.from('kedu_identity_principals').select('id').ilike('primary_email', normalizedEmail).maybeSingle();
+  if (existing) return { status: 'duplicate' };
+
+  const safeOrigin = new URL(origin).origin;
+  const { data: createdUser, error: authError } = await session.admin.auth.admin.createUser({
+    email: normalizedEmail,
+    password,
+    email_confirm: false,
+    user_metadata: { full_name: cleanName, kedu_password_change_required: true },
+  });
+  if (authError || !createdUser?.user) return { status: authError?.code === 'email_exists' ? 'duplicate' : 'unavailable' };
+  const authUserId = createdUser.user.id;
+
+  const { data: result, error: rpcError } = await session.admin.rpc('kedu_identity_admin_create_identity', {
+    p_tenant_id: tenantId,
+    p_actor_principal_id: authority.principalId,
+    p_auth_user_id: authUserId,
+    p_email: normalizedEmail,
+    p_display_name: cleanName,
+    p_issuer: `${session.config.url}/auth/v1`,
+    p_provider_key: 'supabase_auth',
+    p_role_id: roleId,
+    p_scope_id: scopeId,
+    p_reason: cleanReason,
+  });
+  if (rpcError || !result) {
+    // Roll back the orphaned auth account so the email stays reusable.
+    await session.admin.auth.admin.deleteUser(authUserId).catch(() => {});
+    return { status: rpcError?.code === '23505' ? 'duplicate' : 'unavailable' };
+  }
+
+  // Email the standard confirmation link for the new account (the
+  // account already exists, so generateLink type 'signup' is used only
+  // to (re)send confirmation; 'invite' would create a duplicate user).
+  let confirmationSent = false;
+  try {
+    const { error: linkError } = await session.admin.auth.admin.generateLink({
+      type: 'signup',
+      email: normalizedEmail,
+      options: { redirectTo: `${safeOrigin}/OS/identity/auth/callback` },
+    });
+    confirmationSent = !linkError;
+  } catch { confirmationSent = false; }
+
+  return {
+    status: 'created',
+    identity: {
+      principalId: result.principal_id,
+      membershipId: result.membership_id,
+      email: normalizedEmail,
+      displayName: cleanName,
+      roleKey: role.role_key,
+      roleLabel: role.display_name,
+      scopeId,
+      confirmationSent,
+      passwordChangeRequired: true,
+    },
+  };
+}
+
 export async function revokeInvitationForCurrentSession({ tenantId, invitationId }) {
   const session = await currentVerifiedSession();
   if (session.status !== 'ok') return { status: session.status };

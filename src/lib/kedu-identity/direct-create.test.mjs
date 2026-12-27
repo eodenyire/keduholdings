@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const migration = readFileSync(
+  new URL('../../../supabase/migrations/20261227172000_kedu_identity_admin_create_identity.sql', import.meta.url),
+  'utf8',
+);
+const server = readFileSync(new URL('./server.js', import.meta.url), 'utf8');
+const route = readFileSync(
+  new URL('../../app/api/os/identity/v1/invitations/route.js', import.meta.url),
+  'utf8',
+);
+const manager = readFileSync(
+  new URL('../../app/os/identity/InvitationManager.jsx', import.meta.url),
+  'utf8',
+);
+const identityPage = readFileSync(
+  new URL('../../app/os/identity/IdentityPage.jsx', import.meta.url),
+  'utf8',
+);
+
+test('direct-create RPC is service-role only and creates the full identity atomically', () => {
+  assert.match(migration, /create or replace function public\.kedu_identity_admin_create_identity/i);
+  assert.match(migration, /security definer[\s\S]+set search_path = pg_catalog/i);
+  assert.match(migration, /revoke all on function public\.kedu_identity_admin_create_identity[\s\S]+from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\.kedu_identity_admin_create_identity[\s\S]+to service_role/i);
+  assert.doesNotMatch(migration, /grant [^;]+ to (anon|authenticated)\b/i);
+  assert.match(migration, /insert into public\.kedu_identity_principals/i);
+  assert.match(migration, /insert into public\.kedu_identity_provider_identities/i);
+  assert.match(migration, /insert into public\.kedu_identity_memberships[\s\S]+'active'/i);
+  assert.match(migration, /insert into public\.kedu_identity_role_assignments/i);
+  assert.match(migration, /identity\.principal\.created_by_admin/i);
+  assert.match(migration, /insert into public\.kedu_identity_audit_events/i);
+});
+
+test('direct-create RPC validates tenant, role, scope and rejects duplicate identities', () => {
+  assert.match(migration, /kedu_identity_tenants[\s\S]+status = 'active'/i);
+  assert.match(migration, /kedu_identity_roles[\s\S]+status = 'active'/i);
+  assert.match(migration, /kedu_identity_scopes[\s\S]+status = 'active'/i);
+  assert.match(migration, /raise exception 'An identity already exists/i);
+  assert.match(migration, /p_provider_key is distinct from 'supabase_auth'/i);
+});
+
+test('server direct-create requires verified admin, grant coverage and rollback on RPC failure', () => {
+  assert.match(server, /createIdentityForCurrentSession/);
+  assert.match(server, /currentVerifiedSession\(\)/);
+  assert.match(server, /invitationAuthority\(session, tenantId, 'identity\.invites\.create'\)/);
+  assert.match(server, /actorScopeCoverage\(session, tenantId, authority\)/);
+  assert.match(server, /coverage\.coveredIds\.has\(scopeId\)/);
+  assert.match(server, /coverage\.canGrantAt/);
+  assert.match(server, /password\.length < 12/);
+  assert.match(server, /cleanReason\.length < 5/);
+  assert.match(server, /auth\.admin\.createUser/);
+  assert.match(server, /kedu_password_change_required: true/);
+  assert.match(server, /kedu_identity_admin_create_identity/);
+  assert.match(server, /auth\.admin\.deleteUser\(authUserId\)/);
+  assert.match(server, /type: 'signup'/);
+  assert.doesNotMatch(server, /createIdentityForCurrentSession[\s\S]{0,4000}type: 'invite'/);
+});
+
+test('API route exposes a distinct create_identity action with a duplicate response', () => {
+  assert.match(route, /action === 'create_identity'/);
+  assert.match(route, /createIdentityForCurrentSession/);
+  assert.match(route, /identity_already_exists/);
+  assert.match(route, /content-length/);
+});
+
+test('admin UI offers direct creation alongside invitations', () => {
+  assert.match(manager, /Create account directly/);
+  assert.match(manager, /Send invitation/);
+  assert.match(manager, /action: 'create_identity'/);
+  assert.match(manager, /Temporary password/);
+  assert.match(manager, /Reason for creating this account/);
+  assert.match(manager, /change it and set up an authenticator on first sign-in/);
+});
+
+test('first sign-in forces a password change before MFA or access', () => {
+  assert.match(identityPage, /kedu_password_change_required === true/);
+  assert.match(identityPage, /change_password/);
+  assert.match(identityPage, /auth\.updateUser\(\{ password: newPassword, data: \{ kedu_password_change_required: false \} \}\)/);
+  assert.match(identityPage, /Change your temporary password/);
+});

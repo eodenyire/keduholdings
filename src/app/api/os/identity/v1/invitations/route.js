@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createInvitationForCurrentSession, getInvitationOptionsForCurrentSession, listInvitationsForCurrentSession, resendInvitationForCurrentSession, revokeInvitationForCurrentSession } from '@/lib/kedu-identity/server';
+import { createIdentityForCurrentSession, createInvitationForCurrentSession, getInvitationOptionsForCurrentSession, listInvitationsForCurrentSession, resendInvitationForCurrentSession, revokeInvitationForCurrentSession } from '@/lib/kedu-identity/server';
 
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'private, no-store, max-age=0', Vary: 'Cookie', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
@@ -37,6 +37,14 @@ export async function POST(request) {
       result = await resendInvitationForCurrentSession({ tenantId: body.tenantId, invitationId: body.invitationId, origin: new URL(request.url).origin });
       if (result.status === 'resent') return json({ ok: true, email: result.email, link: result.link, emailDelivered: result.emailDelivered }, 200);
       if (result.status === 'not_pending') return json({ error: 'invitation_unavailable' }, 409);
+    } else if (body.action === 'create_identity') {
+      if (Number(request.headers.get('content-length') || 0) > 20_000) return json({ error: 'invalid_request' }, 413);
+      result = await createIdentityForCurrentSession({
+        tenantId: body.tenantId, email: body.email, displayName: body.displayName, password: body.password,
+        roleId: body.roleId, scopeId: body.scopeId, reason: body.reason, origin: new URL(request.url).origin,
+      });
+      if (result.status === 'created') return json({ identity: result.identity }, 201);
+      if (result.status === 'duplicate') return json({ error: 'identity_already_exists' }, 409);
     } else {
       const origin = new URL(request.url).origin;
       result = await createInvitationForCurrentSession({ tenantId: body.tenantId, email: body.email, roleId: body.roleId, scopeId: body.scopeId, origin });

@@ -54,6 +54,7 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
   const [tab, setTab] = useState('inventory');
   const [inventoryEdit, setInventoryEdit] = useState(null);
   const [propertyEdit, setPropertyEdit] = useState(null);
+  const [bookingModeEdit, setBookingModeEdit] = useState(null);
   const [newProperty, setNewProperty] = useState({ propertyName: '', directions: '', unitType: 'single_room', units: '0', monthlyRentKsh: '' });
   const [newBooking, setNewBooking] = useState({ inventoryId: '', customerName: '', customerPhone: '', customerEmail: '', months: '1' });
   const [newExpense, setNewExpense] = useState({ propertyId: '', category: 'staff_pay', payee: '', amountKsh: '', description: '', incurredOn: today() });
@@ -80,6 +81,7 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
 
   const propertiesById = useMemo(() => new Map((data?.properties || []).map((property) => [property.id, property])), [data]);
   const bookingsById = useMemo(() => new Map((data?.bookings || []).map((booking) => [booking.id, booking])), [data]);
+  const applicantsById = useMemo(() => new Map((data?.applicants || []).map((applicant) => [applicant.id, applicant])), [data]);
   const activeInventory = useMemo(() => (data?.inventory || []).filter((item) => item.is_active), [data]);
 
   async function mutate(payload, success) {
@@ -141,6 +143,7 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
   const tabs = [
     ['inventory', 'Room inventory'],
     ['bookings', 'Bookings & slips'],
+    ...(permissions.reviewApplicants ? [['customers', 'Customer applications & requests']] : []),
     ...(permissions.manageFinance ? [['payments', 'Payment verification'], ['expenses', 'Staff expenses']] : []),
   ];
 
@@ -177,9 +180,11 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
           data={data} propertiesById={propertiesById} inventory={activeInventory} busy={busy}
           newProperty={newProperty} setNewProperty={setNewProperty}
           inventoryEdit={inventoryEdit} setInventoryEdit={setInventoryEdit}
+          bookingModeEdit={bookingModeEdit} setBookingModeEdit={setBookingModeEdit}
           propertyEdit={propertyEdit} setPropertyEdit={setPropertyEdit}
           onRegister={() => mutate({ action: 'register_property', ...newProperty, units: Number(newProperty.units), monthlyRentKsh: Number(newProperty.monthlyRentKsh), sharedAmenities: ['Gated fence', 'Borehole', 'Solar-powered lights'] }, 'Property and starting room group added to the register.')}
           onUpdate={() => mutate({ action: 'update_inventory', ...inventoryEdit, totalUnits: Number(inventoryEdit.totalUnits), monthlyRentKsh: Number(inventoryEdit.monthlyRentKsh) }, 'Room count and monthly rent updated.')}
+          onConfigureBookingMode={() => mutate({ action: 'configure_booking_mode', ...bookingModeEdit, nightlyRateKsh: bookingModeEdit.bookingMode === 'short_stay' ? Number(bookingModeEdit.nightlyRateKsh) : null }, bookingModeEdit.bookingMode === 'short_stay' ? 'Inventory is furnished short-stay stock with its configured nightly rate.' : 'Inventory remains monthly-only; no nightly price is published.')}
           onUpdateProperty={async () => {
             const sharedAmenities = propertyEdit.sharedAmenities.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
             const saved = await mutate({ action: 'update_property', propertyId: propertyEdit.propertyId, propertyName: propertyEdit.propertyName, directions: propertyEdit.directions, sharedAmenities }, 'Property listing details saved to the database.');
@@ -195,10 +200,21 @@ export default function ApartmentAdminDashboard({ staff: initialStaff }) {
           onCreate={() => mutate({ action: 'create_booking', ...newBooking, months: Number(newBooking.months) }, 'Booking created with payment pending. Download its slip from the list below.')}
           onDownload={downloadSlip}
         />}
+        {tab === 'customers' && permissions.reviewApplicants && <CustomerJourneyPanel
+          applicants={data.applicants || []} requests={data.customerRequests || []} inventory={data.inventory}
+          propertiesById={propertiesById} applicantsById={applicantsById} busy={busy}
+          onReviewApplicant={(profileId, approved) => mutate({ action: 'review_applicant', profileId, approved }, approved ? 'Customer application approved. The customer can now request a listing.' : 'Customer application declined.')}
+          onReviewRequest={(requestId, approved) => mutate({ action: 'review_customer_request', requestId, approved }, approved ? 'Request approved. The customer can now view payment instructions.' : 'Customer request declined; no payment is due.')}
+        />}
         {tab === 'payments' && permissions.manageFinance && <PaymentsPanel
           payments={data.payments} bookingsById={bookingsById} inputs={paymentInputs} updateInput={updatePaymentInput} busy={busy}
           onEvidence={(payment) => mutate({ action: 'record_payment_evidence', bookingId: payment.booking_id, paymentProof: paymentInputs[payment.id]?.proof || '', customerReference: paymentInputs[payment.id]?.customerReference || '' }, 'Customer-supplied evidence recorded as unverified.')}
           onVerify={(payment) => mutate({ action: 'verify_payment', paymentId: payment.id, tillReference: paymentInputs[payment.id]?.tillReference || '', reconciled: paymentInputs[payment.id]?.reconciled === true }, 'Till payment verified. Room inventory and verified revenue updated once.')}
+        />}
+        {tab === 'payments' && permissions.manageFinance && <CustomerPaymentsPanel
+          payments={data.customerPayments || []} requests={data.customerRequests || []} applicantsById={applicantsById}
+          inputs={paymentInputs} updateInput={updatePaymentInput} busy={busy}
+          onVerify={(payment) => mutate({ action: 'verify_customer_payment', paymentId: payment.id, tillReference: paymentInputs[payment.id]?.tillReference || '', reconciled: paymentInputs[payment.id]?.reconciled === true }, 'Customer payment verified against the Till. The request is confirmed and a receipt reference is generated.')}
         />}
         {tab === 'expenses' && permissions.manageFinance && <ExpensesPanel
           expenses={data.expenses} properties={data.properties.filter((property) => property.is_active)}
@@ -215,7 +231,7 @@ function Metric({ label, value, hint }) {
   return <article className={styles.metricCard}><span className={styles.metricLabel}>{label}</span><strong className={styles.metricValue}>{value ?? '—'}</strong><p className={styles.metricHint}>{hint}</p></article>;
 }
 
-function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, setNewProperty, inventoryEdit, setInventoryEdit, propertyEdit, setPropertyEdit, onRegister, onUpdate, onUpdateProperty, onArchive, canManage }) {
+function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, setNewProperty, inventoryEdit, setInventoryEdit, bookingModeEdit, setBookingModeEdit, propertyEdit, setPropertyEdit, onRegister, onUpdate, onConfigureBookingMode, onUpdateProperty, onArchive, canManage }) {
   return <div className={styles.twoColumns}>
     <section className={styles.panel}>
       <div className={styles.panelHeader}><div><h2>Property register</h2><p>Room quantities are grouped by type. Paid verification moves one room from available to occupied.</p></div></div>
@@ -227,12 +243,13 @@ function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, se
             <p className={styles.propertyAddress}>{property.directions}</p>
             <p className={styles.metricHint}>{(property.shared_amenities || []).join(' · ')}</p>
             {groups.map((group) => <div className={styles.inventoryLine} key={group.id}>
-              <span>{UNIT_LABELS[group.unit_type] || group.unit_type}</span>
-              <strong>{group.available_units} available · {group.occupied_units} occupied / {group.total_units}</strong>
+              <span>{UNIT_LABELS[group.unit_type] || group.unit_type} · {group.booking_mode === 'short_stay' ? 'furnished short stay' : 'monthly-only'}</span>
+              <strong>{group.available_units} available · {group.occupied_units} occupied / {group.total_units}{group.booking_mode === 'short_stay' ? ` · ${money(group.nightly_rate_ksh)}/night` : ` · ${money(group.monthly_rent_ksh)}/month`}</strong>
             </div>)}
             {canManage && property.is_active && <div className={styles.formActions}>
               <button className={styles.compactButton} type="button" onClick={() => setPropertyEdit({ propertyId: property.id, propertyName: property.property_name, directions: property.directions, sharedAmenities: (property.shared_amenities || []).join('\n') })}>Edit listing details</button>
               {groups.map((group) => <button key={group.id} className={styles.compactButton} type="button" onClick={() => setInventoryEdit({ inventoryId: group.id, totalUnits: String(group.total_units), monthlyRentKsh: String(group.monthly_rent_ksh) })}>Adjust {UNIT_LABELS[group.unit_type] || 'rooms'}</button>)}
+              {groups.map((group) => <button key={`mode-${group.id}`} className={styles.compactButton} type="button" onClick={() => setBookingModeEdit({ inventoryId: group.id, bookingMode: group.booking_mode || 'monthly', furnished: group.furnished === true, nightlyRateKsh: group.nightly_rate_ksh ? String(group.nightly_rate_ksh) : '' })}>Configure stay type</button>)}
               <button className={styles.dangerButton} type="button" onClick={() => onArchive('archive_property', property.id, property.property_name)}><Archive size={12} /> Archive</button>
             </div>}
           </article>;
@@ -258,6 +275,20 @@ function InventoryPanel({ data, propertiesById, inventory, busy, newProperty, se
             <Field label="Monthly rent (KSh)"><input type="number" min="1" step="1" required value={inventoryEdit.monthlyRentKsh} onChange={(event) => setInventoryEdit((current) => ({ ...current, monthlyRentKsh: event.target.value }))} /></Field>
           </div>
           <div className={styles.formActions}><button className={styles.primaryButton} disabled={busy} type="submit">Save inventory</button><button className={styles.dangerButton} type="button" onClick={() => onArchive('archive_inventory', inventoryEdit.inventoryId, 'this room group')}><Archive size={12} /> Archive room group</button></div>
+        </form>
+      </section>}
+      {canManage && bookingModeEdit && <section className={styles.panel} style={{ marginTop: 15 }}>
+        <div className={styles.panelHeader}><div><h2>Configure customer booking type</h2><p>Existing inventory stays monthly-only until a manager explicitly sets it aside as furnished short-stay stock and enters a nightly price.</p></div><button className={styles.signOutButton} type="button" onClick={() => setBookingModeEdit(null)}>Close</button></div>
+        <form onSubmit={(event) => { event.preventDefault(); onConfigureBookingMode(); }}>
+          <div className={styles.formGrid}>
+            <Field label="Booking type"><select value={bookingModeEdit.bookingMode} onChange={(event) => setBookingModeEdit((current) => ({ ...current, bookingMode: event.target.value, furnished: event.target.value === 'short_stay' ? current.furnished : false, nightlyRateKsh: event.target.value === 'short_stay' ? current.nightlyRateKsh : '' }))}><option value="monthly">Unfurnished monthly rental</option><option value="short_stay">Furnished short stay</option></select></Field>
+            {bookingModeEdit.bookingMode === 'short_stay' && <>
+              <Field label="Nightly price (KSh)"><input type="number" min="1" step="1" required value={bookingModeEdit.nightlyRateKsh} onChange={(event) => setBookingModeEdit((current) => ({ ...current, nightlyRateKsh: event.target.value }))} /></Field>
+              <label className={styles.metricHint}><input type="checkbox" required checked={bookingModeEdit.furnished} onChange={(event) => setBookingModeEdit((current) => ({ ...current, furnished: event.target.checked }))} /> This inventory group is furnished and set aside for short stays</label>
+            </>}
+          </div>
+          <p className={styles.footerNote}>Occupied monthly inventory cannot be converted to short stays. Save makes the configured price public for this selected item; it does not create a booking.</p>
+          <div className={styles.formActions}><button className={styles.primaryButton} disabled={busy} type="submit">Save stay type and price</button><button className={styles.secondaryButton} type="button" onClick={() => setBookingModeEdit(null)}>Cancel</button></div>
         </form>
       </section>}
     </section>
@@ -310,6 +341,68 @@ function BookingsPanel({ bookings, inventory, propertiesById, newBooking, setNew
       </tbody></table></div>}
     </section>
   </div>;
+}
+
+function CustomerJourneyPanel({ applicants, requests, inventory, propertiesById, applicantsById, busy, onReviewApplicant, onReviewRequest }) {
+  const inventoryById = useMemo(() => new Map(inventory.map((item) => [item.id, item])), [inventory]);
+  const pendingApplicants = applicants.filter((applicant) => applicant.applicant_status === 'pending_review');
+  const pendingRequests = requests.filter((request) => request.request_status === 'pending_review');
+  return <div className={styles.twoColumns}>
+    <section className={styles.panel}>
+      <div className={styles.panelHeader}><div><h2>Customer applications</h2><p>Approve a customer before they can request a listing. This does not create an Identity membership or tenant portal assignment.</p></div></div>
+      {!applicants.length ? <div className={styles.emptyState}>No customer applications have been submitted.</div> : <div className={styles.propertyGrid}>
+        {applicants.map((applicant) => <article className={styles.propertyCard} key={applicant.id}>
+          <div className={styles.panelHeader}><h3>{applicant.full_name}</h3><span className={`${styles.pill} ${applicant.applicant_status === 'pending_review' ? styles.pillPending : ''}`}>{applicant.applicant_status.replaceAll('_', ' ')}</span></div>
+          <p>{applicant.email}<br />{applicant.phone}</p>
+          <p className={styles.metricHint}>Applied {dateValue(applicant.created_at)}{applicant.reviewed_at ? ` · reviewed ${dateValue(applicant.reviewed_at)}` : ''}</p>
+          {applicant.applicant_status === 'pending_review' && <div className={styles.formActions}><button className={styles.primaryButton} type="button" disabled={busy} onClick={() => onReviewApplicant(applicant.id, true)}>Approve customer</button><button className={styles.dangerButton} type="button" disabled={busy} onClick={() => { if (window.confirm(`Decline customer application for ${applicant.full_name}?`)) onReviewApplicant(applicant.id, false); }}>Decline</button></div>}
+        </article>)}
+      </div>}
+      {!pendingApplicants.length && applicants.length > 0 && <p className={styles.footerNote}>No customer applications are awaiting review.</p>}
+    </section>
+    <section className={styles.panel}>
+      <div className={styles.panelHeader}><div><h2>Room requests</h2><p>Check the requested dates, item, capacity and configured rate. Approval creates a payable quote; decline creates no payment request.</p></div></div>
+      {!requests.length ? <div className={styles.emptyState}>No customer room requests have been submitted.</div> : <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Customer / reference</th><th>Listing / stay</th><th>Dates</th><th>Item rate / approved amount</th><th>Review</th></tr></thead><tbody>
+        {requests.map((request) => {
+          const applicant = applicantsById.get(request.customer_profile_id);
+          const group = inventoryById.get(request.inventory_id);
+          const property = group ? propertiesById.get(group.property_id) : null;
+          const monthly = request.stay_type === 'monthly';
+          return <tr key={request.id}>
+            <td><strong>{request.request_code}</strong><br />{applicant?.full_name || 'Customer'}<br /><small>{applicant?.phone || applicant?.email}</small></td>
+            <td>{property?.property_name || 'Archived / unknown'}<br /><small>{UNIT_LABELS[group?.unit_type] || 'Room'} · {monthly ? 'unfurnished monthly' : 'furnished short stay'}</small></td>
+            <td>{request.start_date}<br />to {request.end_date}{monthly && <><br /><small>{request.requested_months} months</small></>}</td>
+            <td>{money(request.rate_ksh)} / {monthly ? 'month' : 'night'}<br /><strong>{request.quoted_amount_ksh ? money(request.quoted_amount_ksh) : 'Set on approval'}</strong></td>
+            <td>{request.request_status === 'pending_review' ? <div className={styles.formActions}><button className={styles.primaryButton} type="button" disabled={busy || applicant?.applicant_status !== 'approved'} title={applicant?.applicant_status !== 'approved' ? 'Approve the customer application first' : ''} onClick={() => onReviewRequest(request.id, true)}>Approve &amp; quote</button><button className={styles.dangerButton} type="button" disabled={busy} onClick={() => { if (window.confirm(`Decline request ${request.request_code}?`)) onReviewRequest(request.id, false); }}>Decline</button></div> : <span className={`${styles.pill} ${request.request_status === 'payment_due' ? styles.pillPending : ''}`}>{request.request_status.replaceAll('_', ' ')}</span>}</td>
+          </tr>;
+        })}
+      </tbody></table></div>}
+      {!pendingRequests.length && requests.length > 0 && <p className={styles.footerNote}>No customer room requests are awaiting review.</p>}
+    </section>
+  </div>;
+}
+
+function CustomerPaymentsPanel({ payments, requests, applicantsById, inputs, updateInput, busy, onVerify }) {
+  const requestById = useMemo(() => new Map(requests.map((request) => [request.id, request])), [requests]);
+  return <section className={styles.panel}>
+    <div className={styles.panelHeader}><div><h2>Customer booking payment evidence</h2><p>Customer evidence is unverified until it is matched to Till 155684. A receipt reference is created only when verification succeeds.</p></div></div>
+    {!payments.length ? <div className={styles.emptyState}>No customer payment evidence has been submitted.</div> : <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Request / customer</th><th>Approved amount</th><th>Customer evidence</th><th>Finance Till check</th><th>Status</th></tr></thead><tbody>
+      {payments.map((payment) => {
+        const request = requestById.get(payment.booking_request_id);
+        const applicant = request ? applicantsById.get(request.customer_profile_id) : null;
+        const values = inputs[payment.id] || {};
+        const pending = payment.payment_status === 'pending_verification';
+        return <tr key={payment.id}>
+          <td><strong>{request?.request_code || 'Customer request'}</strong><br />{applicant?.full_name || 'Customer'}<br /><small>{applicant?.email}</small></td>
+          <td><strong>{money(payment.amount_ksh)}</strong><br /><small>Till {payment.till_number}</small></td>
+          <td>{payment.payment_proof}<br /><small>Customer reference (unverified): {payment.customer_supplied_reference || 'Not supplied'}</small></td>
+          <td>{pending ? <><input aria-label="Finance-verified customer Till reference" placeholder="Reference from Till statement" value={values.tillReference || ''} onChange={(event) => updateInput(payment.id, 'tillReference', event.target.value)} /><label className={styles.metricHint}><input type="checkbox" checked={values.reconciled === true} onChange={(event) => updateInput(payment.id, 'reconciled', event.target.checked)} /> I matched the amount/reference against Till 155684</label><button className={styles.primaryButton} type="button" disabled={busy || !(values.tillReference || '').trim() || values.reconciled !== true} onClick={() => onVerify(payment)}><ShieldCheck size={13} /> Verify payment</button></> : <>{payment.admin_verified_reference}<br /><small>{dateValue(payment.verified_at)}</small></>}</td>
+          <td><span className={`${styles.pill} ${pending ? styles.pillPending : ''}`}>{pending ? 'pending verification' : 'verified'}</span>{!pending && <><br /><small>Receipt {payment.receipt_code}</small></>}</td>
+        </tr>;
+      })}
+    </tbody></table></div>}
+    <p className={styles.footerNote}>A customer-entered reference is not proof of payment. Verify against the actual Till statement. No Daraja checkout, invoice, or downloadable receipt is produced by this page.</p>
+  </section>;
 }
 
 function PaymentsPanel({ payments, bookingsById, inputs, updateInput, busy, onEvidence, onVerify }) {

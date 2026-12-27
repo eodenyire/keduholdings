@@ -314,6 +314,7 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
                     {tenant.canOpenApartmentsStaff && <p className={styles.authCopy}><Link href="/os/apartments-staff">Open Kedu Apartments staff portal</Link></p>}
                   </div>)}
                   {!canOpenAnyApartmentsPortal && <p className={styles.authCopy}>No Kedu Apartments portal is currently assigned to this account.</p>}
+                  <p className={styles.authCopy}><Link href="/businesses/kedu-apartments">Continue to Kedu Apartments customer bookings</Link></p>
                 </div>
                 {context.memberships.map(({ id, tenant }) => (
                   <div key={id}>
@@ -355,7 +356,8 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
               <>
                 <span className={styles.stateLabel}>ACCOUNT REVIEW</span>
                 <h2 className={styles.authTitle}>Access not active</h2>
-                <p className={styles.authCopy}>Your sign-in is recognized, but there is no active Kedu Identity membership for this account. Contact your Kedu administrator.</p>
+                <p className={styles.authCopy}>Your Identity account is secure, but no business or tenant access has been granted. If you are applying to book with Kedu Apartments, continue to submit your customer application for staff review.</p>
+                <p className={styles.authCopy}><Link href="/businesses/kedu-apartments">Continue to Kedu Apartments customer bookings</Link></p>
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>
             ) : step === 'enroll' || step === 'enroll_verify' ? (
@@ -410,7 +412,7 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
               <>
                 <span className={styles.stateLabel}>KEDU IDENTITY</span>
                 <h2 className={styles.authTitle}>{formMode === 'sign_up' ? 'Create your account' : formMode === 'reset_password' ? 'Reset your password' : 'Sign in to Kedu Identity'}</h2>
-                <p className={styles.authCopy}>Tenants and staff: sign in here with the email and temporary password your Kedu administrator gave you — this one sign-in opens your tenant or staff portal.</p>
+                <p className={styles.authCopy}>{formMode === 'sign_up' ? 'Create a Kedu Identity login to start a Kedu Apartments customer application. Email confirmation and an authenticator check are required; account creation does not grant tenant or staff access.' : 'Tenants and staff sign in with their existing Kedu Identity account. New customers can create an account, then submit a separate application for Apartments staff review.'}</p>
                 {formMode === 'sign_in' && <ol className={styles.firstSignInSteps}>
                   <li>First, confirm your email if you received a confirmation link.</li>
                   <li>Sign in below with your temporary password.</li>
@@ -420,7 +422,7 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
                 {formMode === 'reset_password' ? (
                   <p className={styles.authCopy}>Enter the email address on your Kedu Identity account. If it matches an account, we’ll send a secure reset link.</p>
                 ) : <>
-                  <p className={styles.authCopy}>Use email and password, or continue with Google. Organization access is granted only through the verified first-admin bootstrap or an invitation.</p>
+                  <p className={styles.authCopy}>Use email and password, or continue with Google. A new login does not create an Identity membership, tenant assignment, booking, or payment.</p>
                   <button type="button" className={styles.googleButton} disabled={busy || !client} onClick={signInWithGoogle}>
                     <span className={styles.googleMark} aria-hidden="true">G</span> Continue with Google
                   </button>
@@ -429,9 +431,9 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
                 <form className={styles.authForm} onSubmit={formMode === 'sign_up' ? signUp : formMode === 'reset_password' ? requestPasswordReset : signIn}>
                   {formMode === 'sign_up' && <>
                     <label htmlFor="identity-full-name">Name</label>
-                    <input id="identity-full-name" type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={160} />
+                    <input id="identity-full-name" type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} required maxLength={160} />
                   </>}
-                  <label htmlFor="identity-email">Work email</label>
+                  <label htmlFor="identity-email">Email address</label>
                   <input id="identity-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={320} />
                   {formMode !== 'reset_password' && <>
                     <label htmlFor="identity-password">Password</label>
@@ -440,8 +442,9 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
                   <button className={styles.submitButton} type="submit" disabled={busy || !client}>{busy ? 'Please wait…' : formMode === 'sign_up' ? 'Create account' : formMode === 'reset_password' ? 'Send reset link' : 'Continue securely'}</button>
                 </form>
                 {formMode === 'sign_in' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode('reset_password'); }}>Forgot password?</button>}
+                {formMode === 'sign_in' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode('sign_up'); }}>Create a customer account</button>}
                 {formMode !== 'sign_in' && <button type="button" className={styles.textButton} disabled={busy} onClick={() => { setPassword(''); setNotice(''); setFormMode('sign_in'); }}>Back to sign in</button>}
-                {formMode === 'sign_in' && <p className={styles.authCopy}>Already have an account created for you? Stay on Sign in — do not create a new account.</p>}
+                {formMode === 'sign_in' && <p className={styles.authCopy}>Existing tenants and staff should use their assigned account. Prospective customers may create a login, then submit an Apartments application for review.</p>}
               </>
             )}
             {message && <Message error={isError}>{message}</Message>}

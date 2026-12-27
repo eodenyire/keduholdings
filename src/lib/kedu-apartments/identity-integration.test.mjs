@@ -49,17 +49,60 @@ test('role permission snapshots use role ID and arrays; duplicate comparison is 
   assert.equal(sameSyncEvent({ ...existing, payload: { ...existing.payload, status: 'inactive' } }, incoming), false);
 });
 
-test('public Apartments experience uses Kedu Identity and does not fabricate bookings or payment documents', async () => {
+test('public Apartments flow uses Identity and gates payment behind separate customer and request review', async () => {
   const component = await readFile(new URL('../../components/KeduApartmentsExperience.jsx', import.meta.url), 'utf8');
   const marketing = await readFile(new URL('../../components/KeduSite.jsx', import.meta.url), 'utf8');
   assert.match(component, /href="\/os\/apartments-tenant"/);
   assert.match(component, /Kedu Identity/);
-  assert.match(component, /does not create bookings, accept payments, or issue invoices or receipts/);
+  assert.match(component, /Submit your customer details for review/);
+  assert.match(component, /Send booking request for review/);
+  assert.match(component, /PAYMENT AFTER APPROVAL/);
+  assert.match(component, /receipt_code/);
   assert.doesNotMatch(component, /customer@kedu\.demo|Kedu-Customer-Demo-2026|\/api\/os\/demo-(?:login|session)|simulate(?:Payment|Confirmation)|INVOICE & RECEIPT|BOOKING SLIP/);
   assert.doesNotMatch(component, /localStorage\.(?:getItem|setItem)/);
   assert.match(component, /removeItem\(LEGACY_DEMO_HISTORY_KEY\)/);
-  assert.match(marketing, /Kedu Identity/);
-  assert.match(marketing, /does not create bookings, process payments, or issue invoices or receipts/);
+  assert.match(marketing, /customer application for staff review/);
+  assert.match(marketing, /existing groups remain monthly-only by default/);
+});
+
+test('customer journey migration defaults to monthly-only and creates receipts only after Till verification', async () => {
+  const sql = await readFile(new URL('../../../supabase/migrations/20261227202041_kedu_apartments_customer_booking_journey.sql', import.meta.url), 'utf8');
+  assert.match(sql, /booking_mode text not null default 'monthly'/);
+  assert.match(sql, /nightly_rate_ksh integer/);
+  assert.match(sql, /booking_mode = 'short_stay' and furnished and nightly_rate_ksh is not null/);
+  assert.match(sql, /applicant_status in \('pending_review', 'approved', 'declined'\)/);
+  assert.match(sql, /request_status in \('pending_review', 'payment_due', 'payment_submitted', 'confirmed', 'declined'\)/);
+  assert.match(sql, /p_identity_auth_user_id uuid, p_request_id uuid, p_payment_proof text/);
+  assert.match(sql, /Only an approved request can receive payment evidence/);
+  assert.match(sql, /p_verified_reference text/);
+  assert.match(sql, /v_receipt := 'KAP-'/);
+  assert.match(sql, /receipt_code = v_receipt/);
+  assert.match(sql, /Customer application must be approved before a room request can be approved/);
+  assert.match(sql, /select \* into v_inventory from public\.kedu_apartments_inventory where id = v_request\.inventory_id and is_active for update/);
+  assert.match(sql, /candidate\.start_on/);
+  assert.match(sql, /Resolve active customer requests before changing inventory booking mode/);
+  assert.match(sql, /create trigger kedu_apartments_guard_customer_inventory/);
+  assert.match(sql, /Room count cannot be reduced below approved short-stay capacity/);
+  assert.match(sql, /Available room count cannot be reduced below approved monthly request capacity/);
+  assert.match(sql, /No inventory conversion, prices, bookings,[\s\S]*payments, invoices, or receipts are seeded/);
+  const migrationDdl = sql.split('create or replace function')[0];
+  assert.doesNotMatch(migrationDdl, /insert into public\.kedu_apartments_(?:inventory|bookings|payments|customer_profiles|customer_booking_requests|customer_booking_payments)/i);
+});
+
+test('customer APIs require an email-confirmed MFA AAL2 Identity session and keep tenant access separate', async () => {
+  const auth = await readFile(new URL('./customer-auth.js', import.meta.url), 'utf8');
+  const customerApi = await readFile(new URL('../../app/api/kedu-apartments/customer/route.js', import.meta.url), 'utf8');
+  const adminApi = await readFile(new URL('../../app/api/kedu-apartments/admin/route.js', import.meta.url), 'utf8');
+  const identityUi = await readFile(new URL('../../app/os/identity/IdentityPage.jsx', import.meta.url), 'utf8');
+  assert.match(auth, /user\.email_confirmed_at/);
+  assert.match(auth, /currentLevel !== 'aal2'/);
+  assert.match(customerApi, /p_identity_auth_user_id: context\.user\.id/);
+  assert.match(customerApi, /\.eq\('identity_auth_user_id', context\.user\.id\)/);
+  assert.match(adminApi, /propertyManagerAccess\s*\?\s*db\.from\('kedu_apartments_customer_profiles'\)/);
+  assert.match(adminApi, /\['payment_submitted', 'confirmed'\]/);
+  assert.match(identityUi, /Create a customer account/);
+  assert.match(identityUi, /does not grant tenant or staff access/);
+  assert.match(identityUi, /Continue to Kedu Apartments/);
 });
 
 test('database enforces checklist-only transactions and prevents incomplete completion', async () => {

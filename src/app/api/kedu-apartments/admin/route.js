@@ -75,12 +75,12 @@ export async function GET() {
     .formatToParts(new Date()).reduce((parts, part) => ({ ...parts, [part.type]: part.value }), {});
   const monthStart = new Date(`${monthParts.year}-${monthParts.month}-01T00:00:00+03:00`).toISOString();
 
-  const [properties, inventory, bookings, payments, expenses, financeSummary] = await Promise.all([
+  const [properties, inventory, bookings, payments, expenses, financeSummary, applicants, customerRequests, customerPayments] = await Promise.all([
     db.from('kedu_apartments_properties')
       .select('id, property_name, directions, shared_amenities, is_active, created_at')
       .order('created_at', { ascending: true }).limit(100),
     db.from('kedu_apartments_inventory')
-      .select('id, property_id, unit_type, total_units, available_units, occupied_units, monthly_rent_ksh, is_active')
+      .select('id, property_id, unit_type, total_units, available_units, occupied_units, monthly_rent_ksh, booking_mode, furnished, nightly_rate_ksh, is_active')
       .order('created_at', { ascending: true }).limit(200),
     db.from('kedu_apartments_bookings')
       .select('id, booking_code, inventory_id, customer_name, customer_phone, customer_email, requested_months, monthly_rent_ksh, booking_status, created_at')
@@ -98,11 +98,40 @@ export async function GET() {
     financialAccess
       ? db.rpc('kedu_apartments_finance_summary', { p_actor: context.user.id, p_month_start: monthStart })
       : Promise.resolve({ data: [], error: null }),
+    propertyManagerAccess
+      ? db.from('kedu_apartments_customer_profiles')
+        .select('id,email,full_name,phone,applicant_status,created_at,reviewed_at')
+        .order('created_at', { ascending: false }).limit(200)
+      : Promise.resolve({ data: [], error: null }),
+    propertyManagerAccess
+      ? db.from('kedu_apartments_customer_booking_requests')
+        .select('id,request_code,customer_profile_id,inventory_id,stay_type,start_date,end_date,requested_months,rate_ksh,quoted_amount_ksh,request_status,created_at,reviewed_at')
+        .order('created_at', { ascending: false }).limit(200)
+      : financialAccess
+        ? db.from('kedu_apartments_customer_booking_requests')
+          .select('id,request_code,customer_profile_id,inventory_id,stay_type,start_date,end_date,requested_months,rate_ksh,quoted_amount_ksh,request_status,created_at,reviewed_at')
+          .in('request_status', ['payment_submitted', 'confirmed']).order('created_at', { ascending: false }).limit(200)
+        : Promise.resolve({ data: [], error: null }),
+    financialAccess
+      ? db.from('kedu_apartments_customer_booking_payments')
+        .select('id,booking_request_id,amount_ksh,payment_proof,customer_supplied_reference,payment_status,till_number,admin_verified_reference,verified_by,verified_at,receipt_code,created_at')
+        .order('created_at', { ascending: false }).limit(200)
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
-  const allResults = [properties, inventory, bookings, payments, expenses, financeSummary];
+  const allResults = [properties, inventory, bookings, payments, expenses, financeSummary, applicants, customerRequests, customerPayments];
   if (allResults.some((result) => result.error)) {
     return json({ error: 'Apartments records are unavailable. Confirm the database migration has been applied.' }, 503);
+  }
+
+  let customerProfiles = applicants.data || [];
+  if (!propertyManagerAccess && financialAccess && customerRequests.data?.length) {
+    const profileIds = [...new Set(customerRequests.data.map((request) => request.customer_profile_id))];
+    const { data, error } = await db.from('kedu_apartments_customer_profiles')
+      .select('id,email,full_name,phone,applicant_status,created_at,reviewed_at')
+      .in('id', profileIds).limit(200);
+    if (error) return json({ error: 'Apartments payment reconciliation records are unavailable.' }, 503);
+    customerProfiles = data || [];
   }
 
   const verifiedExpenses = expenses.data || [];
@@ -125,12 +154,17 @@ export async function GET() {
       manageFinance: financialAccess,
       verifyPayments: financialAccess && PAYMENT_ROLES.has(context.staff.role),
       createBookings: propertyManagerAccess,
+      reviewApplicants: propertyManagerAccess,
+      reviewCustomerRequests: propertyManagerAccess,
     },
     metrics,
     properties: properties.data || [],
     inventory: inventory.data || [],
     bookings: bookings.data || [],
     payments: payments.data || [],
+    applicants: customerProfiles,
+    customerRequests: customerRequests.data || [],
+    customerPayments: customerPayments.data || [],
     expenses: verifiedExpenses,
   });
 }
@@ -201,6 +235,17 @@ export async function POST(request) {
       result = await db.rpc('kedu_apartments_update_inventory', {
         p_actor: actorId, p_inventory_id: inventoryId, p_total_units: units, p_monthly_rent_ksh: monthlyRent,
       });
+    } else if (action === 'configure_booking_mode') {
+      if (!roleAllowed(context, canManageApartmentInventory)) return json({ error: 'Property manager or group admin role required.' }, 403);
+      const inventoryId = isUuid(body.inventoryId) ? body.inventoryId : null;
+      const bookingMode = body.bookingMode === 'short_stay' || body.bookingMode === 'monthly' ? body.bookingMode : null;
+      const furnished = body.furnished === true;
+      const nightlyRate = body.nightlyRateKsh === '' || body.nightlyRateKsh == null ? null : int(body.nightlyRateKsh, 1, 100_000_000);
+      if (!inventoryId || !bookingMode || (body.nightlyRateKsh != null && body.nightlyRateKsh !== '' && nightlyRate === null)) return json({ error: 'Choose a valid inventory item, booking mode, furnishing status, and nightly rate.' }, 400);
+      result = await db.rpc('kedu_apartments_configure_booking_mode', {
+        p_actor: actorId, p_inventory_id: inventoryId, p_booking_mode: bookingMode,
+        p_furnished: furnished, p_nightly_rate_ksh: nightlyRate,
+      });
     } else if (action === 'archive_property' || action === 'archive_inventory') {
       if (!roleAllowed(context, canManageApartmentInventory)) return json({ error: 'Property manager or group admin role required.' }, 403);
       const id = isUuid(body.id) ? body.id : null;
@@ -235,6 +280,22 @@ export async function POST(request) {
       const tillReference = text(body.tillReference, 200);
       if (!paymentId || !tillReference || body.reconciled !== true) return json({ error: 'Confirm that the matching payment was checked against the Till record and enter its verified receipt reference.' }, 400);
       result = await db.rpc('kedu_apartments_verify_payment', { p_payment_id: paymentId, p_verified_reference: tillReference, p_verified_by: actorId });
+    } else if (action === 'review_applicant') {
+      if (!roleAllowed(context, canManageApartmentInventory)) return json({ error: 'Property manager or group admin role required.' }, 403);
+      const profileId = isUuid(body.profileId) ? body.profileId : null;
+      if (!profileId || typeof body.approved !== 'boolean') return json({ error: 'Select a customer application and approve or decline it.' }, 400);
+      result = await db.rpc('kedu_apartments_admin_review_applicant', { p_actor: actorId, p_profile_id: profileId, p_approved: body.approved });
+    } else if (action === 'review_customer_request') {
+      if (!roleAllowed(context, canManageApartmentInventory)) return json({ error: 'Property manager or group admin role required.' }, 403);
+      const requestId = isUuid(body.requestId) ? body.requestId : null;
+      if (!requestId || typeof body.approved !== 'boolean') return json({ error: 'Select a customer request and approve or decline it.' }, 400);
+      result = await db.rpc('kedu_apartments_admin_review_booking_request', { p_actor: actorId, p_request_id: requestId, p_approved: body.approved });
+    } else if (action === 'verify_customer_payment') {
+      if (!roleAllowed(context, canManageApartmentFinance)) return json({ error: 'Finance or group admin role required.' }, 403);
+      const paymentId = isUuid(body.paymentId) ? body.paymentId : null;
+      const tillReference = text(body.tillReference, 200);
+      if (!paymentId || !tillReference || body.reconciled !== true) return json({ error: 'Check the amount and payment against the Kedu Till statement and enter the verified Till reference.' }, 400);
+      result = await db.rpc('kedu_apartments_admin_verify_customer_payment', { p_actor: actorId, p_payment_id: paymentId, p_verified_reference: tillReference });
     } else if (action === 'record_expense') {
       if (!roleAllowed(context, canManageApartmentFinance)) return json({ error: 'Finance or group admin role required.' }, 403);
       const category = EXPENSE_CATEGORIES.has(body.category) ? body.category : null;

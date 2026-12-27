@@ -10,9 +10,12 @@ export const metadata = {
 
 export default async function CanonicalIdentityPage({ searchParams }) {
   const [context, params] = await Promise.all([getIdentityRequestContext(), searchParams]);
+  const requestedNext = typeof params?.next === 'string' ? params.next : '';
+  const nextPath = requestedNext === '/businesses/kedu-apartments' ? requestedNext : '';
   return (
     <IdentityPage
       context={context}
+      nextPath={nextPath}
       recoveryCallback={params?.recovery === '1'}
       recoveryError={params?.recovery_error === '1'}
       recoveryDone={params?.recovery_done === '1'}

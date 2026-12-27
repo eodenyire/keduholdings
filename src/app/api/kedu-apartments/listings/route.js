@@ -27,7 +27,7 @@ export async function GET() {
     const propertyIds = properties.map((property) => property.id);
     const { data: inventory, error: inventoryError } = await db
       .from('kedu_apartments_inventory')
-      .select('id, property_id, unit_type, total_units, available_units, monthly_rent_ksh')
+      .select('id, property_id, unit_type, total_units, available_units, monthly_rent_ksh, booking_mode, furnished, nightly_rate_ksh')
       .eq('is_active', true)
       .in('property_id', propertyIds)
       .order('created_at', { ascending: true })
@@ -47,6 +47,9 @@ export async function GET() {
           totalUnits: Number(group.total_units),
           availableUnits: Number(group.available_units),
           monthlyRentKsh: Number(group.monthly_rent_ksh),
+          bookingMode: group.booking_mode,
+          furnished: group.furnished === true,
+          nightlyRateKsh: group.nightly_rate_ksh === null ? null : Number(group.nightly_rate_ksh),
         })),
     }));
 

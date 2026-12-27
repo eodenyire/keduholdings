@@ -101,7 +101,11 @@ test('direct-create can grant an optional second role at the same scope', () => 
   assert.match(secondRoleMigration, /p_second_role_id = p_role_id/i);
   assert.match(secondRoleMigration, /if p_second_role_id is not null then[\s\S]+insert into public\.kedu_identity_role_assignments/i);
   assert.match(secondRoleMigration, /'second_role_id', p_second_role_id/i);
-  assert.match(secondRoleMigration, /revoke all on function public\.kedu_identity_admin_create_identity[\s\S]+to service_role/i);
+  // Grants are applied by name lookup (DO block) so no fragile
+  // hand-typed argument list is needed.
+  assert.match(secondRoleMigration, /revoke all on function %s from public, anon, authenticated/i);
+  assert.match(secondRoleMigration, /grant execute on function %s to service_role/i);
+  assert.match(secondRoleMigration, /p\.pronargs = 10/i);
   assert.match(server, /secondRoleId/);
   assert.match(server, /p_second_role_id: cleanSecondRoleId/);
   assert.match(server, /secondRoleLabel/);

@@ -49,7 +49,7 @@ export default function InvitationManager({ tenantId }) {
     const response = await fetch(`/api/os/identity/v1/invitations?tenantId=${encodeURIComponent(tenantId)}`, { credentials: 'same-origin', cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) {
-      setLoadError('Invitation management is unavailable for this account. Make sure you are signed in as the Kedu Identity administrator (eodenyire@gmail.com) and have completed the authenticator check.');
+      setLoadError('Invitation management is unavailable for this account. Your assigned permissions and current authenticator check are required.');
       return;
     }
     setLoadError('');

@@ -269,6 +269,7 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
 
   const unavailable = context?.mode === 'sign_in_unavailable' || !client;
   const authorized = context?.mode === 'authorized' && context?.principal;
+  const canOpenAnyApartmentsPortal = (context?.memberships ?? []).some(({ tenant }) => tenant.canOpenApartmentsTenant || tenant.canOpenApartmentsStaff);
 
   return (
     <main className={styles.page}>
@@ -301,20 +302,23 @@ export default function KeduIdentityPage({ context, recoveryCallback = false, re
               <>
                 <span className={styles.stateLabel}>SIGNED IN</span>
                 <h2 className={styles.authTitle}>Welcome, {context.principal.displayName}</h2>
-                <p className={styles.signedInNote}>You are signed in as the Kedu Identity administrator, so you see this dashboard instead of the sign-in form. Tenants and staff who are signed out see the “Sign in to Kedu Identity” form on this same page. To preview it yourself, sign out below or open this page in a private/incognito browser window.</p>
+                <p className={styles.signedInNote}>You’re signed in to Kedu Identity. This profile reflects the portals and account tools enabled for your active assignments.</p>
                 <p className={styles.authCopy}>Your account has active access to:</p>
                 <ul className={styles.tenantList}>
                   {context.memberships.map(({ id, tenant }) => <li key={id}><Building2 size={15} /><span>{tenant.displayName}</span></li>)}
                 </ul>
                 <div className={styles.portalLinks}>
-                  <p className={styles.authCopy}>Your Kedu Identity account opens the Kedu businesses you are assigned to:</p>
-                  <p className={styles.authCopy}><Link href="/os/apartments-tenant">Open Kedu Apartments tenant portal</Link></p>
-                  <p className={styles.authCopy}><Link href="/os/apartments-staff">Open Kedu Apartments staff portal</Link></p>
+                  <p className={styles.authCopy}>Portals currently available to your account:</p>
+                  {context.memberships.map(({ id, tenant }) => <div key={`portals-${id}`}>
+                    {tenant.canOpenApartmentsTenant && <p className={styles.authCopy}><Link href="/os/apartments-tenant">Open Kedu Apartments tenant portal</Link></p>}
+                    {tenant.canOpenApartmentsStaff && <p className={styles.authCopy}><Link href="/os/apartments-staff">Open Kedu Apartments staff portal</Link></p>}
+                  </div>)}
+                  {!canOpenAnyApartmentsPortal && <p className={styles.authCopy}>No Kedu Apartments portal is currently assigned to this account.</p>}
                 </div>
                 {context.memberships.map(({ id, tenant }) => (
                   <div key={id}>
                     {tenant.canViewDirectory && <IdentityDirectory tenantId={tenant.id} />}
-                    {tenant.canViewDirectory && <InvitationManager tenantId={tenant.id} />}
+                    {tenant.canManageInvitations && <InvitationManager tenantId={tenant.id} />}
                   </div>
                 ))}
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>

@@ -8,6 +8,8 @@ import { firstAdminDisplayName, isEligibleFirstAdmin } from './bootstrap.mjs';
 import { sendInvitationEmail } from './invitation-email.mjs';
 import { buildIdentityAuthCallbackLink, sendIdentityActionEmail } from './admin-action-email.mjs';
 import { APARTMENTS_TENANT_ROLE_KEY } from './invitation-roles.mjs';
+import { getApartmentsWorkerContext } from './apartments-staff.js';
+import { getTenantPortalContext } from '../kedu-apartments/tenant-portal.js';
 
 const URL_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_URL';
 const PUBLISHABLE_KEY_ENV = 'NEXT_PUBLIC_KEDU_IDENTITY_SUPABASE_PUBLISHABLE_KEY';
@@ -134,19 +136,41 @@ export async function getIdentityRequestContext() {
         .eq('id', membership.tenant_id)
         .maybeSingle();
       if (error || !tenant || tenant.status !== 'active') return null;
-      const directoryAccess = await invitationAuthority({ admin, config, user }, tenant.id, 'identity.members.read');
-      return { id: membership.id, tenant: { id: tenant.id, slug: tenant.slug, displayName: tenant.display_name, canViewDirectory: Boolean(directoryAccess) } };
+      const [directoryAccess, invitationAccess] = await Promise.all([
+        invitationAuthority({ admin, config, user }, tenant.id, 'identity.members.read'),
+        invitationAuthority({ admin, config, user }, tenant.id, 'identity.invites.create'),
+      ]);
+      return { id: membership.id, tenant: { id: tenant.id, slug: tenant.slug, displayName: tenant.display_name, canViewDirectory: Boolean(directoryAccess), canManageInvitations: Boolean(invitationAccess) } };
     }));
     const activeMemberships = tenantResults.filter(Boolean);
     if (activeMemberships.length === 0) {
       return { mode: 'access_pending', authenticated: true, principal: null, memberships: [] };
     }
 
+    let canOpenApartmentsTenant = false;
+    let canOpenApartmentsStaff = false;
+    if (activeMemberships.some(({ tenant }) => tenant.slug === 'kedu-holdings')) {
+      const [tenantPortal, staffPortal] = await Promise.all([
+        getTenantPortalContext(),
+        getApartmentsWorkerContext(),
+      ]);
+      canOpenApartmentsTenant = tenantPortal.status === 'ok' && tenantPortal.principal?.id === principal.id;
+      canOpenApartmentsStaff = staffPortal.status === 'ok' && staffPortal.principal?.id === principal.id;
+    }
+    const membershipsWithPortalAccess = activeMemberships.map(({ id, tenant }) => ({
+      id,
+      tenant: {
+        ...tenant,
+        canOpenApartmentsTenant: tenant.slug === 'kedu-holdings' && canOpenApartmentsTenant,
+        canOpenApartmentsStaff: tenant.slug === 'kedu-holdings' && canOpenApartmentsStaff,
+      },
+    }));
+
     return {
       mode: 'authorized',
       authenticated: true,
       principal: { id: principal.id, displayName: principal.display_name },
-      memberships: activeMemberships,
+      memberships: membershipsWithPortalAccess,
     };
   } catch {
     return unavailable();

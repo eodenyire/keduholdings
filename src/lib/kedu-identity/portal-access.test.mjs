@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const tenantPortal = readFileSync(new URL('../kedu-apartments/tenant-portal.js', import.meta.url), 'utf8');
 const apartmentsStaff = readFileSync(new URL('./apartments-staff.js', import.meta.url), 'utf8');
+const identityServer = readFileSync(new URL('./server.js', import.meta.url), 'utf8');
 const identityPage = readFileSync(new URL('../../app/os/identity/IdentityPage.jsx', import.meta.url), 'utf8');
 const identityCallback = readFileSync(new URL('../../app/OS/identity/auth/callback/route.js', import.meta.url), 'utf8');
 const staffPage = readFileSync(new URL('../../app/os/apartments-staff/page.jsx', import.meta.url), 'utf8');
@@ -33,10 +34,20 @@ test('both portals send unauthenticated users to Kedu Identity sign-in', () => {
   assert.match(staffPage, /getApartmentsWorkerContext/);
 });
 
-test('signed-in Identity profile links into the tenant and staff portals', () => {
-  assert.match(identityPage, /href="\/os\/apartments-tenant">Open Kedu Apartments tenant portal/);
-  assert.match(identityPage, /href="\/os\/apartments-staff">Open Kedu Apartments staff portal/);
-  assert.match(identityPage, /Your Kedu Identity account opens the Kedu businesses you are assigned to/);
+test('signed-in Identity profile uses neutral copy and only displays server-authorized portal links', () => {
+  assert.doesNotMatch(identityPage, /You are signed in as the Kedu Identity administrator/);
+  assert.match(identityServer, /getTenantPortalContext\(\)/);
+  assert.match(identityServer, /getApartmentsWorkerContext\(\)/);
+  assert.match(identityPage, /tenant\.canOpenApartmentsTenant && <p[\s\S]*?href="\/os\/apartments-tenant"/);
+  assert.match(identityPage, /tenant\.canOpenApartmentsStaff && <p[\s\S]*?href="\/os\/apartments-staff"/);
+  assert.match(identityPage, /No Kedu Apartments portal is currently assigned/);
+});
+
+test('Identity directory and invitation tools use separate permission gates', () => {
+  assert.match(identityServer, /identity\.members\.read/);
+  assert.match(identityServer, /identity\.invites\.create/);
+  assert.match(identityPage, /tenant\.canViewDirectory && <IdentityDirectory/);
+  assert.match(identityPage, /tenant\.canManageInvitations && <InvitationManager/);
 });
 
 test('Identity password recovery uses a verified callback, generic reset response, and local sign-out', () => {

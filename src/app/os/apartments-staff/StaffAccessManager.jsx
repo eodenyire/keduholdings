@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  groupRolesForInvitation,
+  isAdministratorRole,
+  pickDefaultInvitationRole,
+  pickDefaultInvitationScope,
+  roleOptionLabel,
+} from '@/lib/kedu-identity/invitation-roles.mjs';
 import styles from './staff.module.css';
 
 async function call(url, options = {}) {
@@ -43,8 +50,10 @@ export default function StaffAccessManager() {
       setPagination(staff.pagination || { page, pageSize: 25, total: 0, hasMore: false });
       setInvitationPagination(staff.invitationPagination || { page: invitePage, pageSize: 25, total: 0, hasMore: false });
       setOptions(allowed);
-      setRoleId((current) => current || allowed.roles?.[0]?.id || '');
-      setScopeId((current) => current || allowed.scopes?.[0]?.id || '');
+      // Never default to the first role in the list: an administrator role
+      // would otherwise be selected silently. Prefer tenant/staff roles.
+      setRoleId((current) => pickDefaultInvitationRole(allowed.roles, current));
+      setScopeId((current) => pickDefaultInvitationScope(allowed.scopes, current));
     } catch (loadError) { setError(loadError.message); }
     finally { setLoading(false); }
   }, [invitePage, page, query]);
@@ -120,10 +129,10 @@ export default function StaffAccessManager() {
       <div className={styles.cardHeading}><div><h2>{mode === 'assign' ? `Assign a role to ${target?.displayName || target?.email}` : 'Invite Apartments staff'}</h2><p>Role and scope choices are filtered by your current authority.</p></div>{mode === 'assign' && <button type="button" className={styles.quiet} onClick={openInvite}>Cancel</button>}</div>
       <form onSubmit={submit} className={styles.form}>
         {mode === 'invite' && <label>Staff work email<input type="email" autoComplete="email" maxLength={320} value={email} onChange={(event) => setEmail(event.target.value)} required /></label>}
-        <label>Role<select value={roleId} onChange={(event) => setRoleId(event.target.value)} required><option value="">Select role</option>{options.roles.map((role) => <option key={role.id} value={role.id}>{role.displayName}</option>)}</select></label>
+        <label>Role<select value={roleId} onChange={(event) => setRoleId(event.target.value)} required aria-label="Staff role"><option value="">Select role</option>{groupRolesForInvitation(options.roles).map((group) => <optgroup key={group.label} label={group.label}>{group.roles.map((role) => <option key={role.id} value={role.id}>{roleOptionLabel(role)}</option>)}</optgroup>)}</select></label>
         <label>Property / scope<select value={scopeId} onChange={(event) => setScopeId(event.target.value)} required><option value="">Select property</option>{options.scopes.map((scope) => <option key={scope.id} value={scope.id}>{scope.displayName} · {scope.scopeType.replace('_', ' ')}</option>)}</select></label>
         <label>Reason<textarea rows={3} minLength={5} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="For example: cleaner coverage for Taveta Town" required /></label>
-        <div className={styles.preview}><strong>Access preview</strong><span>{chosenRole?.displayName || 'Role'} · {chosenScope?.displayName || 'Property'}</span><small>Identity Administrator does not automatically grant Apartments access. Server checks this assignment on every request.</small></div>
+        <div className={styles.preview}><strong>Access preview</strong><span>{chosenRole?.displayName || 'Role'} · {chosenScope?.displayName || 'Property'}</span><small>Identity Administrator does not automatically grant Apartments access. Server checks this assignment on every request.</small>{chosenRole && isAdministratorRole(chosenRole) && <small role="alert">You are about to grant an administrator role. Only continue if that is intentional.</small>}</div>
         <button className={styles.primary} disabled={busy || !roleId || !scopeId}>{busy ? 'Saving…' : mode === 'assign' ? 'Assign role' : 'Create invitation'}</button>
       </form>
     </section>}

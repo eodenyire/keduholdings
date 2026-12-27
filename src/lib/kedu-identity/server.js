@@ -227,7 +227,65 @@ async function invitationAuthority(session, tenantId, permission) {
   const eligible = assignments.filter((a) => rolePermissions.some((rp) => rp.role_id === a.role_id)
     && a.effective_from && Date.parse(a.effective_from) <= Date.now() && (!a.effective_until || Date.parse(a.effective_until) > Date.now())
     && memberships.some((m) => m.id === a.membership_id && (!m.valid_from || Date.parse(m.valid_from) <= Date.now()) && (!m.valid_until || Date.parse(m.valid_until) > Date.now())));
-  return eligible.length ? { principalId: linked.principal_id, tenantId, assignments: eligible } : null;
+  return eligible.length ? { principalId: linked.principal_id, tenantId, assignments: eligible, membershipIds: ids } : null;
+}
+
+/**
+ * Resolve which scopes an invite-capable assignment covers (itself plus
+ * descendants) and which permissions the actor effectively holds at a
+ * given scope through ancestor assignments. This lets a tenant-root
+ * identity administrator who also holds an Apartments role at the
+ * business-unit scope grant tenant and staff roles there, while still
+ * refusing to grant any permission the actor does not hold.
+ */
+async function actorScopeCoverage(session, tenantId, authority) {
+  const now = Date.now();
+  const { data: assignments, error } = await session.admin.from('kedu_identity_role_assignments')
+    .select('role_id,scope_id,status,effective_from,effective_until')
+    .eq('tenant_id', tenantId).in('membership_id', authority.membershipIds).eq('status', 'active');
+  if (error) return null;
+  const live = (assignments ?? []).filter((a) => a.effective_from && Date.parse(a.effective_from) <= now
+    && (!a.effective_until || Date.parse(a.effective_until) > now));
+  const { data: scopes, error: scopeError } = await session.admin.from('kedu_identity_scopes')
+    .select('id,parent_scope_id,scope_type,display_name,status')
+    .eq('tenant_id', tenantId).eq('status', 'active');
+  if (scopeError) return null;
+  const scopeById = new Map((scopes ?? []).map((s) => [s.id, s]));
+  function ancestorsOf(scopeId) {
+    const found = new Set();
+    let current = scopeById.get(scopeId);
+    while (current && !found.has(current.id)) {
+      found.add(current.id);
+      current = current.parent_scope_id ? scopeById.get(current.parent_scope_id) : null;
+    }
+    return found;
+  }
+  const grantRoots = [...new Set(authority.assignments.map((a) => a.scope_id))];
+  const covered = (scopes ?? []).filter((s) => grantRoots.some((root) => ancestorsOf(s.id).has(root)));
+  const actorRoleIds = [...new Set(live.map((a) => a.role_id))];
+  const { data: perms, error: permError } = actorRoleIds.length
+    ? await session.admin.from('kedu_identity_role_permissions').select('role_id,permission_key').eq('tenant_id', tenantId).in('role_id', actorRoleIds)
+    : { data: [], error: null };
+  if (permError) return null;
+  const permsByRole = new Map();
+  for (const row of perms ?? []) {
+    if (!permsByRole.has(row.role_id)) permsByRole.set(row.role_id, new Set());
+    permsByRole.get(row.role_id).add(row.permission_key);
+  }
+  function permissionsCovering(scopeId) {
+    const ancestors = ancestorsOf(scopeId);
+    const held = new Set();
+    for (const assignment of live) {
+      if (!ancestors.has(assignment.scope_id)) continue;
+      permsByRole.get(assignment.role_id)?.forEach((p) => held.add(p));
+    }
+    return held;
+  }
+  function canGrantAt(targetPerms, scopeId) {
+    const held = permissionsCovering(scopeId);
+    return (targetPerms ?? []).every((p) => held.has(p));
+  }
+  return { scopes: covered, coveredIds: new Set(covered.map((s) => s.id)), permissionsCovering, canGrantAt };
 }
 
 export async function listInvitationsForCurrentSession(tenantId) {
@@ -235,7 +293,9 @@ export async function listInvitationsForCurrentSession(tenantId) {
   if (session.status !== 'ok') return { status: session.status };
   const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
   if (!authority) return { status: 'forbidden' };
-  const scopeIds = authority.assignments.map((a) => a.scope_id);
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  if (!coverage) return { status: 'unavailable' };
+  const scopeIds = [...coverage.coveredIds];
   const { data, error } = await session.admin.from('kedu_identity_invitations')
     .select('id,invitee_email,status,expires_at,created_at,scope_id,role_id')
     .eq('tenant_id', tenantId).in('scope_id', scopeIds).order('created_at', { ascending: false }).limit(100);
@@ -247,40 +307,38 @@ export async function getInvitationOptionsForCurrentSession(tenantId) {
   if (session.status !== 'ok') return { status: session.status };
   const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
   if (!authority) return { status: 'forbidden' };
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  if (!coverage) return { status: 'unavailable' };
   const { data: roles, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,role_key,display_name').eq('tenant_id', tenantId).eq('status', 'active').order('display_name').limit(100);
-  const scopeIds = [...new Set(authority.assignments.map((a) => a.scope_id))];
-  const { data: scopes, error: scopeError } = await session.admin.from('kedu_identity_scopes').select('id,scope_type,display_name').eq('tenant_id', tenantId).eq('status', 'active').in('id', scopeIds).order('display_name').limit(100);
-  if (roleError || scopeError) return { status: 'unavailable' };
+  if (roleError) return { status: 'unavailable' };
   const eligibleRoles = [];
   for (const role of roles ?? []) {
     const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', role.id);
     if (targetError) return { status: 'unavailable' };
-    let allowed = true;
-    for (const assignment of authority.assignments) {
-      const { data: actorAssignments, error: actorAssignmentError } = await session.admin.from('kedu_identity_role_assignments').select('role_id').eq('tenant_id', tenantId).eq('membership_id', assignment.membership_id).eq('scope_id', assignment.scope_id).eq('status', 'active');
-      if (actorAssignmentError) return { status: 'unavailable' };
-      const actorRoleIds = [...new Set((actorAssignments ?? []).map((row) => row.role_id))];
-      const { data: actorRolePerms, error: actorPermissionError } = actorRoleIds.length
-        ? await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).in('role_id', actorRoleIds)
-        : { data: [], error: null };
-      if (actorPermissionError) return { status: 'unavailable' };
-      const actorPerms = new Set((actorRolePerms ?? []).map((p) => p.permission_key));
-      if ((targetPerms ?? []).some((p) => !actorPerms.has(p.permission_key))) allowed = false;
-    }
-    if (allowed) eligibleRoles.push(role);
+    const keys = (targetPerms ?? []).map((p) => p.permission_key);
+    if (coverage.scopes.some((scope) => coverage.canGrantAt(keys, scope.id))) eligibleRoles.push(role);
   }
-  return { status: 'ok', roles: eligibleRoles, scopes: scopes ?? [] };
+  const scopes = coverage.scopes
+    .map((s) => ({ id: s.id, scope_type: s.scope_type, display_name: s.display_name }))
+    .sort((a, b) => a.display_name.localeCompare(b.display_name));
+  return { status: 'ok', roles: eligibleRoles, scopes };
 }
 
 export async function createInvitationForCurrentSession({ tenantId, email, roleId, scopeId, origin }) {
   const session = await currentVerifiedSession();
   if (session.status !== 'ok') return { status: session.status };
   const authority = await invitationAuthority(session, tenantId, 'identity.invites.create');
-  if (!authority || !authority.assignments.some((a) => a.scope_id === scopeId)) return { status: 'forbidden' };
+  if (!authority) return { status: 'forbidden' };
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  if (!coverage) return { status: 'unavailable' };
+  if (!coverage.coveredIds.has(scopeId)) return { status: 'forbidden' };
   const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 320) return { status: 'invalid' };
-  const { data: role, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,status').eq('tenant_id', tenantId).eq('id', roleId).maybeSingle();
+  const { data: role, error: roleError } = await session.admin.from('kedu_identity_roles').select('id,role_key,status').eq('tenant_id', tenantId).eq('id', roleId).maybeSingle();
   if (roleError || role?.status !== 'active') return { status: 'invalid' };
+  const { data: targetPerms, error: targetError } = await session.admin.from('kedu_identity_role_permissions').select('permission_key').eq('tenant_id', tenantId).eq('role_id', roleId);
+  if (targetError) return { status: 'unavailable' };
+  if (!coverage.canGrantAt((targetPerms ?? []).map((p) => p.permission_key), scopeId)) return { status: 'forbidden' };
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const { data: invitationId, error } = await session.admin.rpc('kedu_identity_create_invitation', {
@@ -289,7 +347,7 @@ export async function createInvitationForCurrentSession({ tenantId, email, roleI
   });
   if (error || !invitationId) return { status: error?.code === '23505' ? 'duplicate' : 'unavailable' };
   const safeOrigin = new URL(origin).origin;
-  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, expiresInDays: 7, link: `${safeOrigin}/OS/identity/accept?token=${token}` } };
+  return { status: 'created', invitation: { id: invitationId, email: normalizedEmail, roleId, roleKey: role.role_key, scopeId, expiresInDays: 7, link: `${safeOrigin}/OS/identity/accept?token=${token}` } };
 }
 
 export async function revokeInvitationForCurrentSession({ tenantId, invitationId }) {
@@ -297,9 +355,10 @@ export async function revokeInvitationForCurrentSession({ tenantId, invitationId
   if (session.status !== 'ok') return { status: session.status };
   const authority = await invitationAuthority(session, tenantId, 'identity.invites.revoke');
   if (!authority) return { status: 'forbidden' };
-  const scopeIds = authority.assignments.map((a) => a.scope_id);
+  const coverage = await actorScopeCoverage(session, tenantId, authority);
+  if (!coverage) return { status: 'unavailable' };
   const { data: invite, error: lookupError } = await session.admin.from('kedu_identity_invitations').select('scope_id').eq('tenant_id', tenantId).eq('id', invitationId).maybeSingle();
-  if (lookupError || !invite || !scopeIds.includes(invite.scope_id)) return { status: 'forbidden' };
+  if (lookupError || !invite || !coverage.coveredIds.has(invite.scope_id)) return { status: 'forbidden' };
   const { data, error } = await session.admin.rpc('kedu_identity_revoke_invitation', { p_invitation_id: invitationId, p_tenant_id: tenantId, p_actor_id: authority.principalId });
   return error ? { status: 'unavailable' } : { status: data ? 'revoked' : 'not_pending' };
 }

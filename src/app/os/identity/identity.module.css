@@ -135,6 +135,7 @@
 @media (max-width: 720px) { .authCard { max-width: none; } }
 
 .invitePanel { margin: 20px 0; padding: 18px; border: 1px solid var(--line); background: #fff; }
+.adminWarning { margin: 12px 0 0; padding: 10px; background: #fcf6ec; border: 1px solid #eadfc8; color: #806942; font-size: 11px; line-height: 1.6; }
 .inviteHeading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 15px; }
 .inviteHeading h2, .inviteList h3 { margin: 7px 0 0; color: var(--navy); font-family: Georgia, 'Times New Roman', serif; font-size: 21px; font-weight: 500; }
 .inviteHeading>p { max-width: 250px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }

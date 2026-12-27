@@ -7,14 +7,18 @@ import { databaseReady, getServiceClient } from '@/lib/kwetu-connect/server';
 export async function getKeduPropertiesAdminContext() {
   if (!databaseReady()) return { configured: false, authenticated: false, user: null, staff: null, reason: 'database_not_configured' };
   const cookieStore = await cookies();
-  const authClient = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  const authClient = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY,
+    {
     cookies: {
       getAll() { return cookieStore.getAll(); },
       setAll(values) {
         try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch { /* Server components may not mutate cookies. */ }
       },
     },
-  });
+    },
+  );
   const { data: { user }, error: authError } = await authClient.auth.getUser();
   if (authError || !user) return { configured: true, authenticated: false, user: null, staff: null, reason: 'authentication_required' };
   try {

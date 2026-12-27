@@ -2,11 +2,17 @@ import { NextResponse } from 'next/server';
 import { databaseReady, getServiceClient } from '@/lib/kwetu-connect/server';
 import { validateRideRequest } from '@/lib/kedu-rides/validation.mjs';
 import { getRideAuthContext } from '@/lib/kedu-rides/server';
+import { clientIdentifierFromRequest, consumeRateLimit, rateLimitHeaders } from '@/lib/rate-limit-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
+
+// Public demo submissions are intentionally unauthenticated, so they are
+// capped per client IP. Signed-in customer requests are authenticated and
+// bounded by their account, so they are not subject to this public limit.
+const DEMO_RATE_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 };
 
 export async function POST(request) {
   if (!databaseReady()) return NextResponse.json({ error: 'Ride request saving is not configured.' }, { status: 503, headers: NO_STORE });
@@ -17,6 +23,24 @@ export async function POST(request) {
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid ride request.' }, { status: 400, headers: NO_STORE }); }
   const validated = validateRideRequest(body);
   if (!validated.ok) return NextResponse.json({ error: validated.error }, { status: 400, headers: NO_STORE });
+
+  let rateHeaders = {};
+  if (validated.data.requestMode === 'demo') {
+    const rate = await consumeRateLimit({
+      scope: 'rides-demo-request',
+      identifier: clientIdentifierFromRequest(request),
+      ...DEMO_RATE_LIMIT,
+      failClosed: true,
+    });
+    rateHeaders = rateLimitHeaders(rate);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many demo ride requests. Please try again later.' },
+        { status: 429, headers: { ...NO_STORE, ...rateHeaders } },
+      );
+    }
+  }
+
   const auth = await getRideAuthContext();
   if (validated.data.requestMode === 'customer' && (!auth.user || auth.profile?.role !== 'rider')) {
     return NextResponse.json({ error: 'Sign in as a rider before requesting a live trip.' }, { status: 401, headers: NO_STORE });
@@ -42,11 +66,11 @@ export async function POST(request) {
 
   if (error || !data) {
     console.error('Kedu Rides request storage failed:', error?.code || 'unknown');
-    return NextResponse.json({ error: 'We could not save the ride request. Please try again.' }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ error: 'We could not save the ride request. Please try again.' }, { status: 503, headers: { ...NO_STORE, ...rateHeaders } });
   }
   if (validated.data.requestMode === 'customer') {
     const { error: tripError } = await getServiceClient().from('kedu_rides_trips').insert({ request_id: data.id, rider_user_id: auth.user.id, fare_final_kes: validated.data.fareQuoteKes });
     if (tripError) console.error('Kedu Rides trip creation failed:', tripError.message);
   }
-  return NextResponse.json({ request: data }, { status: 201, headers: NO_STORE });
+  return NextResponse.json({ request: data }, { status: 201, headers: { ...NO_STORE, ...rateHeaders } });
 }

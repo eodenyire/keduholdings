@@ -60,3 +60,8 @@ Observed through authenticated Supabase and Vercel project operations on 2026-12
 - No disposable Supabase branch was available on the current Free plan. The migration was additive and directly authorized by the user; post-apply catalog checks verified the resulting security state.
 - These are database tables only. There are no matching authenticated timesheet, leave, advance, payroll, or payslip APIs/UI, no payroll calculation or statutory-rule implementation, and no automatic disbursement. The tenant portal still lacks authenticated invoice/receipt workflows. Do not treat these migrations as delivering those user-facing features.
 - The opt-in Playwright runner is checked in as a read-only test, but was not executed because secure administrator/staff/tenant test accounts and credentials are not configured in this workspace.
+
+
+## GitHub and Vercel release (2026-12-27)
+
+Commit `78c2751058849dc304584611059bb827796fec19` (`Add Kedu People schema and identity E2E verification`) was pushed to `eodenyire/keduholdings` on `main`. Vercel production deployment `dpl_FcWrvAs4CZ7bFPMpJjMYSuFF8Dhe` for the same SHA reached `READY` and received the `keduholdings.vercel.app` alias. Post-release HTTP checks returned 200 for `/` and `/OS/identity`; unauthenticated `/os/apartments-staff` and `/os/apartments-tenant` requests returned 307 redirects.

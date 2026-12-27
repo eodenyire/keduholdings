@@ -161,3 +161,5 @@
 .acceptHelp { margin: 16px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
 @media (max-width: 820px) { .inviteForm { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 540px) { .inviteHeading { display: block; } .inviteHeading>p { margin-top: 9px; } .inviteForm { grid-template-columns: 1fr; } .inviteRow { align-items: flex-start; } .acceptCard { margin: 38px auto; padding: 22px; } }
+.portalLinks { margin: 0 0 14px; padding: 12px; background: #f5f7f8; border: 1px solid var(--line); }
+.portalLinks .authCopy { margin: 4px 0; }

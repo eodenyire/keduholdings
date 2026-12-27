@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const tenantPortal = readFileSync(new URL('../kedu-apartments/tenant-portal.js', import.meta.url), 'utf8');
+const apartmentsStaff = readFileSync(new URL('./apartments-staff.js', import.meta.url), 'utf8');
+const identityPage = readFileSync(new URL('../../app/os/identity/IdentityPage.jsx', import.meta.url), 'utf8');
+const staffPage = readFileSync(new URL('../../app/os/apartments-staff/page.jsx', import.meta.url), 'utf8');
+const tenantPage = readFileSync(new URL('../../app/os/apartments-tenant/page.jsx', import.meta.url), 'utf8');
+
+test('tenant portal requires the apartments_tenant role inside the Apartments scope tree', () => {
+  assert.match(tenantPortal, /role_key === 'apartments_tenant'/);
+  assert.match(tenantPortal, /inApartmentsTree\(a\.scope_id\)/);
+  assert.match(tenantPortal, /parent_scope_id/);
+  assert.match(tenantPortal, /scope_key.*kedu-apartments|APP_SCOPE = 'kedu-apartments'/);
+  // Tenant data stays bound to the signed-in identity principal.
+  assert.match(tenantPortal, /eq\('tenant_principal_id', ctx\.principal\.id\)/);
+  assert.match(tenantPortal, /eq\('identity_principal_id', ctx\.principal\.id\)/);
+});
+
+test('staff portal resolves access from Kedu Identity staff roles in the Apartments tree', () => {
+  assert.match(apartmentsStaff, /STAFF_ROLE_KEYS = new Set\(\[[\s\S]*'apartments_admin'[\s\S]*'apartments_security'/);
+  assert.match(apartmentsStaff, /inApartmentsTree/);
+  assert.match(apartmentsStaff, /getApartmentsWorkerContext/);
+  assert.match(apartmentsStaff, /email_confirmed_at/);
+  assert.match(apartmentsStaff, /currentLevel !== 'aal2'/);
+});
+
+test('both portals send unauthenticated users to Kedu Identity sign-in', () => {
+  assert.match(tenantPage, /redirect\('\/OS\/identity\?next=\/os\/apartments-tenant'\)/);
+  assert.match(staffPage, /redirect\('\/OS\/identity'\)/);
+  assert.match(staffPage, /getApartmentsWorkerContext/);
+});
+
+test('signed-in Identity profile links into the tenant and staff portals', () => {
+  assert.match(identityPage, /href="\/os\/apartments-tenant">Open Kedu Apartments tenant portal/);
+  assert.match(identityPage, /href="\/os\/apartments-staff">Open Kedu Apartments staff portal/);
+  assert.match(identityPage, /Your Kedu Identity account opens the Kedu businesses you are assigned to/);
+});
+
+test('staff portal creation card points back to central Kedu Identity management', () => {
+  assert.match(staffPage, /Create a tenant or staff account directly in Kedu Identity/);
+  assert.match(staffPage, /href="\/OS\/identity">Open Kedu Identity admin/);
+});

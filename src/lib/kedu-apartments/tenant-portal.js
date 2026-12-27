@@ -49,7 +49,23 @@ export async function getTenantPortalContext() {
     roleIds.length ? admin.from('kedu_identity_role_permissions').select('role_id,permission_key').eq('tenant_id', tenant.id).in('role_id', roleIds) : Promise.resolve({ data: [] }),
   ]);
   const tenantRole = (roles || []).find((r) => r.role_key === 'apartments_tenant' && r.status === 'active');
-  const hasTenantRole = tenantRole && (assignments || []).some((a) => a.role_id === tenantRole.id && (!a.effective_from || Date.parse(a.effective_from) <= now) && (!a.effective_until || Date.parse(a.effective_until) > now));
+  // The tenant assignment must sit inside the Kedu Apartments scope
+  // tree (the business unit or one of its sites), matching how staff
+  // assignments are resolved. A tenant role granted only at the
+  // tenant-root scope does not open the Apartments tenant portal.
+  const { data: scopes } = await admin.from('kedu_identity_scopes').select('id,parent_scope_id,status').eq('tenant_id', tenant.id);
+  const scopeById = new Map((scopes || []).map((s) => [s.id, s]));
+  const inApartmentsTree = (scopeId) => {
+    const seen = new Set();
+    let current = scopeById.get(scopeId);
+    while (current && !seen.has(current.id)) {
+      if (current.id === appScope.id) return current.status === 'active';
+      seen.add(current.id);
+      current = current.parent_scope_id ? scopeById.get(current.parent_scope_id) : null;
+    }
+    return false;
+  };
+  const hasTenantRole = tenantRole && (assignments || []).some((a) => a.role_id === tenantRole.id && inApartmentsTree(a.scope_id) && (!a.effective_from || Date.parse(a.effective_from) <= now) && (!a.effective_until || Date.parse(a.effective_until) > now));
   if (!hasTenantRole) return { status: 'forbidden' };
   const permissions = new Set((grants || []).filter((g) => g.role_id === tenantRole.id).map((g) => g.permission_key));
   return { status: 'ok', admin, db: getServiceClient(), principal: { id: principal.id, displayName: principal.display_name, email: principal.primary_email }, tenantId: tenant.id, appScopeId: appScope.id, permissions };

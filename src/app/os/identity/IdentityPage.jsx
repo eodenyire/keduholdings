@@ -254,7 +254,11 @@ export default function KeduIdentityPage({ context }) {
                 <ul className={styles.tenantList}>
                   {context.memberships.map(({ id, tenant }) => <li key={id}><Building2 size={15} /><span>{tenant.displayName}</span></li>)}
                 </ul>
-                <p className={styles.authCopy}><Link href="/os/apartments-staff">Open Kedu Apartments staff portal</Link></p>
+                <div className={styles.portalLinks}>
+                  <p className={styles.authCopy}>Your Kedu Identity account opens the Kedu businesses you are assigned to:</p>
+                  <p className={styles.authCopy}><Link href="/os/apartments-tenant">Open Kedu Apartments tenant portal</Link></p>
+                  <p className={styles.authCopy}><Link href="/os/apartments-staff">Open Kedu Apartments staff portal</Link></p>
+                </div>
                 {context.memberships.map(({ id, tenant }) => <InvitationManager key={id} tenantId={tenant.id} />)}
                 <button type="button" className={styles.secondaryButton} onClick={signOut}>Sign out</button>
               </>

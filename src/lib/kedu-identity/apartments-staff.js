@@ -267,7 +267,12 @@ export async function getApartmentsWorkerContext() {
       myAssignments.push({ roleKey: role.role_key, roleLabel: role.display_name, scopeKey: scope.scope_key, scopeName: scope.display_name, permissions: [...(context.permissionsByRole.get(role.id) || [])] });
     }
     if (myAssignments.length === 0) return { status: 'forbidden' };
-    return { status: 'ok', principal: { id: context.principal.id, displayName: context.principal.display_name, email: context.principal.primary_email }, assignments: myAssignments };
+    // Creation authority: a tenant-root identity administrator can also
+    // create Apartments staff/tenant identities, even though only
+    // Apartments-scoped assignments appear in the directory above.
+    const canCreateIdentities = context.can('apartments.staff.invite', context.apartmentScope.id)
+      || context.assignments.some((assignment) => context.roleById.get(assignment.role_id)?.role_key === 'identity_administrator');
+    return { status: 'ok', principal: { id: context.principal.id, displayName: context.principal.display_name, email: context.principal.primary_email }, assignments: myAssignments, canCreateIdentities };
   } catch { return { status: 'unavailable' }; }
 }
 
